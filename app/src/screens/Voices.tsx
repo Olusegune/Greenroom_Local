@@ -10,7 +10,7 @@ import { AvatarButton, VoiceLooks } from "./AvatarButton";
 import { ageBand } from "../avatarLibrary";
 import { inworldCache, inworldFor, kieFor, piperFor, voicekillerFor, type Found } from "../finder";
 import { Flag } from "../flags";
-import { Folder, Globe, Person, Pin, Plus, Star, Trash } from "../icons";
+import { Folder, Plus, Star, Trash } from "../icons";
 import { ACCENTS, languageName, TILES, type Tile } from "../languages";
 import { fromBase64 } from "../audio";
 import type { Consent, ConsentBasis, LicenceUse, VoiceEntry } from "../types";
@@ -150,6 +150,12 @@ function Mine({ goFind }: { goFind: () => void }) {
           </span>
         )}
       </div>
+      {library.length > 0 && !(project && speakers.length > 0) && (
+        <p className="muted small row wrap">
+          {project ? "Write a script to give these voices to characters." : "Open a project to give these voices to characters."}
+          <button className="sm" onClick={() => go(project ? "write" : "home")}>{project ? <>Write the script</> : <><Folder size={15} /> Open a project</>}</button>
+        </p>
+      )}
       {library.length > 0 && (
         <div className="grid">
           {shown.map((v) => (
@@ -168,20 +174,14 @@ function Mine({ goFind }: { goFind: () => void }) {
                 </div>
                 <WaveMark seed={v.id + v.name} className="vc-wave" />
               </div>
-              <div className="vc-meta">
+              <p className="vc-meta">
                 <span className="vc-engine">{ENGINES[v.provider].label}</span>
-                <span className="vc-sep" aria-hidden="true" />
-                {voiceChipsChecked(v, voiceLine(v)).map((c) => (
-                  <span key={c.kind + c.text} className="vc-chip" title={c.title}>
-                    {c.kind === "language" && <Globe size={14} />}{c.kind === "accent" && <Pin size={14} />}{c.kind === "gender" && <Person size={14} />}
-                    {c.text}
-                  </span>
-                ))}
-              </div>
+                <span className="vc-line">{voiceChipsChecked(v, voiceLine(v)).map((c, i) => <span key={c.kind + c.text} title={c.title}>{i > 0 ? " · " : ""}{c.text}</span>)}</span>
+              </p>
               {usedBy(v).length > 0 && (
                 <div className="vc-used">{usedBy(v).map((n) => <span key={n} className="badge ok">Voice of {n}</span>)}</div>
               )}
-              {project && speakers.length > 0 ? (
+              {project && speakers.length > 0 && (
                 <select className="vc-use" aria-label={`Use ${v.name} for a character`} value="" onChange={(e) => e.target.value && useFor(v, e.target.value)}>
                   <option value="">Use this voice for…</option>
                   {speakers.map((c) => (
@@ -191,14 +191,6 @@ function Mine({ goFind }: { goFind: () => void }) {
                     </option>
                   ))}
                 </select>
-              ) : project ? (
-                <button className="sm" onClick={() => go("write")}>
-                  Write a script to use this voice
-                </button>
-              ) : (
-                <button className="vc-open" onClick={() => go("home")}>
-                  <Folder size={17} /> Open a project to use this voice
-                </button>
               )}
               <details className="vc-more">
                 <summary>

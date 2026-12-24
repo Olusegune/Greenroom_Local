@@ -6,7 +6,7 @@
 //   PowerShell:  $env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS="--remote-debugging-port=9333"; Start-Process "<path to Greenroom Local.exe>"
 //   then:        node scripts/qa/real_app_readonly.mjs <outdir> 9333
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
-const out = process.argv[2] ?? ".";
+const out = process.argv[2] ?? process.env.TEMP + "/gr-qa"; // never the project folder
 const port = Number(process.argv[3] ?? 9333);
 mkdirSync(out, { recursive: true });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));

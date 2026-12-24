@@ -4,6 +4,7 @@ Run only with a Greenroom-managed environment and local, verified weights.
 This development bridge exposes only a single built-in voice and plain speech.
 """
 import argparse
+import inspect
 import io
 import json
 import threading
@@ -17,11 +18,24 @@ LANGUAGES = {"ar", "da", "de", "el", "en", "es", "fi", "fr", "he", "hi", "it", "
 def run(model_dir: Path, port: int, device: str) -> None:
     import torch
     import torchaudio
+    import chatterbox.mtl_tts as mtl
     from chatterbox.mtl_tts import ChatterboxMultilingualTTS
 
     if device == "cuda" and not torch.cuda.is_available():
         raise RuntimeError("CUDA is not available in this runtime")
-    model = ChatterboxMultilingualTTS.from_local(model_dir, device=device, t3_model="v3")
+    if "t3_model" in inspect.signature(ChatterboxMultilingualTTS.from_local).parameters:
+        model = ChatterboxMultilingualTTS.from_local(model_dir, device=device, t3_model="v3")
+    else:
+        # chatterbox-tts 0.1.7 has no t3_model option and always asks for the v2 file; give it the v3 one.
+        original = mtl.load_safetensors
+
+        def load_safetensors(path, *args, **kwargs):
+            if Path(path).name == "t3_mtl23ls_v2.safetensors":
+                path = Path(path).with_name("t3_mtl23ls_v3.safetensors")
+            return original(path, *args, **kwargs)
+
+        mtl.load_safetensors = load_safetensors
+        model = ChatterboxMultilingualTTS.from_local(model_dir, device=device)
     lock = threading.Lock()
 
     class Handler(BaseHTTPRequestHandler):

@@ -2,7 +2,7 @@
 // Usage: node scripts/qa/ownaudio_e2e.mjs <outdir>   (needs `npx vite --port 5173` running)
 import { spawn } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";
-const out = process.argv[2] ?? ".";
+const out = process.argv[2] ?? process.env.TEMP + "/gr-qa"; // never the project folder
 mkdirSync(out, { recursive: true });
 const port = 9448;
 const chrome = spawn("C:/Program Files/Google/Chrome/Application/chrome.exe", ["--headless=new", `--remote-debugging-port=${port}`, "--window-size=1360,1100", "--hide-scrollbars", "--autoplay-policy=no-user-gesture-required", "--user-data-dir=" + process.env.TEMP + "/gr-ownaudio-profile", "about:blank"], { stdio: "ignore" });

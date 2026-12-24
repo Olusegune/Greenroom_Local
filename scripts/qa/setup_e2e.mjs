@@ -2,7 +2,7 @@
 // Usage: node scripts/qa/setup_e2e.mjs <outdir>   (needs `npx vite --port 5173` running)
 import { spawn } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";
-const out = process.argv[2] ?? ".";
+const out = process.argv[2] ?? process.env.TEMP + "/gr-qa"; // never the project folder
 mkdirSync(out, { recursive: true });
 const port = 9446;
 const chrome = spawn("C:/Program Files/Google/Chrome/Application/chrome.exe", ["--headless=new", `--remote-debugging-port=${port}`, "--window-size=1360,1000", "--hide-scrollbars", "--user-data-dir=" + process.env.TEMP + "/gr-setup-profile", "about:blank"], { stdio: "ignore" });

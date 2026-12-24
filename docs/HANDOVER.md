@@ -2,6 +2,8 @@
 
 ## START HERE: current state at 0.20.0 (written 2026-11-19)
 
+> **2026-12-24, 0.20.1:** voice and Model Center cards simplified, `runtime/chatterbox_server.py` fixed, `scripts/verify_build.ps1` added (run it after every build and look at the picture), stray QA screenshots removed. The Mac run 2 result below is still unread: the GitHub API answers "Not Found" without a sign-in. **Always `git fetch` before starting work**: one session began on a stale 0.12.8 checkout while GitHub was at 0.20.0.
+
 **Read this section first.** Everything below it ("Update at 0.13.0" and the 0.12.8 note) is older and still useful for background (code map, build traps, rules), but its version numbers, test counts and "not tested" lists are out of date. The sections marked **(older)** are kept as written.
 
 ### PICK UP HERE (written 2026-11-19 when the owner shut the PC down mid-build)

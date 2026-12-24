@@ -4,7 +4,7 @@
 // Usage: node scripts/qa/sweep.mjs <outdir>   (needs `npx vite --port 5173` running)
 import { spawn } from "node:child_process";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
-const out = process.argv[2] ?? ".";
+const out = process.argv[2] ?? process.env.TEMP + "/gr-qa"; // never the project folder
 mkdirSync(out, { recursive: true });
 const port = 9447;
 const chrome = spawn("C:/Program Files/Google/Chrome/Application/chrome.exe", ["--headless=new", `--remote-debugging-port=${port}`, "--hide-scrollbars", "--user-data-dir=" + process.env.TEMP + "/gr-sweep-profile", "about:blank"], { stdio: "ignore" });

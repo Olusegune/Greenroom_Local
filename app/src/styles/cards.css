@@ -11,7 +11,7 @@
 /* ---------- Model Center ---------- */
 .model-grid { grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 22px; }
 .model-card { padding: 0; gap: 0; min-height: 0; overflow: hidden; border-radius: 18px; display: flex; flex-direction: column; }
-.mc-art { position: relative; aspect-ratio: 16 / 7; background: var(--surface-1); }
+.mc-art { position: relative; height: 88px; overflow: hidden; background: var(--surface-1); }
 .mc-art .tier { position: absolute; top: 12px; right: 12px; padding: 4px 11px; border-radius: 999px; font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: #fff; background: rgb(0 0 0 / 0.38); border: 1px solid rgb(255 255 255 / 0.22); backdrop-filter: blur(6px); }
 .mc-flag { position: absolute; top: 12px; left: 12px; padding: 4px 11px; border-radius: 999px; font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: #ffd9a0; background: rgb(0 0 0 / 0.38); border: 1px solid rgb(255 210 138 / 0.35); backdrop-filter: blur(6px); }
 .mc-body { display: grid; gap: 12px; align-content: start; padding: 18px 20px 20px; flex: 1; }

@@ -21,5 +21,5 @@ console.log("docH", await ev("document.documentElement.scrollHeight"), "winH", a
 await ev(`[...document.querySelectorAll('*')].filter(e=>/(auto|scroll)/.test(getComputedStyle(e).overflowY)&&e.scrollHeight>e.clientHeight+5).forEach(e=>e.scrollTop=1e6); window.scrollTo(0,1e6)`); await sleep(500);
 console.log("last card bottom vs window:", await ev(`(()=>{const c=[...document.querySelectorAll('.shelf-voice')];const l=c[c.length-1];const r=l.getBoundingClientRect();return {n:c.length,bottom:Math.round(r.bottom),win:innerHeight}})()`));
 const r = await send("Page.captureScreenshot", { format: "jpeg", quality: 80 });
-writeFileSync("layout1.jpg", Buffer.from(r.result.data, "base64"));
+writeFileSync(process.env.TEMP + "/layout1.jpg", Buffer.from(r.result.data, "base64"));
 ws.close(); chrome.kill(); process.exit(0);

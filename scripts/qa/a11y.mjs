@@ -3,7 +3,7 @@
 // using a screen reader or only a keyboard. Usage: node scripts/qa/a11y.mjs <outdir>   (needs `npx vite --port 5173`)
 import { spawn } from "node:child_process";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
-const out = process.argv[2] ?? ".";
+const out = process.argv[2] ?? process.env.TEMP + "/gr-qa"; // never the project folder
 mkdirSync(out, { recursive: true });
 const AXE = readFileSync(new URL("../../app/node_modules/axe-core/axe.min.js", import.meta.url), "utf8");
 const port = 9448;

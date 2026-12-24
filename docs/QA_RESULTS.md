@@ -153,3 +153,12 @@ New: `casting/draft.ts` (the planner), the `draft` actor in `casting/lock.ts` (f
 
 Gate: 1,235 JavaScript tests, 162 Rust tests, clippy clean. **Not checked:** nobody has listened to any draft; Claude Desktop itself; the new switch with a screen reader.
 
+## 0.20.1 (2026-12-24)
+
+- Voice cards (Voices, My library): one line of facts instead of a row of chips; the "Open a project" button that repeated on every card is now one line above the grid.
+- Model Center cards: shorter picture, one status line, one main button (Chatterbox shows only its next step); model page and "files I already downloaded" moved under Details. Out-of-date Chatterbox and Kokoro descriptions corrected.
+- `runtime/chatterbox_server.py` (legacy local server) no longer passes `t3_model`. Not run.
+- New `scripts/verify_build.ps1`: checks installer sizes, opens the app and saves a picture of its window.
+- QA scripts write to the temp folder by default; ten screenshots they had left in the repository root were removed.
+- Checks: 1,235 JavaScript tests (2 skipped), 162 Rust tests (5 ignored), clippy and typecheck clean; browser scripts smoke, keyboard, layout, sweep, agent, presets, preset voices, casting, setup, own audio, listen, script, import, accessibility and dialogs exit 0 with no console errors.
+- Not checked: the installed app was not clicked through; nothing heard; the Mac build result (GitHub needs a sign-in).
