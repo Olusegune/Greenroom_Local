@@ -30,6 +30,9 @@ Latest release-readiness pass on 2026-10-29:
 Complete this on a clean Windows account before public distribution.
 
 - [ ] Run the installer. Confirm the installer window and Start-menu entry display the Greenroom icon.
+- [ ] In File Explorer, confirm the setup `.exe`, the installed app and the portable `.exe` all show the Greenroom icon.
+- [ ] Pin the running app to the taskbar, close it and confirm the pin keeps the Greenroom icon, also after installing the next version over it.
+- [ ] After changing `icons/icon.png`, run `python scripts/make_icon.py` to rebuild `icons/icon.ico`.
 - [ ] Launch the installed app. Confirm no black command window appears during startup, Piper install or Chatterbox setup.
 - [ ] Toggle Light, Dark and Auto appearance. Restart and confirm the choice persists.
 - [ ] Create a project, save it, close it and reopen it.

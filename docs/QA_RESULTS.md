@@ -1,3 +1,16 @@
+# QA results: 0.20.2 (2026-12-24, icons)
+
+| Check | Result |
+|---|---|
+| `npx tsc --noEmit` | Clean |
+| `npx vitest run` | 1,235 passed, 2 skipped |
+| `cargo clippy --all-targets -- -D warnings` | Clean |
+| `cargo test` | 162 passed, 5 ignored |
+| `scripts/verify_build.ps1` | Sizes ok; window opened on Projects with the Greenroom icon in the title bar |
+| Icon read from the setup `.exe` and the app `.exe` | Greenroom icon in both |
+
+Not checked: the installer and uninstaller windows, the taskbar pin after installing over an older version, the MSI's entry in Windows, the browser scripts (no screen changed), `rafter run`.
+
 # QA results: 0.12.0 (2026-11-09)
 
 Branch `feat/agent-studio-presets`. Windows 11, Node 24, Rust 1.98, RTX 3060 12 GB. All figures are from runs made on this date.

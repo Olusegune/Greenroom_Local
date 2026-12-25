@@ -91,6 +91,10 @@ Opening the front end in a plain browser (`npx vite`) uses a free demo backend, 
 - **Agent Studio** (sidebar, with a project open): a production brief, a plan, a board, approval gates, a cloud spending limit and a local-only switch. Manual, Guided (recommended) and Autonomous Draft modes. Delivery is always yours. See `docs/AGENT_STUDIO.md`.
 - Quality and honesty: `docs/FEATURE_AUDIT.md`, `docs/QA_RESULTS.md`, `docs/COMMERCIAL_LICENSING.md`.
 
+## New in 0.20.2
+
+The setup and uninstall programs now carry the Greenroom icon, the Windows icon file is rebuilt so every size reads cleanly, and installing asks Windows to redraw icons (see [Getting started](docs/GETTING_STARTED.md) if a pinned icon is still blank). 0.20.1 simplified the voice and Model Center cards and fixed the Chatterbox server.
+
 ## New in 0.20.0
 - **Draft casting and character sheets.** The agent can choose *draft* voices on this PC (never approved, clearly marked) so a script runs to takes without you; paragraphs describing each character are read for what they state. See docs/AGENT_AND_MCP.md.
 

@@ -10,6 +10,10 @@ Greenroom Local is a desktop studio for writing dialogue, choosing voices, direc
 
 If Windows shows an unfamiliar-publisher warning, that is a Windows reputation/code-signing warning, not an instruction from Greenroom. The current release is not Authenticode-signed. Obtain installers only from the Greenroom release folder or the project's GitHub release.
 
+### If a pinned or desktop icon looks blank
+
+Windows keeps its own copy of icons, and after an update it can keep showing a blank square. Install 0.20.2 or later with Greenroom closed. If the taskbar pin is still blank, right-click it, choose **Unpin from taskbar**, then open Greenroom from the Start menu, right-click its taskbar button and choose **Pin to taskbar**. Signing out and back in also makes Windows redraw icons.
+
 ## Make a first project
 
 For the same steps with screenshots, and how to write your own direction for each line, see the [User guide](USER_GUIDE.md).
