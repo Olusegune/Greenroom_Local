@@ -74,6 +74,10 @@ Click a heading in the left sidebar to move between screens. With a project open
 
 ![Help and guide inside the app](screenshots/21-help.webp)
 
+## Updates
+
+Greenroom looks for a newer version when it opens (switch this off in **Settings, Updates**) and when you press **Check for updates**. It never installs by itself: press **Download, install and restart**. A download that was not signed with Greenroom's update key is refused. Copies older than 0.21.1 need installing by hand once.
+
 ## 1. Start a project
 
 Open **Projects**. Type a name and press **New project**, or start from a template (Animation story, Audio horror, Sci-fi and more).

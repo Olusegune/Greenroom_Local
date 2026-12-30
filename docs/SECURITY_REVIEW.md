@@ -33,7 +33,7 @@ Scope: the voice-face work of versions 0.8.0 to 0.8.8 (automatic faces, voice ge
 
 ## Open risks and recommendations
 
-1. **Installers are unsigned** (no code-signing certificate), so Windows SmartScreen warns on first run, and the updater has a public key but **no private key is set up**, so auto-update cannot ship safely yet. Get a code-signing certificate and generate/store the updater key (offline, backed up).
+1. **Installers are unsigned** (no code-signing certificate), so Windows SmartScreen warns on first run. In-app updates are signed with a key made on 2026-12-30 (no password, on the owner's computer): back it up privately, and get a code-signing certificate.
 2. **`rafter run` (remote SAST/SCA) has not been run on this branch**; run it when the quota resets, and `rafter run --mode plus` (paid, asks first) before a public release.
 3. **Capabilities:** the main window may open links (`opener:default`), restart and exit the app, and show an open-file dialog. Reasonable, but `opener:default` could be narrowed to the reveal-in-folder permission already listed.
 4. **Dependencies:** re-run `npm audit` and `cargo audit` before each release (a CI job would do this on every push).
