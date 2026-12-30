@@ -93,7 +93,7 @@ Opening the front end in a plain browser (`npx vite`) uses a free demo backend, 
 
 ## New in 0.21.1
 
-A new update signing key. Copies older than 0.21.1 cannot verify new updates, so install this version by hand once; after that, updates arrive inside the app.
+A new update signing key. Copies older than 0.21.1 cannot verify new updates, so install this version by hand once; after that, updates arrive inside the app. Changing the language no longer replays the opening splash screen.
 
 ## New in 0.21.0
 

@@ -64,7 +64,7 @@ Also worked (0.17.0 stress run): the whole of `docs/samples/the-wrong-department
 - **Nothing has been judged by ear** (accents, Wazobia pronunciation, music, effects, ElevenLabs lines). The owner must listen. An agent can only claim "valid audio".
 - **Kie** was fixed in 0.17.2/0.17.3 (see above); only a listen to its output is outstanding.
 - **Not run:** Inworld (no key saved), Picture (needs a video file), importing a script or music file (native file pickers), Accent test (paid), upgrade/uninstall, screen reader, zoom, high contrast, a clean install on a second PC. The browser accessibility and smoke scripts (`scripts/qa/a11y.mjs`, `smoke.mjs`) were not repeated for 0.16.1 to 0.16.3.
-- **Unsigned installers** (SmartScreen warns); the updater has a public key but no private key. No CI. No pull request into `main`.
+- **Unsigned installers** (SmartScreen warns). The update key was replaced in 0.21.1 (see `RELEASING.md`). No CI. No pull request into `main`.
 - Local engines are slow: Wazobia about 40 to 70 s per line (model reloaded each call; no warm worker for Chatterbox), music about 77 s for 10 s, sound effects about 33 s (model reloaded each time).
 - Heritage categories in the portrait library are coarse (seven); the labels are by eye.
 
@@ -211,7 +211,7 @@ Other 0.12.x features (details in `docs/QA_RESULTS.md`): voice presets "Hear wit
 - **Nothing judged by ear** (any engine, accent, preset, repaired Piper voice, Wazobia Yoruba/Hausa/Igbo). The owner must listen.
 - **The installed app has not been clicked through** by an agent, including the in-app "Set up" buttons for Chatterbox, Kokoro, Qwen and Wazobia (workers were run directly with the app's runtimes, and the owner confirmed Qwen's Set up in a screenshot).
 - `runtime/chatterbox_server.py` (the legacy "Local Server" script) still passes `t3_model="v3"` and has the same bug; it was not changed.
-- **Unsigned installers** (SmartScreen warns) and the **updater has a public key but no private key**, so auto-update cannot ship.
+- **Unsigned installers** (SmartScreen warns). In-app updates have a key since 0.21.1 but have not been tried against a real release.
 - `rafter run` (remote scan) is out of quota; `rafter secrets .` is clean.
 - No live call was ever made to OpenAI, Gemini, Kie images, or **Inworld with the owner's account** (their account list was never fetched; the code path was only type-checked and run against the demo).
 - The redesigned preset card was checked in a browser demo and the real app window opened, but the preset page in the **real installed app** was not looked at. The Perform line-card layout (0.12.5 declutter) was type-checked only, never viewed.

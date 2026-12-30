@@ -31,9 +31,14 @@ import McpBridge from "./mcp/McpBridge";
 import { heard } from "./listen";
 import Write from "./screens/Write";
 
+/** The splash belongs to opening the app. Changing the language reloads the window, which must not show it again; this mark lasts until the app is closed. */
+const SPLASH_SEEN = "greenroom.splashSeen";
+const splashSeen = () => { try { return sessionStorage.getItem(SPLASH_SEEN) === "1"; } catch { return false; } };
+
 export default function App() {
-  const [splash, setSplash] = useState<"show" | "fade" | "gone">("show");
+  const [splash, setSplash] = useState<"show" | "fade" | "gone">(() => (splashSeen() ? "gone" : "show"));
   useEffect(() => {
+    try { sessionStorage.setItem(SPLASH_SEEN, "1"); } catch { /* the splash simply shows again */ }
     const a = setTimeout(() => setSplash("fade"), 1400);
     const b = setTimeout(() => setSplash("gone"), 1900);
     return () => (clearTimeout(a), clearTimeout(b));
