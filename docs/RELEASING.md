@@ -14,7 +14,7 @@ Two different signatures are involved. Do not confuse them.
 
 ### The update signing key
 - Public key: in `app/src-tauri/tauri.conf.json` (safe to share).
-- Private key: `C:\Users\eduni\.greenroom\update-key`, outside the repository, **with no password**. Back it up somewhere private (a password manager or an encrypted drive). **If it is lost, installed copies can never be updated again** and everyone would have to install a new build by hand. If it is stolen, anyone who can also publish to your GitHub releases could push a malicious update. You can set a password by generating a new key, which means one more manual install for everyone, because the public key inside the app changes.
+- Private key: `C:\Users\eduni\.greenroom\update-key`, outside the repository, **with no password**. (Replaced 2026-12-30: the earlier key was not on this PC, so 0.21.1 carries a new one.) Back it up somewhere private (a password manager or an encrypted drive). **If it is lost, installed copies can never be updated again** and everyone would have to install a new build by hand. If it is stolen, anyone who can also publish to your GitHub releases could push a malicious update. You can set a password by generating a new key, which means one more manual install for everyone, because the public key inside the app changes.
 - Never commit it. `.gitignore` does not list it because it is not in the repository folder.
 
 ### Making a release
