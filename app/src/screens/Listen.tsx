@@ -261,7 +261,7 @@ export default function Listen() {
               <span className="muted small">{tr("Line")}{" "}{at + 1}{" "}{tr("of")}{" "}{lines.length}{voice ? ` · ${voice.name}` : ""}{character?.casting?.draft && !character.casting.approval ? tr(" (the agent's draft voice, not approved)") : ""}{pos >= 0 ? tr(" · {n} of {n2} in this view", { n: pos + 1, n2: ids.length }) : ""}</span>
             </span>
             <span className="spacer" />
-            {verdict && <span className={verdict.verdict === "good" ? "badge ok" : "badge warn"}>{verdictInfo(verdict.verdict).label}</span>}
+            {verdict && <span className={verdict.verdict === "good" ? "badge ok" : "badge warn"}>{tr(verdictInfo(verdict.verdict).label)}</span>}
           </div>
           <p className="listen-line" style={{ fontSize: "1.25rem", margin: "6px 0" }}>{line.text}</p>
           <p className="muted small" title={tr("Exactly what was sent to the voice")}>{tr("Sent to the voice: {sent}", { sent: take.sent })}</p>
@@ -275,8 +275,8 @@ export default function Listen() {
           </div>
           <div className="row wrap" role="group" aria-label={tr("What do you hear?")}>
             {VERDICTS.map((v) => (
-              <button key={v.id} className={verdict?.verdict === v.id ? "primary" : ""} aria-pressed={verdict?.verdict === v.id} aria-keyshortcuts={v.key} title={v.hint} onClick={() => mark(v.id)}>
-                {v.label} ({v.key})
+              <button key={v.id} className={verdict?.verdict === v.id ? "primary" : ""} aria-pressed={verdict?.verdict === v.id} aria-keyshortcuts={v.key} title={tr(v.hint)} onClick={() => mark(v.id)}>
+                {tr(v.label)} ({v.key})
               </button>
             ))}
           </div>
@@ -303,7 +303,7 @@ export default function Listen() {
               <li key={t.index} className="row wrap">
                 <button className="sm" onClick={() => { setFilter("all"); go1(t.index); }} aria-label={tr("Go to line {lineNumber}", { lineNumber: t.lineNumber })}>{tr("Line {lineNumber}", { lineNumber: t.lineNumber })}</button>
                 <strong>{t.character}</strong>
-                <span className="badge warn">{verdictInfo(t.verdict).label}</span>
+                <span className="badge warn">{tr(verdictInfo(t.verdict).label)}</span>
                 <span className="muted small">{t.note ? `"${t.note}". ` : ""}{t.todo}</span>
               </li>
             ))}

@@ -1,3 +1,4 @@
+import { t as tr } from "../i18n";
 import { t } from "../i18n";
 import { ACTING_PRESETS, applyPreset } from "../acting";
 import { beatMode, beatsFor, type BeatSetting } from "../beats";
@@ -31,8 +32,8 @@ export function DirectorPanel({ line, patch, actsOnWords, engineLabel, isInworld
   const names = [plan.objective && "objective", plan.subtext && "subtext", plan.arc.length > 1 && "arc", plan.physical.activity !== "still" && plan.physical.activity].filter(Boolean).join(", ");
   const slider = (label: string, v: number, min: number, max: number, step: number, on: (n: number) => void, show: (n: number) => string) => (
     <label className="row small muted" key={label}>
-      {label}
-      <input type="range" min={min} max={max} step={step} value={v} aria-label={label} onChange={(e) => on(Number(e.target.value))} />
+      {tr(label)}
+      <input type="range" min={min} max={max} step={step} value={v} aria-label={tr(label)} onChange={(e) => on(Number(e.target.value))} />
       <span className="num">{show(v)}</span>
     </label>
   );
@@ -56,7 +57,7 @@ export function DirectorPanel({ line, patch, actsOnWords, engineLabel, isInworld
           <option value="">{t("Start from an acting preset…")}</option>
           {[...ACTING_PRESETS].sort((a, b) => Number(preferred.includes(b.id)) - Number(preferred.includes(a.id))).map((pr) => (
             <option key={pr.id} value={pr.id}>
-              {preferred.includes(pr.id) ? "★ " : ""}{pr.label} — {pr.blurb}
+              {preferred.includes(pr.id) ? "★ " : ""}{tr(pr.label)} — {tr(pr.blurb)}
             </option>
           ))}
         </select>
@@ -93,7 +94,7 @@ export function DirectorPanel({ line, patch, actsOnWords, engineLabel, isInworld
             {t("Starts")}
             <select aria-label={t("Feeling at the start")} value={start.emotion} onChange={(e) => setArc({ ...start, emotion: e.target.value }, end)}>
               {emotions.map((e) => (
-                <option key={e.tag} value={e.tag}>{e.label}</option>
+                <option key={e.tag} value={e.tag}>{tr(e.label)}</option>
               ))}
             </select>
           </label>
@@ -104,7 +105,7 @@ export function DirectorPanel({ line, patch, actsOnWords, engineLabel, isInworld
             {t("Ends")}
             <select aria-label={t("Feeling at the end")} value={end.emotion} onChange={(e) => setArc(start, { ...end, emotion: e.target.value })}>
               {emotions.map((e) => (
-                <option key={e.tag} value={e.tag}>{e.label}</option>
+                <option key={e.tag} value={e.tag}>{tr(e.label)}</option>
               ))}
             </select>
           </label>
@@ -115,7 +116,7 @@ export function DirectorPanel({ line, patch, actsOnWords, engineLabel, isInworld
         <div className="row wrap">
           <select aria-label={t("Physical activity")} value={ph.activity} onChange={(e) => setPh({ activity: e.target.value as PerformancePlan["physical"]["activity"] })}>
             {ACTIVITIES.map((a) => (
-              <option key={a} value={a}>{ACTIVITY_LABEL[a]}</option>
+              <option key={a} value={a}>{tr(ACTIVITY_LABEL[a])}</option>
             ))}
           </select>
           {ph.activity === "custom" && <input type="text" maxLength={120} aria-label={t("Describe the activity")} placeholder={t("climbing a ladder")} value={ph.note} onChange={(e) => setPh({ note: e.target.value })} />}
@@ -190,7 +191,7 @@ function BeatEditor({ line, patch, actsOnWords, isInworld, engineLabel }: { line
               <select aria-label={t("Feeling for phrase {n}", { n: i + 1 })} value={s.emotion ?? ""} onChange={(e) => setBeat(p.text, (b) => ({ ...b, emotion: e.target.value || undefined }))}>
                 <option value="">{t("No change of feeling")}</option>
                 {EMOTIONS.map((e) => (
-                  <option key={e.tag} value={e.tag}>{e.label}</option>
+                  <option key={e.tag} value={e.tag}>{tr(e.label)}</option>
                 ))}
               </select>
               <input type="text" aria-label={t("Intention for phrase {n}", { n: i + 1 })} maxLength={100} placeholder={t("intention: to warn her")} value={s.intention ?? ""} onChange={(e) => setBeat(p.text, (b) => ({ ...b, intention: e.target.value || undefined }))} style={{ flex: 1, minWidth: 180 }} />

@@ -1,3 +1,4 @@
+import { t as tr } from "../i18n";
 import { t } from "../i18n";
 import { useEffect, useRef, useState } from "react";
 import { AGE_LABEL, AGES, HERITAGE_CHOICES, addCustom, type Age, type CustomAvatar, type Heritage } from "../avatarLibrary";
@@ -266,7 +267,7 @@ export function PortraitImporter({ onClose, onAdded }: { onClose: () => void; on
                       <option value="">{t("Not set")}</option>
                       {AGE_CHOICES.map((a) => (
                         <option key={a} value={a}>
-                          {AGE_LABEL[a]}
+                          {tr(AGE_LABEL[a])}
                         </option>
                       ))}
                     </select>
@@ -276,7 +277,7 @@ export function PortraitImporter({ onClose, onAdded }: { onClose: () => void; on
                     <select value={it.heritage} onChange={(e) => patch(it.key, { heritage: e.target.value as Item["heritage"] })}>
                       {HERITAGE_CHOICES.map((c) => (
                         <option key={c.value} value={c.value}>
-                          {c.label}
+                          {tr(c.label)}
                         </option>
                       ))}
                     </select>

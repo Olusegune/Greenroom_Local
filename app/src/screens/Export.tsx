@@ -268,8 +268,8 @@ export default function Export() {
     <label key={k}>
       <input type="checkbox" checked={!!cfg[k]} onChange={(e) => set({ [k]: e.target.checked } as Partial<ExportCfg>)} />
       <span className="check-text">
-        <span>{label}</span>
-        {hint && <small>{hint}</small>}
+        <span>{tr(label)}</span>
+        {hint && <small>{tr(hint)}</small>}
       </span>
     </label>
   );
@@ -372,12 +372,12 @@ export default function Export() {
           <p className="muted small">{tr("Quick presets: one click sets the format, loudness and handoff files for a destination.")}</p>
           <div className="chips">
             {EXPORT_PRESETS.map((pr) => (
-              <button key={pr.id} className="chip" aria-pressed={matchingPreset(cfg)?.id === pr.id} title={pr.note} onClick={() => set(applyPreset(cfg, pr))}>
-                {pr.label}
+              <button key={pr.id} className="chip" aria-pressed={matchingPreset(cfg)?.id === pr.id} title={tr(pr.note)} onClick={() => set(applyPreset(cfg, pr))}>
+                {tr(pr.label)}
               </button>
             ))}
           </div>
-          {matchingPreset(cfg) && <p className="muted small">{matchingPreset(cfg)!.note}</p>}
+          {matchingPreset(cfg) && <p className="muted small">{tr(matchingPreset(cfg)!.note)}</p>}
         </div>
         <div className="row wrap">
           <label className="field">
@@ -403,7 +403,7 @@ export default function Export() {
             <select value={cfg.target} onChange={(e) => set({ target: e.target.value })}>
               {TARGETS.map((t) => (
                 <option key={t.id} value={t.id}>
-                  {t.label}
+                  {tr(t.label)}
                 </option>
               ))}
             </select>
@@ -530,12 +530,12 @@ export default function Export() {
                   </p>
                 )}
                 {groups.map((g) => (
-                  <div key={g.id} className="stack" role="group" aria-label={g.title}>
-                    <h3>{g.title}</h3>
-                    {g.note && <p className="muted small">{g.note}</p>}
+                  <div key={g.id} className="stack" role="group" aria-label={tr(g.title)}>
+                    <h3>{tr(g.title)}</h3>
+                    {g.note && <p className="muted small">{tr(g.note)}</p>}
                     {g.files.map((f) => (
                       <div key={f.path} className="row between small">
-                        <span title={f.path} style={{ wordBreak: "break-all" }}>{f.label}</span>
+                        <span title={f.path} style={{ wordBreak: "break-all" }}>{tr(f.label)}</span>
                         <button className="sm" onClick={() => void reveal(f.path)}>
                           {tr("Show in folder")}
                         </button>

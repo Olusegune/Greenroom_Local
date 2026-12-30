@@ -1,3 +1,4 @@
+import { t as tr } from "../i18n";
 import { t } from "../i18n";
 import { useEffect, useState } from "react";
 import { api, type LocalRuntimeStatus } from "../api";
@@ -34,7 +35,7 @@ export default function DirectorSetup({ percent, onState }: { percent: number; o
   if (ready) return <div className="stack"><p className="muted small">{t("Ready. It is selected as your Director in Engines. Use it on the Perform screen.")}</p><div className="row wrap"><button className="primary" onClick={() => go("perform")}>{t("Open Perform")}</button></div></div>;
   return (
     <div className="stack">
-      {status && <p className="muted small">{status.detail}</p>}
+      {status && <p className="muted small">{tr(status.detail)}</p>}
       <div className="row wrap">
         {busy ? <div className="download-progress" role="progressbar" aria-valuenow={percent} aria-valuemin={0} aria-valuemax={100}><span style={{ width: `${percent}%` }} /><small>{t("{percent}% file", { percent: percent })}</small></div> :
           <button className="primary" onClick={() => void install()}>{t("Install local Director")}</button>}

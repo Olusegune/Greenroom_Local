@@ -1,3 +1,4 @@
+import { t as tr } from "../i18n";
 import { t } from "../i18n";
 import type { DirectorEngine } from "../engines";
 import { useEffect, useState } from "react";
@@ -21,7 +22,7 @@ function EngineCard({ mark, tone, title, status, ok, blurb, children, open }: { 
         </span>
         <span className="eng-id">
           <strong>{title}</strong>
-          <span className="muted small">{blurb}</span>
+          <span className="muted small">{tr(blurb)}</span>
         </span>
         <span className={ok ? "badge ok" : "badge"}>{status}</span>
       </summary>
@@ -49,8 +50,8 @@ export default function Engines() {
         <div className="row wrap"><button className="primary" onClick={() => go("voices")}>{t("Find local voices")}</button><button onClick={() => go("settings")}>{t("Manage connections")}</button><button className="sm" onClick={() => go("lab")}>{t("Test voices")}</button></div>
       </div>
 
-      <EngineCard mark="E" tone="e1" title={ENGINES.elevenlabs.label} status={keys.elevenlabs ? t("Key saved") : t("Needs a key")} ok={keys.elevenlabs} blurb={t("Speech, sound effects, voice design and cloning")}>
-        <p className="muted small">{ENGINES.elevenlabs.blurb}</p>
+      <EngineCard mark="E" tone="e1" title={tr(ENGINES.elevenlabs.label)} status={keys.elevenlabs ? t("Key saved") : t("Needs a key")} ok={keys.elevenlabs} blurb={t("Speech, sound effects, voice design and cloning")}>
+        <p className="muted small">{tr(ENGINES.elevenlabs.blurb)}</p>
         <div className="row wrap">
           <label className="field" style={{ maxWidth: 320, flex: 1 }}>
             {t("Speech model")}
@@ -64,13 +65,13 @@ export default function Engines() {
             <select value={engines.quality ?? "standard"} onChange={(e) => saveEngines({ ...engines, quality: e.target.value as Quality })}>
               {QUALITIES.map((q) => (
                 <option key={q.id} value={q.id}>
-                  {q.label}
+                  {tr(q.label)}
                 </option>
               ))}
             </select>
           </label>
         </div>
-        <p className="muted small">{QUALITIES.find((q) => q.id === (engines.quality ?? "standard"))?.note}{" "}{t("Lossless sources keep a 24-bit export clean; an MP3 source cannot gain detail it does not have.")}</p>
+        <p className="muted small">{tr(QUALITIES.find((q) => q.id === (engines.quality ?? "standard"))?.note)}{" "}{t("Lossless sources keep a 24-bit export clean; an MP3 source cannot gain detail it does not have.")}</p>
         {!keys.elevenlabs && (
           <div>
             <button onClick={() => go("settings")}>{t("Add the key in Settings")}</button>
@@ -78,27 +79,27 @@ export default function Engines() {
         )}
       </EngineCard>
 
-      <EngineCard mark="I" tone="e4" title={ENGINES.inworld.label} status={keys.inworld ? t("Connected") : t("Needs a key")} ok={keys.inworld} blurb={t("Cloud voices in 200+ languages, instant cloning, delivery steering")}>
+      <EngineCard mark="I" tone="e4" title={tr(ENGINES.inworld.label)} status={keys.inworld ? t("Connected") : t("Needs a key")} ok={keys.inworld} blurb={t("Cloud voices in 200+ languages, instant cloning, delivery steering")}>
         <p className="muted small">{t("{blurb} Greenroom sends a written direction as an English instruction on Inworld TTS 2, and laughs, sighs, coughs and breaths as the non-verbal tags Inworld documents. Anything else a line asks for is listed before you pay, never dropped silently. Hear a voice by ear before you rely on it.", { blurb: ENGINES.inworld.blurb })}</p>
         <label className="field" style={{ maxWidth: 360 }}>
           {t("Inworld model")}
           <select value={engines.inworldModel ?? "inworld-tts-2"} onChange={(e) => saveEngines({ ...engines, inworldModel: e.target.value as InworldModel })}>
             {INWORLD_MODELS.map((m) => (
               <option key={m.id} value={m.id}>
-                {m.label}
+                {tr(m.label)}
               </option>
             ))}
           </select>
         </label>
-        <p className="muted small">{INWORLD_MODELS.find((m) => m.id === (engines.inworldModel ?? "inworld-tts-2"))?.blurb}{" "}{t("Output is requested as 48 kHz WAV. Enter your price per 1,000 characters in Studio to see costs; Greenroom does not know Inworld pricing.")}</p>
+        <p className="muted small">{tr(INWORLD_MODELS.find((m) => m.id === (engines.inworldModel ?? "inworld-tts-2"))?.blurb)}{" "}{t("Output is requested as 48 kHz WAV. Enter your price per 1,000 characters in Studio to see costs; Greenroom does not know Inworld pricing.")}</p>
         {!keys.inworld && (
           <div>
             <button onClick={() => go("settings")}>{t("Add the key in Settings")}</button>
           </div>
         )}
       </EngineCard>
-      <Simple mark="V" tone="e2" title={ENGINES.voicekiller.label} ready={keys.voicekiller} short={t("About two thousand voices; no inline sound tags")} blurb={ENGINES.voicekiller.blurb} extra={<VkClone />} />
-      <Simple mark="K" tone="e3" title={ENGINES.kie.label} ready={keys.kie} short={t("Preset voices, sound effects, the AI Director and Suno music")} blurb={ENGINES.kie.blurb} />
+      <Simple mark="V" tone="e2" title={tr(ENGINES.voicekiller.label)} ready={keys.voicekiller} short={t("About two thousand voices; no inline sound tags")} blurb={tr(ENGINES.voicekiller.blurb)} extra={<VkClone />} />
+      <Simple mark="K" tone="e3" title={tr(ENGINES.kie.label)} ready={keys.kie} short={t("Preset voices, sound effects, the AI Director and Suno music")} blurb={tr(ENGINES.kie.blurb)} />
       <EngineCard mark="D" tone="e5" title={t("AI Director")} status={engines.directorEngine === "local" ? t("On this PC") : engines.directorEngine === "openai" ? "OpenAI" : engines.directorEngine === "gemini" ? t("Gemini") : t("Kie")} ok={directorReady(engines, keys, localDirector)} blurb={t("Suggests emotion, sounds and notes for every line")}>
         <p className="muted small">{t("The Director reads your script and suggests how each line should be performed. It only suggests: you review before anything changes. Choose where it runs.")}</p>
         <label className="field" style={{ maxWidth: 360 }}>
@@ -135,7 +136,7 @@ export default function Engines() {
           <select value={soundEngineOf(engines).id} onChange={(e) => saveEngines({ ...engines, soundEngine: e.target.value as SoundEngine })}>
             {SOUND_ENGINES.map((s) => (
               <option key={s.id} value={s.id}>
-                {s.label}
+                {tr(s.label)}
                 {soundReady(s, keys, localSfx) ? "" : s.key === "local" ? t(" (install in Model Center)") : t(" (needs a key)")}
               </option>
             ))}
@@ -172,7 +173,7 @@ function Simple({ title, ready, blurb, short, extra, mark, tone }: { title: stri
   const { go } = useApp();
   return (
     <EngineCard mark={mark} tone={tone} title={title} status={ready ? t("Key saved") : t("Needs a key")} ok={ready} blurb={short}>
-      <p className="muted small">{blurb}</p>
+      <p className="muted small">{tr(blurb)}</p>
       {!ready && (
         <div>
           <button onClick={() => go("settings")}>{t("Add the key in Settings")}</button>
@@ -214,7 +215,7 @@ function VkClone() {
           <option value="">{t("Basis for using it…")}</option>
           {(["self", "permission", "licence", "other"] as ConsentBasis[]).map((b) => (
             <option key={b} value={b}>
-              {BASIS_LABEL[b]}
+              {tr(BASIS_LABEL[b])}
             </option>
           ))}
         </select>
@@ -253,7 +254,7 @@ function Piper() {
   };
 
   return (
-    <EngineCard mark="P" tone="e5" title={ENGINES.piper.label} status={st?.installed ? t("Installed") : t("Not installed")} ok={!!st?.installed} blurb={t("Free, runs on this computer, no internet needed")}>
+    <EngineCard mark="P" tone="e5" title={tr(ENGINES.piper.label)} status={st?.installed ? t("Installed") : t("Not installed")} ok={!!st?.installed} blurb={t("Free, runs on this computer, no internet needed")}>
       <p className="muted small">{t("{blurb} Each voice has its own licence, shown in its model card on the Piper voices page.", { blurb: ENGINES.piper.blurb })}</p>
       <div className="row wrap">
         {!st?.installed && (
@@ -307,8 +308,8 @@ function LocalServer() {
     });
 
   return (
-    <EngineCard mark="L" tone="e6" title={ENGINES.local.label} status={t("Optional")} blurb={t("Your own speech server on this computer")}>
-      <p className="muted small">{ENGINES.local.blurb}{" "}{t("It must speak the OpenAI-style speech API (")}<code>/v1/audio/speech</code>{t(") and run on this computer. For privacy, only 127.0.0.1 and localhost addresses are accepted.")}</p>
+    <EngineCard mark="L" tone="e6" title={tr(ENGINES.local.label)} status={t("Optional")} blurb={t("Your own speech server on this computer")}>
+      <p className="muted small">{tr(ENGINES.local.blurb)}{" "}{t("It must speak the OpenAI-style speech API (")}<code>/v1/audio/speech</code>{t(") and run on this computer. For privacy, only 127.0.0.1 and localhost addresses are accepted.")}</p>
       <div className="row wrap" aria-label={t("Local server presets")}>
         <span className="muted small">{t("Presets:")}</span>
         <button className="sm" onClick={() => setCfg({ url: "http://127.0.0.1:8880", model: "kokoro" })}>{t("Kokoro server")}</button>

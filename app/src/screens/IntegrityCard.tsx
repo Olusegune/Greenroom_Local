@@ -22,7 +22,7 @@ export function IntegrityTable({ t }: { t: Integrity }) {
       <tbody>
         {t.rows.map((r) => (
           <tr key={r.id} className={`it-${r.state}`} title={r.why || undefined}>
-            <th scope="row"><span className="it-label">{r.label}</span><span className="it-req">{r.required}</span></th>
+            <th scope="row"><span className="it-label">{tr(r.label)}</span><span className="it-req">{r.required}</span></th>
             <td>{r.has}</td>
             <td className="it-state"><span className={`it-icon it-${r.state}`} role="img" aria-label={ICON[r.state].word} title={ICON[r.state].word}>{r.id === "identity" && r.state === "verified" ? "🔒" : ICON[r.state].glyph}</span></td>
           </tr>
@@ -45,7 +45,7 @@ export default function IntegrityCard({ character, voice, context }: { character
         <span className={`status-chip s-${t.status.toLowerCase()}`}>{t.statusLabel}</span>
       </header>
       <IntegrityTable t={t} />
-      <p className="small it-summary" aria-live="polite">{t.summary}</p>
+      <p className="small it-summary" aria-live="polite">{tr(t.summary)}</p>
     </section>
   );
 }

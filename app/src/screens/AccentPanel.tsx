@@ -1,3 +1,4 @@
+import { t as tr } from "../i18n";
 import { t } from "../i18n";
 import { useState } from "react";
 import { engineLabel } from "../engineCaps";
@@ -49,7 +50,7 @@ export default function AccentPanel({ test, base, voices, reviews, hear, onSave,
             ))}
           </ol>
           {test.phrasesNeedReview && <Note kind="warn">{t("The wording of these phrases has not been checked by a speaker. If a phrase is wrong, say so in your comment.")}</Note>}
-          {earned && <p className="small" aria-live="polite"><strong>{t("Label for this voice:")}</strong> {ACCENT_QUALITY_LABEL[earned.quality]} <span className="muted">({earned.because})</span></p>}
+          {earned && <p className="small" aria-live="polite"><strong>{t("Label for this voice:")}</strong> {tr(ACCENT_QUALITY_LABEL[earned.quality])} <span className="muted">({earned.because})</span></p>}
 
           <fieldset className="review-form">
             <legend>{t("Record what you heard")}</legend>
@@ -59,8 +60,8 @@ export default function AccentPanel({ test, base, voices, reviews, hear, onSave,
             </div>
             {CRITERIA.map((c) => (
               <label key={c.id} className="row small criterion">
-                <span className="grow">{c.label}{c.required ? " *" : ""}</span>
-                <select value={ratings[c.id] ?? ""} onChange={(e) => setRatings((r) => ({ ...r, [c.id]: (e.target.value || undefined) as Rating }))} aria-label={c.label}>
+                <span className="grow">{tr(c.label)}{c.required ? " *" : ""}</span>
+                <select value={ratings[c.id] ?? ""} onChange={(e) => setRatings((r) => ({ ...r, [c.id]: (e.target.value || undefined) as Rating }))} aria-label={tr(c.label)}>
                   <option value="">{t("Choose")}</option><option value="pass">{t("Yes")}</option><option value="unsure">{t("Not sure")}</option><option value="fail">{t("No")}</option>
                 </select>
               </label>

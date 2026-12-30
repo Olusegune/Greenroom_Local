@@ -1,3 +1,4 @@
+import { t as tr } from "../i18n";
 import { t } from "../i18n";
 import { VoiceFace, VoiceMark } from "../voiceMark";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -84,7 +85,7 @@ export default function CastingCall({ onDesign }: { onDesign: (description: stri
         <div><h3>{t("ONE-PRESS PACKS")}</h3><p className="muted small">{t("Free, offline, no account. One confirmation installs the engine if needed, downloads the voices and puts them in your library.")}</p></div>
         <div className="shelf-grid">{VOICE_PACKS.map((pk) => <article className="shelf-voice" key={pk.id}>
           <VoiceMark id={pk.id} provider="piper" size={54} />
-          <div className="shelf-info"><strong>{pk.name}</strong><span>{t("{n} voices", { n: pk.keys.length })}</span><small>{pk.blurb}</small></div>
+          <div className="shelf-info"><strong>{pk.name}</strong><span>{t("{n} voices", { n: pk.keys.length })}</span><small>{tr(pk.blurb)}</small></div>
           <div className="shelf-actions"><button className="primary sm" disabled={busy === `pack:${pk.id}` || packDone(pk)} onClick={() => void addPack(pk)}>{packDone(pk) ? t("In library") : busy === `pack:${pk.id}` ? t("Adding…") : t("Add pack")}</button></div>
         </article>)}</div>
       </div>

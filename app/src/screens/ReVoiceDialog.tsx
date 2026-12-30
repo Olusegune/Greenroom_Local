@@ -104,7 +104,7 @@ export default function ReVoiceDialog({ line, character, voice, projectId, onClo
         </div>
         {source && (
           <div className="card stack lit">
-            <div className="row wrap"><audio controls src={source.url} /><span className="muted small">{source.seconds.toFixed(1)} s, {source.label}</span></div>
+            <div className="row wrap"><audio controls src={source.url} /><span className="muted small">{source.seconds.toFixed(1)} s, {tr(source.label)}</span></div>
             {source.warnings.map((w) => (
               <p key={w} className="warn small" role="status">{w}</p>
             ))}

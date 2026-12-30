@@ -1,3 +1,4 @@
+import { t as tr } from "../i18n";
 import { pluralS } from "../i18n";
 import { t } from "../i18n";
 import { useState } from "react";
@@ -78,13 +79,13 @@ export default function AutoCast({ characters }: { characters: Character[] }) {
                 <div key={p.characterId} className="cast-prop">
                   <strong>{name(p.characterId)}</strong>{p.shared && <span className="muted small">{" "}{t("(the same voice is also the best choice for another character)")}</span>}
                   <ul>{p.candidates.slice(0, 3).map((m) => (
-                    <li key={m.voiceId} className="row wrap"><span className={`status-chip s-${m.status.toLowerCase()}`}>{STATUS_LABEL[m.status]}</span> <strong>{voiceName(m.voiceId)}</strong> <span className="muted small">{m.reasons.find((r) => r.level === "hard" && r.outcome !== "match")?.text ?? m.reasons[0]?.text ?? ""}</span> <button className="sm" onClick={() => apply({ [p.characterId]: m.voiceId }, "owner")}>{t("Use this")}</button></li>
+                    <li key={m.voiceId} className="row wrap"><span className={`status-chip s-${m.status.toLowerCase()}`}>{tr(STATUS_LABEL[m.status])}</span> <strong>{voiceName(m.voiceId)}</strong> <span className="muted small">{m.reasons.find((r) => r.level === "hard" && r.outcome !== "match")?.text ?? m.reasons[0]?.text ?? ""}</span> <button className="sm" onClick={() => apply({ [p.characterId]: m.voiceId }, "owner")}>{t("Use this")}</button></li>
                   ))}</ul>
                 </div>
               ))}
             </div>
           )}
-          {plan.none.length > 0 && <div className="note err" role="status"><strong>{t("Nothing in your library can serve:")}</strong><ul>{plan.none.map((n) => <li key={n.characterId}>{name(n.characterId)}: {n.why}</li>)}</ul></div>}
+          {plan.none.length > 0 && <div className="note err" role="status"><strong>{t("Nothing in your library can serve:")}</strong><ul>{plan.none.map((n) => <li key={n.characterId}>{name(n.characterId)}: {tr(n.why)}</li>)}</ul></div>}
           {plan.suggestions.length > 0 && <p className="muted small">{t("The Casting call has voices that could serve:")}{" "}{plan.suggestions.map((s) => `${s.role.name} (${s.role.accent}) for ${name(s.characterId)}`).join(", ")}.</p>}
           {library.length === 0 && <p className="muted small">{t("Your library is empty. Add voices from the Casting call.")}</p>}
           <div className="row wrap">

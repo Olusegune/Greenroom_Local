@@ -1,3 +1,4 @@
+import { t as tr } from "../i18n";
 import { pluralS } from "../i18n";
 import { t } from "../i18n";
 import { useCasting } from "../casting/useCasting";
@@ -86,7 +87,7 @@ export default function Write() {
                     <option value="">{library.length ? t("Choose a voice…") : t("No voices yet")}</option>
                     {library.map((v) => (
                       <option key={v.provider + v.id} value={v.id}>
-                        {v.name} {voiceLine(v) ? `(${voiceLine(v)})` : ""} · {ENGINES[v.provider].label}
+                        {v.name} {voiceLine(v) ? `(${voiceLine(v)})` : ""} · {tr(ENGINES[v.provider].label)}
                       </option>
                     ))}
                   </select>

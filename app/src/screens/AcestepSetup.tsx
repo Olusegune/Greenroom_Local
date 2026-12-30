@@ -1,3 +1,4 @@
+import { t as tr } from "../i18n";
 import { t } from "../i18n";
 import { useEffect, useState } from "react";
 import { api, type LocalRuntimeStatus } from "../api";
@@ -33,10 +34,10 @@ export default function AcestepSetup({ state, percent, onState }: { state: strin
   };
 
   if (step === "ready") return <div className="stack"><p className="muted small">{t("Ready. Open the Timeline and use Make music on this PC.")}</p><div className="row wrap"><button className="primary" onClick={() => go("timeline")}>{t("Open Timeline")}</button></div></div>;
-  if (step === "gpu") return <p role="status" className="muted small">{status?.detail}</p>;
+  if (step === "gpu") return <p role="status" className="muted small">{tr(status?.detail)}</p>;
   return (
     <div className="stack">
-      {status && <p className="muted small">{status.detail}</p>}
+      {status && <p className="muted small">{tr(status.detail)}</p>}
       <div className="row wrap">
         {busy === "model" ? <div className="download-progress" role="progressbar" aria-valuenow={percent} aria-valuemin={0} aria-valuemax={100}><span style={{ width: `${percent}%` }} /><small>{t("{percent}% file", { percent: percent })}</small></div> :
           <button className="primary" disabled={busy !== null || state === "downloading"} onClick={() => void install()}>{busy === "engine" ? t("Installing engine… (several minutes)") : t("Install local music")}</button>}

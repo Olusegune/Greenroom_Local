@@ -74,7 +74,7 @@ export default function Cast() {
             </button>
             {present.map((e) => (
               <button key={e} className="chip" aria-pressed={engine === e} onClick={() => setEngine(e)}>
-                {ENGINES[e].label}
+                {tr(ENGINES[e].label)}
               </button>
             ))}
           </span>
@@ -101,7 +101,7 @@ export default function Cast() {
                   <option value="">{tr("Choose a voice…")}</option>
                   {options.map((v) => (
                     <option key={v.provider + v.id} value={v.id}>
-                      {v.name} {voiceLine(v) ? `(${voiceLine(v)})` : ""} · {ENGINES[v.provider].label}
+                      {v.name} {voiceLine(v) ? `(${voiceLine(v)})` : ""} · {tr(ENGINES[v.provider].label)}
                     </option>
                   ))}
                 </select>

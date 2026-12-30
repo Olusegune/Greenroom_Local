@@ -1,3 +1,4 @@
+import { t as tr } from "./i18n";
 import { t } from "./i18n";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Alert, Check, Info, Pause, Play, Stop } from "./icons";
@@ -97,7 +98,7 @@ export function Tabs<T extends string>({ value, onChange, items }: { value: T; o
     <div className="tabs" role="tablist">
       {items.map(([k, label]) => (
         <button key={k} role="tab" aria-selected={value === k} onClick={() => onChange(k)}>
-          {label}
+          {tr(label)}
         </button>
       ))}
     </div>

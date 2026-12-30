@@ -140,15 +140,15 @@ export default function Presets() {
 
       {advanced && (
         <div className="row wrap preset-filters" role="group" aria-label={tr("Filters")}>
-          <label>{tr("Age")}<select value={age} onChange={(e) => setAge(e.target.value as Age | "")}><option value="">{tr("Any")}</option>{(Object.keys(AGE_LABEL) as Age[]).map((a) => <option key={a} value={a}>{AGE_LABEL[a]}</option>)}</select></label>
+          <label>{tr("Age")}<select value={age} onChange={(e) => setAge(e.target.value as Age | "")}><option value="">{tr("Any")}</option>{(Object.keys(AGE_LABEL) as Age[]).map((a) => <option key={a} value={a}>{tr(AGE_LABEL[a])}</option>)}</select></label>
           <label>{tr("Presentation")}<select value={gender} onChange={(e) => setGender(e.target.value as Gender | "")}><option value="">{tr("Any")}</option><option value="female">{tr("Female")}</option><option value="male">{tr("Male")}</option><option value="nonbinary">{tr("Nonbinary")}</option></select></label>
-          <label>{tr("Accent review")}<select value={quality} onChange={(e) => setQuality(e.target.value as AccentQuality | "")}><option value="">{tr("Any")}</option>{ACCENT_QUALITY.map((q) => <option key={q} value={q}>{ACCENT_QUALITY_LABEL[q]}</option>)}</select></label>
+          <label>{tr("Accent review")}<select value={quality} onChange={(e) => setQuality(e.target.value as AccentQuality | "")}><option value="">{tr("Any")}</option>{ACCENT_QUALITY.map((q) => <option key={q} value={q}>{tr(ACCENT_QUALITY_LABEL[q])}</option>)}</select></label>
           <label className="check"><input type="checkbox" checked={readyOnly} onChange={(e) => setReadyOnly(e.target.checked)} />{" "}{tr("Only presets I can hear now")}</label>
         </div>
       )}
 
       {genre !== null && !query && (
-        <div className="row"><button className="sm ghost" onClick={() => setGenre(null)}>{tr("← All genres")}</button><h2 className="grow">{GENRE_LABEL[genre]}</h2></div>
+        <div className="row"><button className="sm ghost" onClick={() => setGenre(null)}>{tr("← All genres")}</button><h2 className="grow">{tr(GENRE_LABEL[genre])}</h2></div>
       )}
 
       {!browsing && (
@@ -159,7 +159,7 @@ export default function Presets() {
               <button key={g} className="genre-tile" style={{ "--g": GENRE_HUE[g] } as React.CSSProperties} onClick={() => setGenre(g)}>
                 <span className="genre-icon"><GenreIcon genre={g} /></span>
                 <span className="genre-text">
-                  <strong>{GENRE_LABEL[g]}</strong>
+                  <strong>{tr(GENRE_LABEL[g])}</strong>
                   <span className="genre-count">{all.filter((p) => p.genre === g).length}{" "}{tr("presets")}</span>
                 </span>
               </button>
@@ -256,15 +256,15 @@ function PresetCard(props: {
         <PresetFace src={props.face} name={p.name} />
         <div className="grow">
           <h3>{p.name}</h3>
-          <div className="muted small">{GENRE_LABEL[p.genre]} · {p.language} · {p.ageRange.map((a) => AGE_LABEL[a]).join(", ")}{p.availability !== "starter" ? ` · ${p.availability}` : ""}</div>
+          <div className="muted small">{tr(GENRE_LABEL[p.genre])} · {p.language} · {p.ageRange.map((a) => AGE_LABEL[a]).join(", ")}{p.availability !== "starter" ? ` · ${p.availability}` : ""}</div>
         </div>
         <button className="sm ghost" aria-pressed={props.favorite} aria-label={props.favorite ? tr("Remove {name} from favorites", { name: p.name }) : tr("Add {name} to favorites", { name: p.name })} onClick={props.onFavorite}>{props.favorite ? "★" : "☆"}</button>
       </header>
       <p className="preset-desc">{p.description}</p>
       <div className="row wrap preset-tags">
-        <span className="badge" title={ACCENT_QUALITY_LABEL[p.accent.quality]}>{p.accent.label}</span>
-        {(quality === "experimental" || quality === "unsupported") && <span className="badge warn" title={props.test && chosen ? earnedQuality(props.reviews, props.test.id, chosen.provider, chosen.name, p.accent.quality).because : tr("The accent is not yet reliable on this voice. Listen before you rely on it.")}>{ACCENT_QUALITY_LABEL[quality]}</span>}
-        <span className={`badge ${st.cls} status`}>{st.label}</span>
+        <span className="badge" title={tr(ACCENT_QUALITY_LABEL[p.accent.quality])}>{tr(p.accent.label)}</span>
+        {(quality === "experimental" || quality === "unsupported") && <span className="badge warn" title={props.test && chosen ? earnedQuality(props.reviews, props.test.id, chosen.provider, chosen.name, p.accent.quality).because : tr("The accent is not yet reliable on this voice. Listen before you rely on it.")}>{tr(ACCENT_QUALITY_LABEL[quality])}</span>}
+        <span className={`badge ${st.cls} status`}>{tr(st.label)}</span>
       </div>
       {r.state === "ready" && voices.length > 0 && (
         <label className="small preset-voice">{tr("Hear with")}
@@ -351,7 +351,7 @@ function CompareTable({ presets, ready, libraryEngines, onClose, faceOf }: { pre
       <div className="table-wrap">
         <table>
           <thead><tr><th scope="col"><span className="sr-only">{tr("Property")}</span></th>{presets.map((p) => <th key={p.id} scope="col"><PresetFace src={faceOf(p.id)} name={p.name} size={40} /> {p.name}</th>)}</tr></thead>
-          <tbody>{rows.map(([label, f]) => <tr key={label}><th scope="row">{label}</th>{presets.map((p) => <td key={p.id}>{f(p)}</td>)}</tr>)}</tbody>
+          <tbody>{rows.map(([label, f]) => <tr key={label}><th scope="row">{tr(label)}</th>{presets.map((p) => <td key={p.id}>{f(p)}</td>)}</tr>)}</tbody>
         </table>
       </div>
       {presets.length < 2 && <p className="muted small">{tr("Add another preset with Compare to see them side by side.")}</p>}

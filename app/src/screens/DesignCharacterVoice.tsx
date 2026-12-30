@@ -91,7 +91,7 @@ export default function DesignCharacterVoice({ character, lines, onClose, onUse 
         <div className="row wrap">
           <label className="field">{tr("Age")}<select value={choices.age} onChange={(e) => set({ age: e.target.value })}>{AGES.map((a) => <option key={a} value={a}>{a || tr("Not specified")}</option>)}</select></label>
           <label className="field">{tr("Voice")}<select value={choices.type} onChange={(e) => set({ type: e.target.value })}>{TYPES.map((t) => <option key={t} value={t}>{t || tr("Not specified")}</option>)}</select></label>
-          <label className="field" style={{ flex: 1, minWidth: 180 }}>{tr("Accent")}<select value={choices.accent} onChange={(e) => set({ accent: e.target.value })}><option value="">{tr("No particular accent")}</option>{DESIGN_ACCENTS.map((a) => <option key={a.label} value={a.label}>{a.label}</option>)}</select></label>
+          <label className="field" style={{ flex: 1, minWidth: 180 }}>{tr("Accent")}<select value={choices.accent} onChange={(e) => set({ accent: e.target.value })}><option value="">{tr("No particular accent")}</option>{DESIGN_ACCENTS.map((a) => <option key={a.label} value={a.label}>{tr(a.label)}</option>)}</select></label>
         </div>
         <label className="field">{tr("Anything else (optional)")}<input type="text" maxLength={200} value={choices.extra} onChange={(e) => set({ extra: e.target.value })} placeholder={tr("slightly husky, in her sixties, a smile in the voice")} /></label>
         <label className="field">{tr("Description sent to the designer (20 to 1000 characters)")}

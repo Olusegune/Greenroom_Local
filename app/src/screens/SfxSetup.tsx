@@ -1,3 +1,4 @@
+import { t as tr } from "../i18n";
 import { t } from "../i18n";
 import { useEffect, useState } from "react";
 import { api, type LocalRuntimeStatus } from "../api";
@@ -47,7 +48,7 @@ export default function SfxSetup({ percent, onState }: { percent: number; onStat
   if (ready) return <div className="stack"><p className="muted small">{t("Ready. Choose Stable Audio Open as the Sound engine in Engines, then use SFX Studio.")}</p><div className="row wrap"><button className="primary" onClick={() => go("engines")}>{t("Open Engines")}</button></div></div>;
   return (
     <div className="stack">
-      {status && <p className="muted small">{status.detail}</p>}
+      {status && <p className="muted small">{tr(status.detail)}</p>}
       {step === "token" && <div className="row wrap"><input type="password" aria-label={t("Hugging Face read token")} placeholder={t("Paste a read token (hf_…)")} value={token} onChange={(e) => setToken(e.target.value)} autoComplete="off" style={{ flex: 1, minWidth: 220 }} /><button className="primary" disabled={!token.trim()} onClick={() => void saveToken()}>{t("Save token")}</button><button className="sm" onClick={() => open(TOKEN_PAGE)}>{t("Create a token ↗")}</button></div>}
       {step !== "token" && <div className="row wrap">
         {busy === "model" ? <div className="download-progress" role="progressbar" aria-valuenow={percent} aria-valuemin={0} aria-valuemax={100}><span style={{ width: `${percent}%` }} /><small>{t("{percent}% file", { percent: percent })}</small></div> :

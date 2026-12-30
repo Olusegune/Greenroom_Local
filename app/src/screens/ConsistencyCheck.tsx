@@ -39,7 +39,7 @@ export default function ConsistencyCheck({ character }: { character: Character }
       </div>
       {report && (
         <div className="stack small" aria-live="polite">
-          <p>{report.note}</p>
+          <p>{tr(report.note)}</p>
           {report.takes.length > 0 && <ul className="stack">{report.takes.map((t) => <li key={t.takeId}><strong>{WORD[t.verdict]}</strong> <span className="muted">{tr("similarity {n}", { n: t.similarity.toFixed(2) })}</span></li>)}</ul>}
         </div>
       )}

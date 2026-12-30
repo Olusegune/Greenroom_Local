@@ -72,7 +72,7 @@ export function VisualLine({ text, onChange, disabledNote, label }: { text: stri
 
   return (
     <div className="vline-wrap" ref={wrap}>
-      <div className="vline" role="group" aria-label={label}>
+      <div className="vline" role="group" aria-label={tr(label)}>
         {toks.length === 0 && <span className="muted small">{tr("Nothing to say yet. Switch to “Edit text” to type the words.")}</span>}
         {toks.length > 0 && gap(0)}
         {toks.map((t, i) => (
@@ -111,7 +111,7 @@ export function VisualLine({ text, onChange, disabledNote, label }: { text: stri
           {INSERT_GROUPS.map((g) => (
             <div key={g.title} className="row wrap" style={{ alignItems: "flex-start" }}>
               <span className="small" style={{ width: 118, color: COLOR[g.title as TagGroup], fontWeight: 600 }}>
-                {g.title}
+                {tr(g.title)}
               </span>
               <span className="chips" style={{ flex: 1 }}>
                 {g.tags.map((c) => (

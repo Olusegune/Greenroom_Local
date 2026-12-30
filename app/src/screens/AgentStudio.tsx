@@ -1,3 +1,4 @@
+import { t as tr } from "../i18n";
 import { pluralS } from "../i18n";
 import { t } from "../i18n";
 import { useMemo, useRef, useState } from "react";
@@ -131,7 +132,7 @@ export default function AgentStudio() {
           {MODES.map((m) => (
             <label key={m.id} className={mode === m.id ? "mode on" : "mode"}>
               <input type="radio" name="mode" checked={mode === m.id} onChange={() => setMode(m.id)} />
-              <span><strong>{m.label}</strong>{m.id === "guided" ? t(" (recommended)") : ""}<br /><span className="muted small">{m.blurb}</span></span>
+              <span><strong>{tr(m.label)}</strong>{m.id === "guided" ? t(" (recommended)") : ""}<br /><span className="muted small">{tr(m.blurb)}</span></span>
             </label>
           ))}
         </fieldset>
@@ -157,12 +158,12 @@ export default function AgentStudio() {
 
           <div className="board" role="list" aria-label={t("Production board")}>
             {COLUMNS.map((c) => (
-              <div key={c.id} className="board-col" role="listitem" aria-label={c.label}>
-                <h3>{c.label} <span className="muted">{run.nodes.filter((n) => n.enabled || n.status === "skipped").filter(c.of).length}</span></h3>
+              <div key={c.id} className="board-col" role="listitem" aria-label={tr(c.label)}>
+                <h3>{tr(c.label)} <span className="muted">{run.nodes.filter((n) => n.enabled || n.status === "skipped").filter(c.of).length}</span></h3>
                 {run.nodes.filter(c.of).map((n) => (
-                  <article key={n.id} className={`card board-card ${n.cloud ? "cloud" : ""}`} aria-label={n.title}>
-                    <strong>{n.title}</strong>
-                    <div className="muted small">{n.detail}</div>
+                  <article key={n.id} className={`card board-card ${n.cloud ? "cloud" : ""}`} aria-label={tr(n.title)}>
+                    <strong>{tr(n.title)}</strong>
+                    <div className="muted small">{tr(n.detail)}</div>
                     <div className="row wrap">
                       {n.cloud && <span className="badge warn">{t("cloud")}{n.estimate ? ` · ~${n.estimate.toFixed(2)}` : ""}</span>}
                       {n.gate !== "none" && <span className="badge">{GATE_WORD[n.gate]}</span>}

@@ -94,7 +94,7 @@ export default function Studio() {
   const over = bv.budget !== null && bv.spent > bv.budget;
   const priceField = (label: string, value: number | undefined, on: (v: string) => void, step = 0.001) => (
     <label key={label} className="field">
-      {label}
+      {tr(label)}
       <input type="number" min={0} step={step} value={value || ""} onChange={(e) => on(e.target.value)} placeholder="unknown" />
     </label>
   );
@@ -143,7 +143,7 @@ export default function Studio() {
                   <span className="right-text">
                     <strong>{r.name}</strong>
                     <span className="muted small">
-                      {ENGINES[r.engine].label} · {r.usedBy.join(", ")}
+                      {tr(ENGINES[r.engine].label)} · {r.usedBy.join(", ")}
                     </span>
                     <span className="muted small">
                       {r.consent ? tr("Consent: {speaker}", { speaker: r.consent.speaker }) : tr("No consent record")} · {r.licence === "commercial" ? tr("commercial use cleared") : r.licence === "personal" ? tr("personal use only") : tr("commercial use not noted")}

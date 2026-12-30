@@ -334,7 +334,7 @@ export default function Perform() {
       <div className="perform-tabs" role="tablist" aria-label={tr("How much to show")}>
         {([["simple", "Quick Perform", "Voice, direction, make a take, play"], ["director", "Director", "Adds objective, subtext, feeling, body, beats and acting presets"], ["advanced", "Advanced", "Adds speed, level, position, pauses, every sound and the exact text sent"]] as const).map(([id, label, tip]) => (
           <button key={id} role="tab" aria-selected={section === "lines" && view === id} className="ptab" title={tip} onClick={() => { setSection("lines"); setView(id); }}>
-            {label}
+            {tr(label)}
           </button>
         ))}
         <button role="tab" aria-selected={section === "reactions"} className="ptab" title={tr("Sound clips saved for each character, ready to reuse for free")} onClick={() => setSection("reactions")}>
@@ -859,7 +859,7 @@ function LineCard({ line, index, character, voice, model, dict, patch, make, vie
           >
             {!voice && <option value="">{tr("Choose a voice…")}</option>}
             {ENGINE_ORDER.filter((en) => library.some((v) => v.provider === en)).map((en) => (
-              <optgroup key={en} label={ENGINES[en].label}>
+              <optgroup key={en} label={tr(ENGINES[en].label)}>
                 {library.filter((v) => v.provider === en).map((v) => (
                   <option key={v.provider + v.id} value={v.id}>
                     {v.name}
@@ -923,13 +923,13 @@ function LineCard({ line, index, character, voice, model, dict, patch, make, vie
         {note.length > 300 && <span className="muted small num">{note.length}/{NOTE_MAX}</span>}
         {reach === "none" && (
           <p className="dir-reach warn small">
-            {ENGINES[voice!.provider].label}{" "}{tr("cannot act on written direction.")}{" "}{capable.length > 0 ? tr("Voices in your library that can: {n}.", { n: capable.slice(0, 4).map((v) => v.name).join(", ") }) : tr("None of your library voices can: add an ElevenLabs, Inworld or VoiceKiller voice in Voices.")}{" "}{tr("Or use Re-voice a recording to perform it yourself.")}
+            {tr(ENGINES[voice!.provider].label)}{" "}{tr("cannot act on written direction.")}{" "}{capable.length > 0 ? tr("Voices in your library that can: {n}.", { n: capable.slice(0, 4).map((v) => v.name).join(", ") }) : tr("None of your library voices can: add an ElevenLabs, Inworld or VoiceKiller voice in Voices.")}{" "}{tr("Or use Re-voice a recording to perform it yourself.")}
           </p>
         )}
-        {voice && ENGINES[voice.provider].tags && fitCut.sent < fitCut.total && <p className="dir-reach warn small" title={tr("A long direction in front of a few words can make a voice read it aloud or repeat the line. Write a shorter direction, or see exactly what is sent under Advanced.")}>{tr("Short line:")}{" "}{ENGINES[voice.provider].label}{" "}{tr("gets")}{" "}{fitCut.sent === 0 ? tr("none") : tr("{sent} of {total}", { sent: fitCut.sent, total: fitCut.total })}{" "}{tr("of your direction's sentences. Shorten the direction.")}</p>}
+        {voice && ENGINES[voice.provider].tags && fitCut.sent < fitCut.total && <p className="dir-reach warn small" title={tr("A long direction in front of a few words can make a voice read it aloud or repeat the line. Write a shorter direction, or see exactly what is sent under Advanced.")}>{tr("Short line:")}{" "}{tr(ENGINES[voice.provider].label)}{" "}{tr("gets")}{" "}{fitCut.sent === 0 ? tr("none") : tr("{sent} of {total}", { sent: fitCut.sent, total: fitCut.total })}{" "}{tr("of your direction's sentences. Shorten the direction.")}</p>}
         {reach === "inworld-flash" && <p className="dir-reach warn small">{engines.inworldModel === "inworld-tts-2-flash" ? tr("Inworld TTS 2 Flash does not follow written direction. Switch to Inworld TTS 2 in Voices, or choose another voice.") : tr("Inworld could not use that direction.")}</p>}
         {voice?.provider === "inworld" && (planned?.notSent?.length ?? 0) > 0 && <p className="dir-reach warn small">{tr("Inworld will not get:")}{" "}{planned!.notSent!.join("; ")}.</p>}
-        {noTags && vkUnsupported(line).length > 0 && <p className="dir-reach warn small">{ENGINES[voice!.provider].label}{" "}{tr("cannot make")}{" "}{vkUnsupported(line).join(", ")}{tr(". Add a sound clip instead.")}</p>}
+        {noTags && vkUnsupported(line).length > 0 && <p className="dir-reach warn small">{tr(ENGINES[voice!.provider].label)}{" "}{tr("cannot make")}{" "}{vkUnsupported(line).join(", ")}{tr(". Add a sound clip instead.")}</p>}
         <ActingBrief line={line} voice={voice} inworldModel={engines.inworldModel} patch={patch} />
       </div>
 
@@ -946,7 +946,7 @@ function LineCard({ line, index, character, voice, model, dict, patch, make, vie
           <select aria-label={tr("Acting preset")} value="" onChange={(e) => { const pr = ACTING_PRESETS.find((x) => x.id === e.target.value); if (pr) patch((l) => ({ ...l, performance: applyActingPreset(l.performance, pr) })); }}>
             <option value="">{tr("Choose an acting preset…")}</option>
             {ACTING_PRESETS.map((pr) => (
-              <option key={pr.id} value={pr.id}>{pr.label}</option>
+              <option key={pr.id} value={pr.id}>{tr(pr.label)}</option>
             ))}
           </select>
           <label className="row small muted">{tr("Speed")}
@@ -974,7 +974,7 @@ function LineCard({ line, index, character, voice, model, dict, patch, make, vie
             <option value="">{tr("Start from a situation…")}</option>
             {PRESETS.map((p) => (
               <option key={p.id} value={p.id}>
-                {p.label}
+                {tr(p.label)}
               </option>
             ))}
           </select>

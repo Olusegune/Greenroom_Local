@@ -1,3 +1,4 @@
+import { t as tr } from "../i18n";
 import { pluralS } from "../i18n";
 import { t } from "../i18n";
 import { useMemo, useState } from "react";
@@ -109,7 +110,7 @@ export default function VoiceReview() {
               <li key={v.provider + v.id}>
                 <button className={selId === v.id ? "review-item sel" : "review-item"} aria-pressed={selId === v.id} onClick={() => open(v)}>
                   <strong>{v.name}</strong>
-                  <span className="muted small">{ENGINES[v.provider].label}</span>
+                  <span className="muted small">{tr(ENGINES[v.provider].label)}</span>
                   <span className="small">{all.filter((f) => f.status === "verified").length}{" "}{t("confirmed ·")}{" "}{all.filter((f) => f.status === "unverified").length}{" "}{t("claimed ·")}{" "}{all.filter((f) => f.status === "unknown").length}{" "}{t("unknown")}</span>
                 </button>
               </li>
@@ -119,18 +120,18 @@ export default function VoiceReview() {
         {sel && prof ? (
           <div className="card stack review-detail" aria-live="polite">
             <div className="row between wrap"><h2>{sel.name}</h2><PlayButton label={t("Hear the neutral line")} get={() => sample(sel, neutral.text)} /></div>
-            <p className="muted small">{ENGINES[sel.provider].label}{prof.speakerId ? t(" · speaker {speakerId}", { speakerId: prof.speakerId }) : ""}{prof.modelId ? ` · ${prof.modelId}` : ""} · {prof.commercial.status === "forbidden" ? t("Not for commercial use") : prof.commercial.status === "allowed" ? t("Commercial use allowed") : t("Commercial use unknown")}{prof.commercial.note ? `: ${prof.commercial.note}` : ""}</p>
+            <p className="muted small">{tr(ENGINES[sel.provider].label)}{prof.speakerId ? t(" · speaker {speakerId}", { speakerId: prof.speakerId }) : ""}{prof.modelId ? ` · ${prof.modelId}` : ""} · {prof.commercial.status === "forbidden" ? t("Not for commercial use") : prof.commercial.status === "allowed" ? t("Commercial use allowed") : t("Commercial use unknown")}{prof.commercial.note ? `: ${prof.commercial.note}` : ""}</p>
             {ATTRS.map((a) => {
               const f = prof[a.id] as Fact<unknown>;
               const current = a.id === "languages" ? ((f.value as string[] | null) ?? []).join(", ") : ((f.value as string | null) ?? "");
               return (
                 <div key={a.id} className="review-fact">
-                  <div className="row between wrap"><label htmlFor={`rv-${a.id}`}><strong>{a.label}</strong></label><span className={`status-chip s-fact-${f.status}`}>{STATUS_WORD[f.status]}</span></div>
+                  <div className="row between wrap"><label htmlFor={`rv-${a.id}`}><strong>{tr(a.label)}</strong></label><span className={`status-chip s-fact-${f.status}`}>{STATUS_WORD[f.status]}</span></div>
                   {a.id === "gender" && <select id="rv-gender" value={val("gender", current)} onChange={(e) => setDraft({ ...draft, gender: e.target.value })}><option value="">{t("Unknown")}</option><option value="masculine">{t("Masculine")}</option><option value="feminine">{t("Feminine")}</option><option value="androgynous">{t("Androgynous")}</option></select>}
                   {a.id === "age" && <select id="rv-age" value={val("age", current)} onChange={(e) => setDraft({ ...draft, age: e.target.value })}><option value="">{t("Unknown")}</option><option value="child">{t("Child")}</option><option value="teen">{t("Teen")}</option><option value="young">{t("Young adult")}</option><option value="mid">{t("Adult")}</option><option value="old">{t("Older")}</option></select>}
                   {a.id === "pitch" && <select id="rv-pitch" value={val("pitch", current)} onChange={(e) => setDraft({ ...draft, pitch: e.target.value })}><option value="">{t("Unknown")}</option><option value="low">{t("Low")}</option><option value="mid">{t("Middle")}</option><option value="high">{t("High")}</option></select>}
                   {(a.id === "languages" || a.id === "accent" || a.id === "texture") && <input type="text" id={`rv-${a.id}`} value={val(a.id, current)} placeholder={a.id === "languages" ? t("for example english, yoruba") : ""} onChange={(e) => setDraft({ ...draft, [a.id]: e.target.value })} />}
-                  <p className="muted small">{SOURCE_LABEL[f.source]}{f.checkedAt ? ` · ${f.checkedAt.slice(0, 10)}` : ""}{f.note ? ` · ${f.note}` : ""}</p>
+                  <p className="muted small">{tr(SOURCE_LABEL[f.source])}{f.checkedAt ? ` · ${f.checkedAt.slice(0, 10)}` : ""}{f.note ? ` · ${f.note}` : ""}</p>
                 </div>
               );
             })}
@@ -145,7 +146,7 @@ export default function VoiceReview() {
             <div className="row"><button className="primary" onClick={save}>{listened ? t("Save as confirmed") : t("Save as entered")}</button><button className="ghost" onClick={() => setDraft({})}>{t("Discard changes")}</button></div>
             {prof.revisions.length > 0 && (
               <details><summary>{t("History ({n})", { n: prof.revisions.length })}</summary>
-                <ul className="small">{[...prof.revisions].reverse().map((r, i) => <li key={i}>{r.at.slice(0, 16).replace("T", " ")}: {r.summary}{r.evidence ? ` (${r.evidence})` : ""}</li>)}</ul>
+                <ul className="small">{[...prof.revisions].reverse().map((r, i) => <li key={i}>{r.at.slice(0, 16).replace("T", " ")}: {tr(r.summary)}{r.evidence ? ` (${r.evidence})` : ""}</li>)}</ul>
               </details>
             )}
           </div>

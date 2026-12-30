@@ -1,3 +1,4 @@
+import { t as tr } from "../i18n";
 import { t } from "../i18n";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { api, toUrl } from "../api";
@@ -98,7 +99,7 @@ export default function Lab() {
       {(["Speech with feeling", "Written direction", "Body sounds"] as const).map((g) => (
         <details key={g} className="card fold" open>
           <summary>
-            <strong>{g}</strong> <span className="muted small">{CLIPS.filter((c) => c.group === g).length}{" "}{t("clips")}</span>
+            <strong>{tr(g)}</strong> <span className="muted small">{CLIPS.filter((c) => c.group === g).length}{" "}{t("clips")}</span>
           </summary>
           {CLIPS.filter((c) => c.group === g).map((c) => {
             const usable = keys[PROVIDER_INFO[c.provider].key];
@@ -107,10 +108,10 @@ export default function Lab() {
               <div key={c.id} style={{ borderTop: "1px solid var(--line)", padding: "12px 0", opacity: usable ? 1 : 0.5 }}>
                 <label className="row">
                   <input type="checkbox" disabled={!usable || running} checked={picked.has(c.id)} onChange={(e) => setPicked((s) => { const n = new Set(s); if (e.target.checked) n.add(c.id); else n.delete(c.id); return n; })} />
-                  <strong>{c.title}</strong> <span className="badge accent">{PROVIDER_INFO[c.provider].label}</span>
+                  <strong>{tr(c.title)}</strong> <span className="badge accent">{tr(PROVIDER_INFO[c.provider].label)}</span>
                 </label>
                 <p className="lab-line">{c.text}</p>
-                <p className="muted small">{t("Listen for:")}{" "}{c.listenFor}. {PROVIDER_INFO[c.provider].note}.</p>
+                <p className="muted small">{t("Listen for:")}{" "}{tr(c.listenFor)}. {tr(PROVIDER_INFO[c.provider].note)}.</p>
                 {r?.state === "running" && <p className="muted" role="status">{t("Making this clip…")}</p>}
                 {r?.state === "error" && <p className="err-text" role="alert">{r.error}</p>}
                 {r?.state === "done" && r.url && (

@@ -1,3 +1,4 @@
+import { t as tr } from "../i18n";
 import { t } from "../i18n";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { api, inApp, type PiperVoice } from "../api";
@@ -87,14 +88,14 @@ export default function SetupWizard({ profile, onChanged }: { profile: HardwareP
           <label className="row small"><input type="checkbox" checked={withKokoro} onChange={(e) => setWithKokoro(e.target.checked)} />{" "}{t("Also set up Kokoro (small, fast English voices; about 2 GB and several minutes; needs internet once)")}</label>
           <label className="row small"><input type="checkbox" checked={withQwen} onChange={(e) => setWithQwen(e.target.checked)} />{" "}{t("Also set up Qwen3-TTS (experimental; several GB; slow on a CPU; needs internet once)")}</label>
           {plan.steps.length === 0 ? <Note>{t("Everything you chose is already set up.")}</Note> : (
-            <ul className="stack small">{plan.steps.map((s) => <li key={s.id}><strong>{s.label}</strong> <span className="muted">{s.sizeMb === undefined ? t("several GB") : s.sizeMb === 0 ? t("no download") : fmt(s.sizeMb)}</span><br /><span className="muted">{s.why}</span></li>)}</ul>
+            <ul className="stack small">{plan.steps.map((s) => <li key={s.id}><strong>{tr(s.label)}</strong> <span className="muted">{s.sizeMb === undefined ? t("several GB") : s.sizeMb === 0 ? t("no download") : fmt(s.sizeMb)}</span><br /><span className="muted">{tr(s.why)}</span></li>)}</ul>
           )}
           <div className="row wrap"><button className="primary" disabled={plan.steps.length === 0} onClick={() => void start()}>{t("Set up")}</button></div>
         </>
       )}
       {(running || finished) && (
         <>
-          <ul className="stack small" aria-live="polite">{steps.map((s) => { const r = results.find((x) => x.id === s.id); const st = r?.status ?? "waiting"; return <li key={s.id}><span aria-hidden="true">{mark[st]}</span> <strong>{s.label}</strong> <span className="muted">{st === "running" ? (s.kind === "chatterbox-model" ? t("downloading {percent}% of the current file", { percent: percent }) : t("working…")) : st}</span>{r?.error && <><br /><span className="muted">{r.error}</span></>}</li>; })}</ul>
+          <ul className="stack small" aria-live="polite">{steps.map((s) => { const r = results.find((x) => x.id === s.id); const st = r?.status ?? "waiting"; return <li key={s.id}><span aria-hidden="true">{mark[st]}</span> <strong>{tr(s.label)}</strong> <span className="muted">{st === "running" ? (s.kind === "chatterbox-model" ? t("downloading {percent}% of the current file", { percent: percent }) : t("working…")) : st}</span>{r?.error && <><br /><span className="muted">{r.error}</span></>}</li>; })}</ul>
           {running && <div className="row wrap"><button className="sm" onClick={() => { stopRef.current = true; toast("Stopping after the current download finishes."); }}>{t("Stop after this step")}</button></div>}
           {finished && <p className="small">{summarize(results)}</p>}
         </>

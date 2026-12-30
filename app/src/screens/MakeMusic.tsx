@@ -1,3 +1,4 @@
+import { t as tr } from "../i18n";
 import { pluralS } from "../i18n";
 import { t } from "../i18n";
 import { useState } from "react";
@@ -87,7 +88,7 @@ export default function MakeMusic({ onUse }: { onUse: (m: Made) => void }) {
           <select value={version} onChange={(e) => setVersion(e.target.value)}>
             {VERSIONS.map((v) => (
               <option key={v.id} value={v.id}>
-                {v.label}
+                {tr(v.label)}
               </option>
             ))}
           </select>

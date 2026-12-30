@@ -1,3 +1,4 @@
+import { t as tr } from "../i18n";
 import { pluralS } from "../i18n";
 import { t } from "../i18n";
 import { useState } from "react";
@@ -38,7 +39,7 @@ export default function SetupCheck({ engine = "all", label = "Check my setup" }:
     <div className="stack setup-check" style={{ gap: 8 }}>
       <div className="row wrap" style={{ gap: 8 }}>
         <button className="sm" disabled={busy} onClick={() => void run()}>
-          {busy ? t("Checking…") : label}
+          {busy ? t("Checking…") : t(label)}
         </button>
         <button className="sm ghost" onClick={() => void copy()} title={t("Copies the checks and the end of the setup log. It never contains a key.")}>
           {t("Copy a report")}
@@ -52,7 +53,7 @@ export default function SetupCheck({ engine = "all", label = "Check my setup" }:
           <ul className="small" style={{ margin: 0, paddingLeft: 18 }}>
             {items.map((i) => (
               <li key={i.name} style={{ color: i.ok ? undefined : "var(--warn, #ffd28a)" }}>
-                <strong>{i.ok ? "✓" : "✗"} {i.name}</strong>: {i.detail}
+                <strong>{i.ok ? "✓" : "✗"} {i.name}</strong>: {tr(i.detail)}
                 {i.fix ? <> <span className="muted">{i.fix}</span></> : null}
               </li>
             ))}

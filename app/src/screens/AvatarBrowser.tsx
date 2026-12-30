@@ -65,7 +65,7 @@ function VirtualGrid<T>({ items, itemW, itemH, gap = 10, height, render, label }
   const last = Math.min(rows, Math.ceil((top + height) / rowH) + 2);
   const shown = items.slice(first * cols, last * cols);
   return (
-    <div ref={box} role="list" aria-label={label} style={{ height, overflow: "auto", position: "relative" }} onScroll={(e) => setTop(e.currentTarget.scrollTop)}>
+    <div ref={box} role="list" aria-label={tr(label)} style={{ height, overflow: "auto", position: "relative" }} onScroll={(e) => setTop(e.currentTarget.scrollTop)}>
       <div style={{ height: Math.max(0, rows * rowH - gap), position: "relative" }}>
         {shown.map((t, i) => {
           const idx = first * cols + i;
@@ -159,7 +159,7 @@ function AvatarBrowser({ character, voice, onClose }: { character: Character; vo
             <option value="">{tr("All collections")}</option>
             {COLLECTIONS.map((c) => (
               <option key={c} value={c} disabled={!fac.collections.includes(c)}>
-                {COLLECTION_LABEL[c]}{fac.collections.includes(c) ? "" : tr(" (none yet)")}
+                {tr(COLLECTION_LABEL[c])}{fac.collections.includes(c) ? "" : tr(" (none yet)")}
               </option>
             ))}
           </select>
@@ -173,7 +173,7 @@ function AvatarBrowser({ character, voice, onClose }: { character: Character; vo
           </select>
           <select aria-label={tr("Age")} value={f.age} onChange={(e) => setF({ ...f, age: e.target.value })}>
             <option value="">{tr("Any age")}</option>
-            {AGES.filter((a) => fac.ages.includes(a)).map((a) => <option key={a} value={a}>{AGE_LABEL[a]}</option>)}
+            {AGES.filter((a) => fac.ages.includes(a)).map((a) => <option key={a} value={a}>{tr(AGE_LABEL[a])}</option>)}
           </select>
           <select aria-label={tr("Looks like (gender)")} value={f.gender} onChange={(e) => setF({ ...f, gender: e.target.value })}>
             <option value="">{tr("Any gender shown")}</option>
@@ -226,7 +226,7 @@ function AvatarBrowser({ character, voice, onClose }: { character: Character; vo
                 <strong>{picked.name}</strong>
                 {picked.builtin ? (
                   <>
-                    <span className="muted small">{COLLECTION_LABEL[picked.builtin.collection]} · {picked.builtin.period.replace(/_/g, " ")} · {AGE_LABEL[picked.builtin.age_category]} · {STYLE_LABEL[picked.builtin.style] ?? picked.builtin.style}</span>
+                    <span className="muted small">{tr(COLLECTION_LABEL[picked.builtin.collection])} · {picked.builtin.period.replace(/_/g, " ")} · {tr(AGE_LABEL[picked.builtin.age_category])} · {STYLE_LABEL[picked.builtin.style] ?? picked.builtin.style}</span>
                     <span className="small">{picked.builtin.clothing}</span>
                     <span className="chips">{picked.builtin.tags.slice(0, 8).map((t) => <span key={t} className="chip static">{t}</span>)}</span>
                     {picked.builtin.tier === "preview" && <span className="warn small">{tr("Preview resolution: 256 px, cut from a contact sheet, with no 1024 master. Fine for cards and thumbnails; not for large prints.")}</span>}
@@ -307,7 +307,7 @@ function CreateAvatar({ onSaved }: { onSaved: (a: CustomAvatar) => void }) {
   const [busy, setBusy] = useState(false);
   const field = (k: keyof typeof d, label: string, ph: string) => (
     <label className="field" style={{ flex: 1, minWidth: 200 }}>
-      {label}
+      {tr(label)}
       <input type="text" value={d[k]} placeholder={ph} onChange={(e) => setD({ ...d, [k]: e.target.value })} />
     </label>
   );

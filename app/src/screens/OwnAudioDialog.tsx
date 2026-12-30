@@ -173,12 +173,12 @@ export default function OwnAudioDialog({ line, character, projectId, startWith, 
         )}
         {source && (
           <div className="card stack lit">
-            <div className="row wrap"><audio ref={player} controls src={source.url} /><span className="muted small">{source.seconds.toFixed(1)} s, {source.label}</span></div>
+            <div className="row wrap"><audio ref={player} controls src={source.url} /><span className="muted small">{source.seconds.toFixed(1)} s, {tr(source.label)}</span></div>
             <label className="field">
               {tr("Expression to add")}
               <select value={pick} onChange={(e) => setPick(e.target.value)} aria-label={tr("Expression to add")}>
                 <option value="">{tr("None (use it as it is)")}</option>
-                {expressions.map((x) => <option key={x.key} value={x.key}>{x.label}</option>)}
+                {expressions.map((x) => <option key={x.key} value={x.key}>{tr(x.label)}</option>)}
               </select>
             </label>
             {expressions.length === 0 && <p className="muted small">{tr("No expressions have been made for")}{" "}{character?.name ?? tr("this character")}{" "}{tr("yet. Make one with \"Add a sound clip\" on a line (a laugh, a sigh, a gasp) and it appears here to reuse on any line, free.")}</p>}

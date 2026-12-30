@@ -1,3 +1,4 @@
+import { t as tr } from "../i18n";
 import { t } from "../i18n";
 import { useEffect, useState } from "react";
 import { api, type ChatterboxRuntimeStatus } from "../api";
@@ -56,7 +57,7 @@ export default function WazobiaSetup({ installed, percent, onState }: { installe
   if (installed && (engine?.installed ?? false)) return (
     <div className="stack wazobia">
       <div className="row wrap"><label className="small muted" htmlFor="wz-lang">{t("Language")}</label>
-        <select id="wz-lang" value={lang} onChange={(e) => setLang(e.target.value as WazobiaLanguage)}>{WAZOBIA_LANGUAGES.map((l) => <option key={l.code} value={l.code}>{l.label}</option>)}</select></div>
+        <select id="wz-lang" value={lang} onChange={(e) => setLang(e.target.value as WazobiaLanguage)}>{WAZOBIA_LANGUAGES.map((l) => <option key={l.code} value={l.code}>{tr(l.label)}</option>)}</select></div>
       <div className="chips">{voices.map((v) => <button className="chip" key={v} onClick={() => addVoice(v)} title={t("Add to My library")}>+ {v.replace("_", " ")}</button>)}</div>
       <p className="muted small">{t("Pick a language, then add voices to your library. Try them in Voices, My library.")}</p>
     </div>
@@ -65,7 +66,7 @@ export default function WazobiaSetup({ installed, percent, onState }: { installe
   return (
     <div className="stack wazobia">
       <div className="wz-steps" role="list" aria-label={t("WazobiaVoice setup steps")}>
-        {rows.map((r, i) => <div role="listitem" key={r.id} className={"wz-step " + (r.done ? "done" : r.id === step ? "now" : "")} aria-current={r.id === step ? "step" : undefined}><b aria-hidden="true">{r.done ? "✓" : i + 1}</b>{STEP_LABEL[r.id].title}</div>)}
+        {rows.map((r, i) => <div role="listitem" key={r.id} className={"wz-step " + (r.done ? "done" : r.id === step ? "now" : "")} aria-current={r.id === step ? "step" : undefined}><b aria-hidden="true">{r.done ? "✓" : i + 1}</b>{tr(STEP_LABEL[r.id].title)}</div>)}
       </div>
       {step === "token" && <div className="row wrap"><input type="password" aria-label={t("Hugging Face read token")} placeholder={t("Paste a read token (hf_…)")} value={token} onChange={(e) => setToken(e.target.value)} autoComplete="off" /><button className="primary" disabled={!token.trim()} onClick={() => void saveToken()}>{t("Save token")}</button><button className="sm" onClick={() => open(TOKEN_PAGE)}>{t("Create a token ↗")}</button></div>}
       {step !== "token" && <div className="row wrap">

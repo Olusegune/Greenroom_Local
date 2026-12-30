@@ -104,7 +104,7 @@ function Shell() {
   const Item = ({ id, label, icon, count, off }: { id: Tab; label: string; icon: React.ReactNode; count?: string; off?: boolean }) => (
     <button className={tab === id ? "nav on" : "nav"} onClick={() => go(id)} disabled={off} aria-current={tab === id ? "page" : undefined}>
       {icon}
-      <span className="label">{label}</span>
+      <span className="label">{tr(label)}</span>
       {count && <span className="count">{count}</span>}
     </button>
   );
@@ -201,5 +201,5 @@ function EngineChipButton() {
     void Promise.all([api.piperStatus().then((s) => s.installed).catch(() => false), api.chatterboxReady().catch(() => false), api.wazobiaVoices().then((v) => v.length > 0).catch(() => false)]).then((r) => setLocalReady(r.some(Boolean)));
   }, [library.length]);
   const chip = engineChip(keys, library, localReady);
-  return <button className={"engine-chip " + chip.level} title={chip.detail} onClick={() => go("models")}><i aria-hidden="true" />{chip.label}</button>;
+  return <button className={"engine-chip " + chip.level} title={tr(chip.detail)} onClick={() => go("models")}><i aria-hidden="true" />{tr(chip.label)}</button>;
 }

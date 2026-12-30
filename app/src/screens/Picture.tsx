@@ -236,7 +236,7 @@ export default function PictureScreen() {
               {pic.fpsKnown && !FPS_PRESETS.some((p) => p.fps.num * pic.fpsDen === pic.fpsNum * p.fps.den) && <option value="custom">{fpsLabel(f)}</option>}
               {FPS_PRESETS.map((p) => (
                 <option key={p.id} value={p.id}>
-                  {p.label}
+                  {tr(p.label)}
                 </option>
               ))}
             </select>

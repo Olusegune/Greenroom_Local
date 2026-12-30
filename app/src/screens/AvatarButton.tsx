@@ -1,3 +1,4 @@
+import { t as tr } from "../i18n";
 import { t } from "../i18n";
 import { VoiceFace, VoiceMark } from "../voiceMark";
 import { useRef, useState } from "react";
@@ -42,7 +43,7 @@ export function VoiceLooks({ v, onChange }: { v: VoiceEntry; onChange: (p: Parti
         <select aria-label={t("Age of {name}", { name: v.name })} value={v.age ?? ""} onChange={(e) => onChange({ age: (e.target.value || undefined) as VoiceEntry["age"] })}>
           {AGE_CHOICES.map((c) => (
             <option key={c.value} value={c.value}>
-              {c.label}
+              {tr(c.label)}
             </option>
           ))}
         </select>
@@ -52,7 +53,7 @@ export function VoiceLooks({ v, onChange }: { v: VoiceEntry; onChange: (p: Parti
         <select aria-label={t("Heritage of {name}", { name: v.name })} value={v.heritage ?? ""} onChange={(e) => onChange({ heritage: (e.target.value || undefined) as VoiceEntry["heritage"] })}>
           {HERITAGE_CHOICES.map((c) => (
             <option key={c.value} value={c.value}>
-              {c.label}
+              {tr(c.label)}
             </option>
           ))}
         </select>

@@ -1,3 +1,4 @@
+import { t as tr } from "../i18n";
 import { pluralS } from "../i18n";
 import { t } from "../i18n";
 import { useEffect, useRef, useState } from "react";
@@ -25,9 +26,9 @@ async function sampleUrl(id: string): Promise<string> {
 
 function Scale({ label, value, onChange }: { label: string; value?: number; onChange: (v: number | undefined) => void }) {
   return (
-    <span className="row small" role="group" aria-label={label}>
+    <span className="row small" role="group" aria-label={tr(label)}>
       <span className="muted" style={{ minWidth: 64 }}>
-        {label}
+        {tr(label)}
       </span>
       <span className="rate">
         {[1, 2, 3, 4, 5].map((n) => (
@@ -159,7 +160,7 @@ export default function AccentSheet({ add }: { add: AddVoice }) {
         <div className="chips" role="group" aria-label={t("Accents to include")}>
           {ALL_ACCENTS.map((a) => (
             <button key={a.label} className="chip" aria-pressed={picked.has(a.label)} onClick={() => setPicked((p) => (p.has(a.label) ? new Set([...p].filter((x) => x !== a.label)) : new Set([...p, a.label])))}>
-              {a.label}
+              {tr(a.label)}
             </button>
           ))}
         </div>

@@ -91,6 +91,12 @@ Opening the front end in a plain browser (`npx vite`) uses a free demo backend, 
 - **Agent Studio** (sidebar, with a project open): a production brief, a plan, a board, approval gates, a cloud spending limit and a local-only switch. Manual, Guided (recommended) and Autonomous Draft modes. Delivery is always yours. See `docs/AGENT_STUDIO.md`.
 - Quality and honesty: `docs/FEATURE_AUDIT.md`, `docs/QA_RESULTS.md`, `docs/COMMERCIAL_LICENSING.md`.
 
+## New in 0.21.0
+
+- **Your language.** The screens can be shown in English, Korean, Simplified Chinese, Spanish or Japanese: use the language button on the Projects screen or in Settings. Some text is still in English, and the translations have not had a native speaker's review.
+- **Scripts in other writing.** Full-width colons and brackets are read, sounds can be placed in text written without spaces, and a new character gets the language of their lines.
+- **Voices in their language.** Offline Chatterbox and Wazobia are told the language, and a voice preview speaks a sentence in the voice's own language.
+
 ## New in 0.20.2
 
 The setup and uninstall programs now carry the Greenroom icon, the Windows icon file is rebuilt so every size reads cleanly, and installing asks Windows to redraw icons (see [Getting started](docs/GETTING_STARTED.md) if a pinned icon is still blank). 0.20.1 simplified the voice and Model Center cards and fixed the Chatterbox server.

@@ -17,7 +17,10 @@ export function setLanguage(id: string): void {
 }
 
 /** `english` in the chosen language, with {name} places filled from `vars`. */
-export function t(english: string, vars: Record<string, unknown> = {}): string {
+export function t(english: string, vars?: Record<string, unknown>): string;
+export function t(english: string | undefined, vars?: Record<string, unknown>): string | undefined;
+export function t(english: string | undefined, vars: Record<string, unknown> = {}): string | undefined {
+  if (english === undefined) return undefined;
   const lang = language();
   const said = TABLES[lang]?.[english] ?? english;
   return said.replace(/\{(\w+)\}/g, (all, k: string) => (k in vars ? String(vars[k]) : all));

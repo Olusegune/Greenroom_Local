@@ -340,7 +340,7 @@ export default function Timeline() {
             {lanes.map((lane) => (
               <div key={lane.key} className="tl-lane" style={{ height: lane.rows * ROW + 6 }}>
                 <div className="tl-label" style={{ width: LABEL }}>
-                  {lane.label}
+                  {tr(lane.label)}
                 </div>
                 <div className="tl-track" style={{ left: LABEL, width: total * px }} onPointerDown={(e) => { if (e.target === e.currentTarget) { setSel(null); seekFromX(e.clientX); } }}>
                   {lane.clips.map((c) => {
@@ -372,7 +372,7 @@ export default function Timeline() {
                             <polyline fill="none" points={duckPoints(ducking, c.it.start, len)} />
                           </svg>
                         )}
-                        <span className="tl-text">{c.label}</span>
+                        <span className="tl-text">{tr(c.label)}</span>
                         {c.it.kind === "music" && c.draggable && (
                           <>
                             <b className="tl-handle l" onPointerDown={(e) => onDown(e, c, "trimL")} onPointerMove={(e) => onMove(e, c)} onPointerUp={() => onUp(c)} aria-hidden="true" />

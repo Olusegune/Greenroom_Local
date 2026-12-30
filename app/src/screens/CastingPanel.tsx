@@ -1,3 +1,4 @@
+import { t as tr } from "../i18n";
 import { t } from "../i18n";
 import { useMemo, useState } from "react";
 import { useApp } from "../ctx";
@@ -70,7 +71,7 @@ export default function CastingPanel({ character }: { character: Character }) {
           <span className="row">
             <input type="checkbox" aria-label={t("Compare {name}", { name: v.name })} checked={compare.includes(v.id)} onChange={() => toggleCompare(v.id)} />
             <strong>{v.name}</strong>
-            <span className="muted small">{ENGINES[v.provider].label}</span>
+            <span className="muted small">{tr(ENGINES[v.provider].label)}</span>
           </span>
           <span className={`status-chip s-${m.status.toLowerCase()}`} title={m.reasons.map((r) => r.text).join("\n")}>{isApproved ? t("Approved") : STATUS_LABEL[m.status]}</span>
         </div>
@@ -133,7 +134,7 @@ export default function CastingPanel({ character }: { character: Character }) {
             </div>
             <div className="row wrap" role="group" aria-label={t("Vocal age")}>
               <span className="muted small">{t("Sounds like:")}</span>
-              {AGES.map((a) => <label key={a.id} className="row small"><input type="checkbox" checked={(spec.vocalAge ?? []).includes(a.id)} onChange={() => toggleAge(a.id)} /> {a.label}</label>)}
+              {AGES.map((a) => <label key={a.id} className="row small"><input type="checkbox" checked={(spec.vocalAge ?? []).includes(a.id)} onChange={() => toggleAge(a.id)} /> {tr(a.label)}</label>)}
             </div>
             <label className="field">{t("Notes (never used to match)")}
               <input type="text" value={spec.culturalBackground ?? ""} placeholder={t("background, nationality, anything for your own reference")} onChange={(e) => setSpec({ culturalBackground: e.target.value })} />
@@ -143,19 +144,19 @@ export default function CastingPanel({ character }: { character: Character }) {
 
           <div className="row wrap">
             <label className="field">{t("Audition script")}
-              <select value={script.id} onChange={(e) => setScriptId(e.target.value)}>{scripts.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}</select>
+              <select value={script.id} onChange={(e) => setScriptId(e.target.value)}>{scripts.map((s) => <option key={s.id} value={s.id}>{tr(s.label)}</option>)}</select>
             </label>
             <button disabled={compare.length < 2 || busy} onClick={() => void hearAll()}>{busy ? t("Playing…") : t("Hear {n} compared in turn", { n: compare.length || "the" })}</button>
             <button className="sm ghost" onClick={() => go("review")}>{t("Record what I heard")}</button>
           </div>
-          <p className="muted small">“{script.text}” {script.unchecked ? t("(Written by Greenroom, not checked by a native speaker.) ") : ""}{script.purpose}</p>
+          <p className="muted small">“{script.text}” {script.unchecked ? t("(Written by Greenroom, not checked by a native speaker.) ") : ""}{tr(script.purpose)}</p>
 
           {offer.length === 0 && <p className="note err" role="status">{ranked.length === 0 ? t("Your voice library is empty.") : t("No voice in your library can be used for this character.")}{" "}{t("Nothing was substituted. Add a voice in Voices, or change what is required.")}</p>}
           <ul className="cast-cands">{offer.slice(0, 8).map(row)}</ul>
           {out.length > 0 && (
             <div>
               <button className="sm ghost" aria-expanded={showOut} onClick={() => setShowOut(!showOut)}>{showOut ? t("Hide") : t("Show")} {out.length}{" "}{t("ruled out")}</button>
-              {showOut && <ul className="cast-cands ruled-out">{out.map((m) => <li key={m.voiceId} className="cast-cand"><strong>{voiceOf(m.voiceId)?.name}</strong> <span className={`status-chip s-${m.status.toLowerCase()}`}>{STATUS_LABEL[m.status]}</span><p className="muted small">{summaryOf(m)}</p></li>)}</ul>}
+              {showOut && <ul className="cast-cands ruled-out">{out.map((m) => <li key={m.voiceId} className="cast-cand"><strong>{voiceOf(m.voiceId)?.name}</strong> <span className={`status-chip s-${m.status.toLowerCase()}`}>{tr(STATUS_LABEL[m.status])}</span><p className="muted small">{summaryOf(m)}</p></li>)}</ul>}
             </div>
           )}
         </div>

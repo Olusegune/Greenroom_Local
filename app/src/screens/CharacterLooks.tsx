@@ -1,3 +1,4 @@
+import { t as tr } from "../i18n";
 import { t } from "../i18n";
 import { AGE_CHOICES, HERITAGE_CHOICES } from "../avatarLibrary";
 import type { Character } from "../types";
@@ -31,7 +32,7 @@ export function CharacterLooks({ name, about, look, onChange }: { name: string; 
           <select aria-label={t("Age of {name}", { name: name })} value={look?.age ?? ""} onChange={(e) => set("age", e.target.value)}>
             {AGE_CHOICES.map((c) => (
               <option key={c.value} value={c.value}>
-                {c.label}
+                {tr(c.label)}
               </option>
             ))}
           </select>
@@ -41,7 +42,7 @@ export function CharacterLooks({ name, about, look, onChange }: { name: string; 
           <select aria-label={t("Heritage of {name}", { name: name })} value={look?.heritage ?? ""} onChange={(e) => set("heritage", e.target.value)}>
             {HERITAGE_CHOICES.map((c) => (
               <option key={c.value} value={c.value}>
-                {c.label}
+                {tr(c.label)}
               </option>
             ))}
           </select>

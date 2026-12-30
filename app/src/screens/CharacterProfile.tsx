@@ -85,8 +85,8 @@ export function CharacterProfile({ character, voice, save }: { character: Charac
         <span className="eyebrow">{tr("Acting presets that suit them")}</span>
         <div className="chips" role="group" aria-label={tr("Preferred acting presets")}>
           {ACTING_PRESETS.map((p) => (
-            <button key={p.id} className="chip" aria-pressed={dna.presets.includes(p.id)} title={p.blurb} onClick={() => set({ presets: dna.presets.includes(p.id) ? dna.presets.filter((x) => x !== p.id) : [...dna.presets, p.id] })}>
-              {p.label}
+            <button key={p.id} className="chip" aria-pressed={dna.presets.includes(p.id)} title={tr(p.blurb)} onClick={() => set({ presets: dna.presets.includes(p.id) ? dna.presets.filter((x) => x !== p.id) : [...dna.presets, p.id] })}>
+              {tr(p.label)}
             </button>
           ))}
         </div>
@@ -99,7 +99,7 @@ export function CharacterProfile({ character, voice, save }: { character: Charac
           <label className="field">{tr("Age range")}
             <select value={extra.ageRange ?? ""} onChange={(e) => setExtra({ ageRange: (e.target.value || undefined) as ProfileExtra["ageRange"] })}>
               <option value="">{tr("Not stated")}</option>
-              {["child", "teen", "young_adult", "adult", "middle_aged", "older_adult", "elderly", "ageless"].map((a) => <option key={a} value={a}>{a.replace("_", " ")}</option>)}
+              {["child", "teen", "young_adult", "adult", "middle_aged", "older_adult", "elderly", "ageless"].map((a) => <option key={a} value={a}>{tr(a.replace("_", " "))}</option>)}
             </select>
           </label>
           <label className="field">{tr("Presentation")}
@@ -149,7 +149,7 @@ export function CharacterProfile({ character, voice, save }: { character: Charac
         <div className="row wrap">
           {dna.identity ? (
             <span className="small">
-              {dna.identity.voiceName}{" "}{tr("on")}{" "}{ENGINES[dna.identity.engine].label}
+              {dna.identity.voiceName}{" "}{tr("on")}{" "}{tr(ENGINES[dna.identity.engine].label)}
               {dna.identity.modelId ? ` (${dna.identity.modelId})` : ""}
             </span>
           ) : (
@@ -160,7 +160,7 @@ export function CharacterProfile({ character, voice, save }: { character: Charac
           </button>
         </div>
         {voice?.consent && <p className="muted small">{tr("Consent on record: {speaker} ({basis}, {date}).", { speaker: voice.consent.speaker, basis: voice.consent.basis, date: voice.consent.date })}</p>}
-        {voice && <p className="muted small">{engineLabel(voice.provider)}: {CAPS[voice.provider].note}{" "}{tr("Engines you have that follow written direction:")}{" "}{okWords.join(", ") || tr("none")}.</p>}
+        {voice && <p className="muted small">{engineLabel(voice.provider)}: {tr(CAPS[voice.provider].note)}{" "}{tr("Engines you have that follow written direction:")}{" "}{okWords.join(", ") || tr("none")}.</p>}
 
         <span className="eyebrow">{tr("Acting references")}</span>
         {dna.references.length === 0 && <p className="muted small">{tr("None yet. On Perform, choose a take you approve and press Use as acting reference.")}</p>}

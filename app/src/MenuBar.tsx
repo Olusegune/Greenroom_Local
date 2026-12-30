@@ -1,3 +1,4 @@
+import { t as tr } from "./i18n";
 import { t } from "./i18n";
 import { useEffect, useRef, useState } from "react";
 
@@ -35,16 +36,16 @@ export default function MenuBar({ menus }: { menus: MenuDef[] }) {
       {menus.map((m) => (
         <div className="menu" key={m.id}>
           <button type="button" className={open === m.id ? "menu-title on" : "menu-title"} data-menu={m.id} role="menuitem" aria-haspopup="menu" aria-expanded={open === m.id}
-            onClick={() => setOpen(open === m.id ? null : m.id)} onMouseEnter={() => { if (open && open !== m.id) setOpen(m.id); }}>{m.label}</button>
+            onClick={() => setOpen(open === m.id ? null : m.id)} onMouseEnter={() => { if (open && open !== m.id) setOpen(m.id); }}>{tr(m.label)}</button>
           {open === m.id && (
-            <div className="menu-popup" role="menu" aria-label={m.label}>
+            <div className="menu-popup" role="menu" aria-label={tr(m.label)}>
               {m.items.map((it, i) =>
                 it.sep ? (
                   <div key={"sep" + i} className="menu-sep" role="separator" />
                 ) : (
                   // mouse down must not take focus from a text box, or Cut, Copy and Paste would have nothing to act on
                   <button type="button" key={it.label} role="menuitem" disabled={it.disabled} onMouseDown={(e) => e.preventDefault()} onClick={() => { setOpen(null); it.run(); }}>
-                    {it.label}{it.hint && <span>{it.hint}</span>}
+                    {tr(it.label)}{it.hint && <span>{tr(it.hint)}</span>}
                   </button>
                 ),
               )}

@@ -1,3 +1,4 @@
+import { t as tr } from "../i18n";
 import { t } from "../i18n";
 import { useMemo, useState } from "react";
 import { useApp } from "../ctx";
@@ -74,7 +75,7 @@ export default function SfxStudio() {
       <div><span className="eyebrow">{t("SOUND DESIGN, PLACED")}</span><h1>{t("SFX Studio")}</h1><p className="lede">{t("Turn a direction into a usable effect, audition it, then place it beside the exact line in your script.")}</p></div>
       <div className="sfx-orbit" aria-hidden="true"><i /><i /><i /><i /><span>{t("SFX")}</span></div>
     </header>
-    <div className="sfx-engine-line"><span className="status-dot" /> <strong>{engine.label}</strong><span className="muted small">{eleven ? t("Sound Effects {n}", { n: engines.elevenSfxModel === "eleven_text_to_sound_v2" ? "v2 fallback" : "v3" }) : t("Selected in Engines")}</span>{!soundReady(engine, keys, localSfx) && (engine.key === "local" ? <button className="sm" onClick={() => go("models")}>{t("Install")}</button> : <button className="sm" onClick={() => go("settings")}>{t("Add key")}</button>)}</div>
+    <div className="sfx-engine-line"><span className="status-dot" /> <strong>{tr(engine.label)}</strong><span className="muted small">{eleven ? t("Sound Effects {n}", { n: engines.elevenSfxModel === "eleven_text_to_sound_v2" ? "v2 fallback" : "v3" }) : t("Selected in Engines")}</span>{!soundReady(engine, keys, localSfx) && (engine.key === "local" ? <button className="sm" onClick={() => go("models")}>{t("Install")}</button> : <button className="sm" onClick={() => go("settings")}>{t("Add key")}</button>)}</div>
     <div className="sfx-layout">
       <div className="sfx-console card">
         <div className="sfx-console-head"><div><span className="eyebrow">{t("CREATE")}</span><h2>{t("Describe the moment")}</h2></div>{last && <PlayButton label={t("Play {prompt}", { prompt: last.prompt })} get={() => takeUrl(project.id, last.id)} />}</div>

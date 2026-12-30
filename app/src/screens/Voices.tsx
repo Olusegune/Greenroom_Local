@@ -40,7 +40,7 @@ export default function Voices() {
         <h1>{tr("Voices")}</h1>
         <p className="lede">{tr("Your library of voices from every engine. Every character in any project picks from here.")}</p>
       </div>
-      <Tabs<TabId> value={tab} onChange={setTab} items={[["mine", "My library"], ["cast", "Casting call"], ["find", "Find a voice"], ["design", "Design a voice"], ["clone", "Clone a voice"], ["accents", "Accent test"]]} />
+      <Tabs<TabId> value={tab} onChange={setTab} items={[["mine", tr("My library")], ["cast", tr("Casting call")], ["find", tr("Find a voice")], ["design", tr("Design a voice")], ["clone", tr("Clone a voice")], ["accents", tr("Accent test")]]} />
       {tab === "mine" && <Mine goFind={() => setTab("find")} />}
       {tab === "find" && <Find />}
       {tab === "cast" && <CastingCall onDesign={(description, line) => { setSeed({ description, line, n: Date.now() }); setTab("design"); }} />}
@@ -146,7 +146,7 @@ function Mine({ goFind }: { goFind: () => void }) {
             </button>
             {present.map((e) => (
               <button key={e} className="chip" aria-pressed={only === e} onClick={() => setOnly(e)}>
-                {ENGINES[e].label}
+                {tr(ENGINES[e].label)}
               </button>
             ))}
           </span>
@@ -177,8 +177,8 @@ function Mine({ goFind }: { goFind: () => void }) {
                 <WaveMark seed={v.id + v.name} className="vc-wave" />
               </div>
               <p className="vc-meta">
-                <span className="vc-engine">{ENGINES[v.provider].label}</span>
-                <span className="vc-line">{voiceChipsChecked(v, voiceLine(v)).map((c, i) => <span key={c.kind + c.text} title={c.title}>{i > 0 ? " · " : ""}{c.text}</span>)}</span>
+                <span className="vc-engine">{tr(ENGINES[v.provider].label)}</span>
+                <span className="vc-line">{voiceChipsChecked(v, voiceLine(v)).map((c, i) => <span key={c.kind + c.text} title={tr(c.title)}>{i > 0 ? " · " : ""}{c.text}</span>)}</span>
               </p>
               {usedBy(v).length > 0 && (
                 <div className="vc-used">{usedBy(v).map((n) => <span key={n} className="badge ok">{tr("Voice of {n}", { n: n })}</span>)}</div>
@@ -417,7 +417,7 @@ function Find() {
           <span className="chips" role="group" aria-label={tr("Engines")}>
             {engineList.map((e) => (
               <button key={e} className="chip" aria-pressed={on[e] && ready[e]} disabled={!ready[e]} title={ready[e] ? "" : tr("Add its key in Settings first")} onClick={() => setOn({ ...on, [e]: !on[e] })}>
-                {ENGINES[e].label}
+                {tr(ENGINES[e].label)}
               </button>
             ))}
           </span>
@@ -479,7 +479,7 @@ function Find() {
         return (
           <div key={e} className="stack">
             <div className="row">
-              <h2>{ENGINES[e].label}</h2>
+              <h2>{tr(ENGINES[e].label)}</h2>
               {ENGINES[e].local && <span className="badge ok">{tr("Offline, free")}</span>}
               {s.state === "done" && <span className="muted small">{s.items.length}{s.more ? "+" : ""}{" "}{tr("voices")}</span>}
             </div>
@@ -621,7 +621,7 @@ function Design({ seed }: { seed?: { description: string; line: string; n: numbe
             <option value="">{tr("No particular accent")}</option>
             {DESIGN_ACCENTS.map((a) => (
               <option key={a.label} value={a.label}>
-                {a.label}
+                {tr(a.label)}
               </option>
             ))}
           </select>
@@ -734,12 +734,12 @@ function Clone() {
           <span className="chips">
             {(["elevenlabs", "inworld"] as const).map((e) => (
               <button key={e} className="chip" aria-pressed={via === e} onClick={() => setVia(e)}>
-                {ENGINES[e].label}
+                {tr(ENGINES[e].label)}
               </button>
             ))}
           </span>
         </div>
-        {!keys[via] && <Note>{tr("Add your")}{" "}{ENGINES[via].label}{" "}{tr("key in Settings first.")}</Note>}
+        {!keys[via] && <Note>{tr("Add your")}{" "}{tr(ENGINES[via].label)}{" "}{tr("key in Settings first.")}</Note>}
         <label className="field">
           {tr("Name for this voice")}
           <input type="text" value={name} onChange={(e) => setName(e.target.value)} placeholder={tr("For example: Mum")} />
@@ -786,7 +786,7 @@ function Clone() {
                 <option value="">{tr("Choose…")}</option>
                 {(["self", "permission", "licence", "other"] as ConsentBasis[]).map((b) => (
                   <option key={b} value={b}>
-                    {BASIS_LABEL[b]}
+                    {tr(BASIS_LABEL[b])}
                   </option>
                 ))}
               </select>
@@ -801,7 +801,7 @@ function Clone() {
           <input type="checkbox" checked={perm} onChange={(e) => setPerm(e.target.checked)} />
           <span>{tr("I have permission from the person whose voice this is to clone it.")}</span>
         </label>
-        <p className="muted small">{tr("The recording is sent to")}{" "}{ENGINES[via].label}{" "}{tr("to create the voice.")}{" "}{isIw ? tr("Inworld asks you to confirm you hold the rights to the voice.") : tr("Cloning needs a plan that includes it.")}</p>
+        <p className="muted small">{tr("The recording is sent to")}{" "}{tr(ENGINES[via].label)}{" "}{tr("to create the voice.")}{" "}{isIw ? tr("Inworld asks you to confirm you hold the rights to the voice.") : tr("Cloning needs a plan that includes it.")}</p>
         <div>
           <button className="primary" disabled={!ready || busy} onClick={() => void go()}>
             {busy ? tr("Creating…") : tr("Create clone")}
@@ -852,7 +852,7 @@ function RightsEditor({ v, onChange }: { v: VoiceEntry; onChange: (p: Partial<Vo
             <select value={v.licence ?? "unknown"} onChange={(e) => onChange({ licence: e.target.value as LicenceUse, licenceChecked: today })}>
               {(Object.keys(LICENCE_LABEL) as LicenceUse[]).map((k) => (
                 <option key={k} value={k}>
-                  {LICENCE_LABEL[k]}
+                  {tr(LICENCE_LABEL[k])}
                 </option>
               ))}
             </select>
@@ -872,7 +872,7 @@ function RightsEditor({ v, onChange }: { v: VoiceEntry; onChange: (p: Partial<Vo
             <select value={c.basis} onChange={(e) => setConsent({ basis: e.target.value as ConsentBasis })}>
               {(Object.keys(BASIS_LABEL) as ConsentBasis[]).map((k) => (
                 <option key={k} value={k}>
-                  {BASIS_LABEL[k]}
+                  {tr(BASIS_LABEL[k])}
                 </option>
               ))}
             </select>

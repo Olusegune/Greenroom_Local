@@ -307,7 +307,7 @@ function SpendSheet({ ask, onDone }: { ask: SpendAsk; onDone: (ok: boolean, skip
   return (
     <div className="scrim" role="presentation" data-esc>
       <div className="dialog" role="dialog" aria-modal="true" aria-labelledby="spend-t">
-        <h2 id="spend-t">{ask.title}</h2>
+        <h2 id="spend-t">{tr(ask.title)}</h2>
         {ask.warn && <p className="note err" role="alert">{ask.warn}</p>}
         <p className="muted">{ask.neutral ? ask.neutral.text : ask.download ? tr("This downloads files to this computer. Nothing is sent from your project.") : tr("This sends text to the provider and uses credits on your own account. Greenroom cannot see your price, so check your plan if unsure.")}</p>
         <ul>

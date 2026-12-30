@@ -1,3 +1,4 @@
+import { t as tr } from "../i18n";
 import { pluralS } from "../i18n";
 import { LanguagePicker } from "../LanguagePicker";
 import { t } from "../i18n";
@@ -115,7 +116,7 @@ function ColourSettings() {
   const [p, setP] = useState(() => readPalette((k) => { try { return localStorage.getItem(k); } catch { return null; } }));
   const set = (next: typeof p) => { setP(next); savePalette(next); applyPalette(document.documentElement, next); };
   return <div className="card stack"><div><h2>{t("Colour")}</h2><p className="muted small">{t("Pick an accent and a surface. The change is instant and saved on this computer.")}</p></div>
-    <div className="row wrap" role="group" aria-label={t("Accent colour")}>{ACCENTS.map((a) => <button key={a.id} className={p.accent === a.id ? "selected" : ""} aria-pressed={p.accent === a.id} title={a.note} onClick={() => set({ ...p, accent: a.id })}><span aria-hidden="true" style={{ display: "inline-block", width: 12, height: 12, borderRadius: "50%", background: a.swatch, marginRight: 8 }} />{a.label}</button>)}</div>
+    <div className="row wrap" role="group" aria-label={t("Accent colour")}>{ACCENTS.map((a) => <button key={a.id} className={p.accent === a.id ? "selected" : ""} aria-pressed={p.accent === a.id} title={tr(a.note)} onClick={() => set({ ...p, accent: a.id })}><span aria-hidden="true" style={{ display: "inline-block", width: 12, height: 12, borderRadius: "50%", background: a.swatch, marginRight: 8 }} />{tr(a.label)}</button>)}</div>
     <div className="row wrap" role="group" aria-label={t("Surface")}><button className={p.surface === "graphite" ? "selected" : ""} aria-pressed={p.surface === "graphite"} onClick={() => set({ ...p, surface: "graphite" })}>{t("Graphite (neutral)")}</button><button className={p.surface === "tinted" ? "selected" : ""} aria-pressed={p.surface === "tinted"} onClick={() => set({ ...p, surface: "tinted" })}>{t("Green-tinted (original)")}</button></div></div>;
 }
 
@@ -313,7 +314,7 @@ function KeyCard({ mark, tone, title, hint, fields, has, changed }: { mark: stri
           </span>
           <span className="eng-id">
             <strong>{title}</strong>
-            <span className="muted small">{hint}</span>
+            <span className="muted small">{tr(hint)}</span>
           </span>
         </span>
         <span className={has ? "badge ok" : "badge"}>{has ? t("Saved") : t("Not added")}</span>

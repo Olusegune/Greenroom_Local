@@ -105,7 +105,7 @@ export default function Models() {
         if (!rows.length) return null;
         if (group.id === "runtime") return <div className="model-group runtime-group" key={group.id}><h2>{tr("Local foundation")}</h2><article className="runtime-overview"><div><span className="eyebrow">{tr("LOCAL RUNTIME")}</span><h3>{tr("Everything stays on your computer")}</h3><p className="muted">{tr("Greenroom sets up a verified runtime only when an engine has an in-app installer. No separate “runtime” download is needed.")}</p></div><div className="runtime-points"><span>{tr("Private model folders")}</span><span>{tr("Background jobs")}</span><span>{tr("CPU, CUDA & Apple Silicon")}</span></div></article></div>;
         return <div className="model-group" key={group.id}>
-          <h2>{group.label}</h2>
+          <h2>{tr(group.label)}</h2>
           <div className="model-grid">
             {rows.map((m) => {
               const state: InstallState = m.id === "kokoro-82m" ? (kokoroRuntime?.modelReady ? "installed" : "available") : m.id === "qwen3-tts-17b" ? (qwenRuntime?.modelReady ? "installed" : "available") : (states[m.id] ?? "available");
@@ -115,25 +115,25 @@ export default function Models() {
               const st = modelStatus(m, state === "installed" ? "installed" : state, m.id === "kokoro-82m" ? (kokoroRuntime?.installed ?? false) : m.id === "qwen3-tts-17b" ? (qwenRuntime?.installed ?? false) : (chatterboxRuntime?.installed ?? false), profile);
               return <article className={`model-card ${m.experimental ? "experimental" : ""}`} key={m.id}>
                 <div className="mc-art">
-                  <CardArt seed={m.id} kind={art.kind} label={art.label} />
+                  <CardArt seed={m.id} kind={art.kind} label={tr(art.label)} />
                   <span className={`tier tier-${m.tier}`}>{m.tier}</span>
                   {m.experimental && <span className="mc-flag">{tr("Experimental")}</span>}
                 </div>
                 <div className="mc-body">
                   <div className="mc-title"><h3>{m.name}</h3><p className="muted small">{m.maker}</p></div>
-                  <p className="mc-desc">{shortDescription(m.description)}</p>
+                  <p className="mc-desc">{shortDescription(tr(m.description))}</p>
                   <p className="mc-meta"><span>{tr("~{sizeGb} GB", { sizeGb: m.sizeGb })}</span><i aria-hidden="true" /><span>{fits ? tr("Should fit this PC") : tr("May need more memory")}</span></p>
-                  <p className={`integration-state ${st.status === "ready" ? "ready" : setup.kind}`}><strong>{st.label}</strong> · {st.status === "installed" || st.status === "unsupported" || st.status === "ready" ? st.detail : setup.label}</p>
+                  <p className={`integration-state ${st.status === "ready" ? "ready" : setup.kind}`}><strong>{tr(st.label)}</strong> · {st.status === "installed" || st.status === "unsupported" || st.status === "ready" ? tr(st.detail) : setup.label}</p>
                   <details className="mc-more">
                     <summary>{tr("Details")}</summary>
                     <div className="stack">
-                      {m.description !== shortDescription(m.description) && <p className="small">{m.description}</p>}
-                      <div className="chips">{m.capabilities.slice(0, 6).map((c) => <span className="chip static" key={c}>{c}</span>)}</div>
-                      {!!m.languages.length && <p className="muted small"><strong>{tr("Languages:")}</strong> {m.languages.join(", ")}</p>}
-                      {!!m.accents.length && <p className="muted small"><strong>{tr("Accent status:")}</strong> {m.accents.join(", ")}</p>}
-                      <p className="muted small"><strong>{tr("Licence:")}</strong> {m.licence}</p>
+                      {tr(m.description) !== shortDescription(tr(m.description)) && <p className="small">{tr(m.description)}</p>}
+                      <div className="chips">{m.capabilities.slice(0, 6).map((c) => <span className="chip static" key={c}>{tr(c)}</span>)}</div>
+                      {!!m.languages.length && <p className="muted small"><strong>{tr("Languages:")}</strong> {m.languages.map((x) => tr(x)).join(", ")}</p>}
+                      {!!m.accents.length && <p className="muted small"><strong>{tr("Accent status:")}</strong> {m.accents.map((x) => tr(x)).join(", ")}</p>}
+                      <p className="muted small"><strong>{tr("Licence:")}</strong> {tr(m.licence)}</p>
                       <p className="muted small"><strong>{tr("Needs:")}</strong>{" "}{tr("about")}{" "}{m.sizeGb}{" "}{tr("GB of disk,")}{" "}{m.memoryGb}{" "}{tr("GB of memory")}</p>
-                      {m.id === "chatterbox-multilingual-v3" && chatterboxRuntime && <p className="muted small">{chatterboxRuntime.detail}</p>}
+                      {m.id === "chatterbox-multilingual-v3" && chatterboxRuntime && <p className="muted small">{tr(chatterboxRuntime.detail)}</p>}
                       <div className="row wrap">
                         {m.id === "chatterbox-multilingual-v3" && state !== "installed" && <button className="sm" title={tr("Import files from Documents/Greenroom Local/Model Downloads/Chatterbox")} onClick={() => void importChatterbox()}>{tr("Use files I already downloaded")}</button>}
                         {m.sourceUrl && m.kind !== "director" && <button className="sm" onClick={() => openSource(m.sourceUrl)}>{tr("Model page ↗")}</button>}
