@@ -1,3 +1,4 @@
+import { t as tr } from "../i18n";
 import { useMemo, useState } from "react";
 import { useApp } from "../ctx";
 import { diagnose, type Finding } from "../scriptDoctor";
@@ -28,7 +29,7 @@ export function ScriptDoctor({ onClose, inworld }: { onClose: () => void; inworl
     const free = !!eng.free;
     const price = free ? { lines: [] as string[], warn: undefined } : priceLines([{ kind: "sound", count: 1 }]);
     if (!free) {
-      const ok = await confirmSpend({ title: "Make a sound clip?", lines: [`"${i.prompt}", about ${i.seconds} seconds`, `From the stage direction: ${i.source}`, `Uses ${eng.label} credits`, ...price.lines], warn: price.warn });
+      const ok = await confirmSpend({ title: tr("Make a sound clip?"), lines: [`"${i.prompt}", about ${i.seconds} seconds`, `From the stage direction: ${i.source}`, `Uses ${eng.label} credits`, ...price.lines], warn: price.warn });
       if (!ok) return;
     }
     setWorking(i.id);
@@ -64,12 +65,10 @@ export function ScriptDoctor({ onClose, inworld }: { onClose: () => void; inworl
   return (
     <div className="scrim" role="presentation">
       <div className="dialog" role="dialog" aria-modal="true" aria-labelledby="doc-t" style={{ width: "min(840px, 94vw)" }}>
-        <h2 id="doc-t">Script Doctor</h2>
-        <p className="muted small">
-          {result.rhythm.sentences} sentences, about {result.rhythm.averageWords} words each (shortest {result.rhythm.shortest}, longest {result.rhythm.longest}). These are suggestions: your script changes only when you press Apply.
-        </p>
+        <h2 id="doc-t">{tr("Script Doctor")}</h2>
+        <p className="muted small">{tr("{sentences} sentences, about {averageWords} words each (shortest {shortest}, longest {longest}). These are suggestions: your script changes only when you press Apply.", { sentences: result.rhythm.sentences, averageWords: result.rhythm.averageWords, shortest: result.rhythm.shortest, longest: result.rhythm.longest })}</p>
         <div className="stack" style={{ maxHeight: "56vh", overflow: "auto" }}>
-          {items.length === 0 && <p className="muted">Nothing to suggest. The script reads well for a voice.</p>}
+          {items.length === 0 && <p className="muted">{tr("Nothing to suggest. The script reads well for a voice.")}</p>}
           {items.map((f) => {
             const l = lineOf(f.lineId);
             return (
@@ -81,27 +80,27 @@ export function ScriptDoctor({ onClose, inworld }: { onClose: () => void; inworl
                   <span className="small">{f.message}</span>
                   {f.rewrite && l && (
                     <span className="small muted">
-                      Now: {l.text}
+                      {tr("Now:")}{" "}{l.text}
                       <br />
-                      Suggested: <b>{f.rewrite}</b>
+                      {tr("Suggested:")}{" "}<b>{f.rewrite}</b>
                     </span>
                   )}
                   {f.kind === "pronunciation" && (
                     <span className="row wrap">
-                      <input type="text" aria-label={`How ${f.word} is spoken`} placeholder="how it is spoken, e.g. Win" value={spoken[f.id] ?? ""} onChange={(e) => setSpoken((s) => ({ ...s, [f.id]: e.target.value }))} style={{ minWidth: 220 }} />
+                      <input type="text" aria-label={tr("How {word} is spoken", { word: f.word })} placeholder={tr("how it is spoken, e.g. Win")} value={spoken[f.id] ?? ""} onChange={(e) => setSpoken((s) => ({ ...s, [f.id]: e.target.value }))} style={{ minWidth: 220 }} />
                       <button className="sm" disabled={!(spoken[f.id] ?? "").trim()} onClick={() => addRule(f)}>
-                        Add pronunciation
+                        {tr("Add pronunciation")}
                       </button>
                     </span>
                   )}
                   <span className="row">
                     {f.rewrite && (
-                      <button className="sm" disabled={f.kind === "emphasis" && !inworld(f.lineId)} title={f.kind === "emphasis" && !inworld(f.lineId) ? "Only offered for Inworld voices" : ""} onClick={() => applyRewrite(f)}>
-                        Apply
+                      <button className="sm" disabled={f.kind === "emphasis" && !inworld(f.lineId)} title={f.kind === "emphasis" && !inworld(f.lineId) ? tr("Only offered for Inworld voices") : ""} onClick={() => applyRewrite(f)}>
+                        {tr("Apply")}
                       </button>
                     )}
                     <button className="sm ghost" onClick={() => skip(f.id)}>
-                      Dismiss
+                      {tr("Dismiss")}
                     </button>
                   </span>
                 </span>
@@ -109,20 +108,20 @@ export function ScriptDoctor({ onClose, inworld }: { onClose: () => void; inworl
             );
           })}
         </div>
-        <h3 style={{ marginTop: 16 }}>Sound ideas from your stage directions</h3>
-        <p className="muted small">Read from the lines in your script that are not spoken. Each is only a suggestion: nothing is made until you press the button and confirm the cost.</p>
+        <h3 style={{ marginTop: 16 }}>{tr("Sound ideas from your stage directions")}</h3>
+        <p className="muted small">{tr("Read from the lines in your script that are not spoken. Each is only a suggestion: nothing is made until you press the button and confirm the cost.")}</p>
         <div className="stack" style={{ maxHeight: "26vh", overflow: "auto" }}>
-          {ideas.length === 0 && <p className="muted small">No sound cues found. Stage directions such as "(The door slams.)" on their own line, after a blank line, are read for sounds.</p>}
+          {ideas.length === 0 && <p className="muted small">{tr("No sound cues found. Stage directions such as \"(The door slams.)\" on their own line, after a blank line, are read for sounds.")}</p>}
           {ideas.map((i) => {
             const l = lineOf(i.lineId);
             return (
               <div key={i.id} className="take" style={{ alignItems: "flex-start" }}>
                 <span style={{ flex: 1, minWidth: 0, display: "grid", gap: 4 }}>
-                  <span className="small"><b>{i.prompt}</b> · about {i.seconds} s · {i.placement} {l ? `${who(l.id)}: “${l.text.slice(0, 40)}”` : "a line"}</span>
-                  <span className="muted small">From: {i.source}</span>
+                  <span className="small"><b>{i.prompt}</b>{" "}{tr("· about")}{" "}{i.seconds} s · {i.placement} {l ? `${who(l.id)}: “${l.text.slice(0, 40)}”` : tr("a line")}</span>
+                  <span className="muted small">{tr("From: {source}", { source: i.source })}</span>
                 </span>
                 <button className="sm" disabled={working !== "" || made.has(i.id)} onClick={() => void makeIdea(i)}>
-                  {made.has(i.id) ? "Added" : working === i.id ? "Making…" : "Make this sound"}
+                  {made.has(i.id) ? tr("Added") : working === i.id ? tr("Making…") : tr("Make this sound")}
                 </button>
               </div>
             );
@@ -130,7 +129,7 @@ export function ScriptDoctor({ onClose, inworld }: { onClose: () => void; inworl
         </div>
         <div className="row end" style={{ marginTop: 16 }}>
           <button className="primary" onClick={onClose}>
-            Done
+            {tr("Done")}
           </button>
         </div>
       </div>

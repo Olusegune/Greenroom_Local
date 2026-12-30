@@ -55,13 +55,17 @@ export function codeForName(language: string): string | undefined {
 /** The languages the offline Chatterbox model can be told to speak (the same list as runtime/chatterbox_server.py). */
 export const CHATTERBOX_LANGUAGES = ["ar", "da", "de", "el", "en", "es", "fi", "fr", "he", "hi", "it", "ja", "ko", "ms", "nl", "no", "pl", "pt", "ru", "sv", "sw", "tr", "zh"];
 export const WAZOBIA_LANGUAGES = ["en", "yo", "ha", "ig"];
+/** Named in the Qwen3-TTS README (checked 2026-12-30). */
+export const QWEN_LANGUAGES = ["de", "en", "es", "fr", "it", "ja", "ko", "pt", "ru", "zh"];
 
 /** The language to send with a line: what the words are clearly written in, else the character's language. Undefined when the engine takes none. */
 export function engineLanguage(engine: string, characterLanguage: string, text: string): string | undefined {
-  const can = engine === "chatterbox" ? CHATTERBOX_LANGUAGES : engine === "wazobia" ? WAZOBIA_LANGUAGES : undefined;
-  if (!can) return undefined;
-  const code = [detectLanguage(text), codeForName(characterLanguage)].find((c) => c !== undefined && can.includes(c));
-  return code;
+  const found = [detectLanguage(text), codeForName(characterLanguage)];
+  // Inworld takes short codes and works the language out itself when none is sent (docs.inworld.ai, checked 2026-12-30).
+  // "English" is the label a character starts with, so it is not sent: it could be wrong.
+  if (engine === "inworld") return found.find((c) => c !== undefined && c !== "en");
+  const can = engine === "chatterbox" ? CHATTERBOX_LANGUAGES : engine === "wazobia" ? WAZOBIA_LANGUAGES : engine === "qwen" ? QWEN_LANGUAGES : undefined;
+  return can && found.find((c) => c !== undefined && can.includes(c));
 }
 
 export const ENGLISH_SAMPLE = "Good morning. This is how I sound.";

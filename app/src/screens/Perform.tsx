@@ -1,3 +1,5 @@
+import { pluralS } from "../i18n";
+import { t as tr } from "../i18n";
 import { useCasting } from "../casting/useCasting";
 import { useRef, useState, useSyncExternalStore } from "react";
 import { useApp } from "../ctx";
@@ -95,7 +97,7 @@ export default function Perform() {
   const live = useRef({ project, library });
   live.current = { project, library };
   const castingFor = (line: Line): CastingCheck => ({ character: live.current.project?.characters.find((c) => c.id === line.characterId), library: live.current.library, context: { commercial: live.current.project?.commercial === true } });
-  if (!project) return <section><h1>Perform</h1><Empty title="Open a project first" action={<button className="primary" onClick={() => go("home")}>Open Projects</button>}>Create or open a project, then direct lines and generate takes here.</Empty></section>;
+  if (!project) return <section><h1>{tr("Perform")}</h1><Empty title={tr("Open a project first")} action={<button className="primary" onClick={() => go("home")}>{tr("Open Projects")}</button>}>{tr("Create or open a project, then direct lines and generate takes here.")}</Empty></section>;
 
   const dict: Pronunciation[] = project.pronunciations ?? [];
   // A character's own pronunciations are added to the project's for their lines only.
@@ -125,7 +127,7 @@ export default function Perform() {
     const extra: string[] = voice.provider === "inworld" ? [`Character: ${charOf(line)?.name ?? "?"}`, `Model: ${pl.modelId}`, ...(pl.notSent ?? []).map((n) => `Not sent: ${n}`)] : !e.tags && vkUnsupported(effectiveLine(line)).length ? [`${e.label} cannot make: ${vkUnsupported(effectiveLine(line)).join(", ")}. Those will be left out.`] : [];
     if (!e.local) {
       const price = priceLines([{ kind: "speech", engine: voice.provider, chars }]);
-      const ok = await confirmSpend({ title: runs.length > 1 ? (variations ? `Make ${runs.length} interpretations?` : `Make ${runs.length} takes?`) : "Make a take?", lines: [`${chars} characters (${runs.length} take${runs.length > 1 ? "s" : ""}${variations ? `: ${variations.join(", ")}` : ""})`, ...(requests > runs.length ? [`${requests} requests: each phrase is made separately and joined`] : []), `Voice: ${voice.name}`, ...extra, ...beatNotSent, ...price.lines], warn: price.warn, skipKey: runs.length > 1 ? undefined : "take" });
+      const ok = await confirmSpend({ title: runs.length > 1 ? (variations ? tr("Make {n} interpretations?", { n: runs.length }) : tr("Make {n} takes?", { n: runs.length })) : tr("Make a take?"), lines: [`${chars} characters (${runs.length} take${runs.length > 1 ? pluralS : ""}${variations ? `: ${variations.join(", ")}` : ""})`, ...(requests > runs.length ? [`${requests} requests: each phrase is made separately and joined`] : []), `Voice: ${voice.name}`, ...extra, ...beatNotSent, ...price.lines], warn: price.warn, skipKey: runs.length > 1 ? undefined : "take" });
       if (!ok) return false;
     }
     try {
@@ -150,7 +152,7 @@ export default function Perform() {
     if (paid.length > 0) {
       const s = spend(paid);
       const price = priceLines(paid.map((l) => ({ kind: "speech" as const, engine: voiceOf(l)!.provider, chars: requestsFor(l, voiceOf(l)!, model, dictOf(l), { inworldModel: engines.inworldModel }).reduce((m, r) => m + r.text.length, 0) })));
-      const ok = await confirmSpend({ title: "Make all the missing takes?", lines: [`${paid.length} lines, ${s.chars} characters${paid.length < todo.length ? ` (${todo.length - paid.length} more run offline, free)` : ""}`, `Voices: ${s.voices}`, "One take per line. You can make more later.", ...price.lines], warn: price.warn });
+      const ok = await confirmSpend({ title: tr("Make all the missing takes?"), lines: [`${paid.length} lines, ${s.chars} characters${paid.length < todo.length ? ` (${todo.length - paid.length} more run offline, free)` : ""}`, `Voices: ${s.voices}`, "One take per line. You can make more later.", ...price.lines], warn: price.warn });
       if (!ok) return;
     }
     stop.current = false;
@@ -183,7 +185,7 @@ export default function Perform() {
     const free = !!soundEngineOf(engines).free;
     if (!free) {
       const price = priceLines([{ kind: "sound", count: missingCues.length }]);
-      const ok = await confirmSpend({ title: "Make all the missing sounds?", lines: [`${missingCues.length} sound clips, about ${missingCues.reduce((n, c) => n + c.event.seconds, 0)} seconds in all`, `Uses ${soundEngineOf(engines).label} credits`, "One clip is made for each, in script order. You can stop at any time.", ...price.lines], warn: price.warn });
+      const ok = await confirmSpend({ title: tr("Make all the missing sounds?"), lines: [`${missingCues.length} sound clips, about ${missingCues.reduce((n, c) => n + c.event.seconds, 0)} seconds in all`, `Uses ${soundEngineOf(engines).label} credits`, "One clip is made for each, in script order. You can stop at any time.", ...price.lines], warn: price.warn });
       if (!ok) return;
     }
     stop.current = false;
@@ -225,7 +227,7 @@ export default function Perform() {
     const local = engines.directorEngine === "local";
     const price = priceLines([{ kind: "director" }]);
     if (!local) {
-      const ok = await confirmSpend({ title: "Ask the AI Director?", lines: [`Sends your script (${project.lines.length} lines, about ${chars} characters) to ${directorLabel(engines)}`, "It only suggests. You review everything before anything changes.", directorBillingLine(engines), ...price.lines], warn: price.warn });
+      const ok = await confirmSpend({ title: tr("Ask the AI Director?"), lines: [`Sends your script (${project.lines.length} lines, about ${chars} characters) to ${directorLabel(engines)}`, "It only suggests. You review everything before anything changes.", directorBillingLine(engines), ...price.lines], warn: price.warn });
       if (!ok) return;
     }
     setThinking(true);
@@ -246,7 +248,7 @@ export default function Perform() {
     const chars = groups.reduce((n, g) => n + userPrompt({ ...project, lines: g }).length + sys.length, 0);
     if (!local) {
       const price = priceLines(groups.map(() => ({ kind: "director" as const })));
-      const ok = await confirmSpend({ title: "Direct the whole scene with AI?", lines: [`Sends your script (${project.lines.length} lines, about ${chars} characters in ${groups.length} request${groups.length === 1 ? "" : "s"}) to ${directorLabel(engines)}`, "It writes a full direction for every line. You review and edit them before anything changes.", directorBillingLine(engines), ...price.lines], warn: price.warn });
+      const ok = await confirmSpend({ title: tr("Direct the whole scene with AI?"), lines: [`Sends your script (${project.lines.length} lines, about ${chars} characters in ${groups.length} request${groups.length === 1 ? "" : pluralS}) to ${directorLabel(engines)}`, "It writes a full direction for every line. You review and edit them before anything changes.", directorBillingLine(engines), ...price.lines], warn: price.warn });
       if (!ok) return;
     }
     setSceneThinking(true);
@@ -273,7 +275,7 @@ export default function Perform() {
     const chars = groups.reduce((n, g) => n + userPrompt({ ...project, lines: g }).length + sys.length, 0);
     if (!local) {
       const price = priceLines(groups.map(() => ({ kind: "director" as const })));
-      const ok = await confirmSpend({ title: "Plan the performance with AI?", lines: [`Sends your script (${project.lines.length} lines, about ${chars} characters in ${groups.length} request${groups.length === 1 ? "" : "s"}) to ${directorLabel(engines)}`, "It plans what each character wants, hides and does with their body. You review and edit before anything changes.", directorBillingLine(engines), ...price.lines], warn: price.warn });
+      const ok = await confirmSpend({ title: tr("Plan the performance with AI?"), lines: [`Sends your script (${project.lines.length} lines, about ${chars} characters in ${groups.length} request${groups.length === 1 ? "" : pluralS}) to ${directorLabel(engines)}`, "It plans what each character wants, hides and does with their body. You review and edit before anything changes.", directorBillingLine(engines), ...price.lines], warn: price.warn });
       if (!ok) return;
     }
     setPlanThinking(true);
@@ -296,16 +298,16 @@ export default function Perform() {
   if (project.lines.length === 0) {
     return (
       <section>
-        <h1>Perform</h1>
+        <h1>{tr("Perform")}</h1>
         <Empty
-          title="Nothing to direct yet"
+          title={tr("Nothing to direct yet")}
           action={
             <button className="primary" onClick={() => go("write")}>
-              Write the script
+              {tr("Write the script")}
             </button>
           }
         >
-          Add some lines first.
+          {tr("Add some lines first.")}
         </Empty>
       </section>
     );
@@ -318,46 +320,46 @@ export default function Perform() {
     <section>
       <div className="perform-hero">
         <div>
-          <h1>Perform</h1>
-          <p className="lede">Direct expressive performances. Write how each line should be played, make takes and keep the best. Nothing is generated until you confirm.</p>
+          <h1>{tr("Perform")}</h1>
+          <p className="lede">{tr("Direct expressive performances. Write how each line should be played, make takes and keep the best. Nothing is generated until you confirm.")}</p>
         </div>
         <label className="field hero-model">
-          ElevenLabs model
+          {tr("ElevenLabs model")}
           <select value={model} onChange={(e) => setModel(e.target.value as Model)}>
-            <option value="eleven_v4">Eleven v4 (newest, best)</option>
-            <option value="eleven_v3">Eleven v3</option>
+            <option value="eleven_v4">{tr("Eleven v4 (newest, best)")}</option>
+            <option value="eleven_v3">{tr("Eleven v3")}</option>
           </select>
         </label>
       </div>
-      <div className="perform-tabs" role="tablist" aria-label="How much to show">
+      <div className="perform-tabs" role="tablist" aria-label={tr("How much to show")}>
         {([["simple", "Quick Perform", "Voice, direction, make a take, play"], ["director", "Director", "Adds objective, subtext, feeling, body, beats and acting presets"], ["advanced", "Advanced", "Adds speed, level, position, pauses, every sound and the exact text sent"]] as const).map(([id, label, tip]) => (
           <button key={id} role="tab" aria-selected={section === "lines" && view === id} className="ptab" title={tip} onClick={() => { setSection("lines"); setView(id); }}>
-            {label}
+            {tr(label)}
           </button>
         ))}
-        <button role="tab" aria-selected={section === "reactions"} className="ptab" title="Sound clips saved for each character, ready to reuse for free" onClick={() => setSection("reactions")}>
-          Reaction Library
+        <button role="tab" aria-selected={section === "reactions"} className="ptab" title={tr("Sound clips saved for each character, ready to reuse for free")} onClick={() => setSection("reactions")}>
+          {tr("Reaction Library")}
         </button>
       </div>
       <div className="perform-tools row wrap">
-          <button className="tool" onClick={() => void askDirector()} disabled={thinking || !directorReady(engines, keys, localDirector)} title={directorReady(engines, keys, localDirector) ? "" : engines.directorEngine === "local" ? "Install the local Director in Model Center first" : "Add your Kie key in Settings first"}>
-            <Sparkle size={16} /> {thinking ? "The director is reading…" : "Direct with AI"}
+          <button className="tool" onClick={() => void askDirector()} disabled={thinking || !directorReady(engines, keys, localDirector)} title={directorReady(engines, keys, localDirector) ? "" : engines.directorEngine === "local" ? tr("Install the local Director in Model Center first") : tr("Add your Kie key in Settings first")}>
+            <Sparkle size={16} /> {thinking ? tr("The director is reading…") : tr("Direct with AI")}
           </button>
-          <button className="tool" onClick={() => void askScene()} disabled={sceneThinking || !directorReady(engines, keys, localDirector)} title={directorReady(engines, keys, localDirector) ? "Writes a full direction for every line, following each character's feeling through the scene" : engines.directorEngine === "local" ? "Install the local Director in Model Center first" : "Add your Kie key in Settings first"}>
-            <Sparkle size={16} /> {sceneThinking ? "Directing the scene…" : "Direct whole scene"}
+          <button className="tool" onClick={() => void askScene()} disabled={sceneThinking || !directorReady(engines, keys, localDirector)} title={directorReady(engines, keys, localDirector) ? tr("Writes a full direction for every line, following each character's feeling through the scene") : engines.directorEngine === "local" ? tr("Install the local Director in Model Center first") : tr("Add your Kie key in Settings first")}>
+            <Sparkle size={16} /> {sceneThinking ? tr("Directing the scene…") : tr("Direct whole scene")}
           </button>
-          <button className="tool" onClick={() => void askPlans()} disabled={planThinking || !directorReady(engines, keys, localDirector)} title={directorReady(engines, keys, localDirector) ? "Plans what each character wants, hides and does with their body, line by line" : engines.directorEngine === "local" ? "Install the local Director in Model Center first" : "Add your Kie key in Settings first"}>
-            <Sparkle size={16} /> {planThinking ? "Planning the performance…" : "Plan the performance"}
+          <button className="tool" onClick={() => void askPlans()} disabled={planThinking || !directorReady(engines, keys, localDirector)} title={directorReady(engines, keys, localDirector) ? tr("Plans what each character wants, hides and does with their body, line by line") : engines.directorEngine === "local" ? tr("Install the local Director in Model Center first") : tr("Add your Kie key in Settings first")}>
+            <Sparkle size={16} /> {planThinking ? tr("Planning the performance…") : tr("Plan the performance")}
           </button>
-          <button className="tool" onClick={() => setDoctor(true)} title="Suggests breath, pronunciation, emphasis and rhythm fixes. Nothing changes until you press Apply.">
-            Script Doctor
+          <button className="tool" onClick={() => setDoctor(true)} title={tr("Suggests breath, pronunciation, emphasis and rhythm fixes. Nothing changes until you press Apply.")}>
+            {tr("Script Doctor")}
           </button>
       </div>
       {noVoice > 0 && (
         <Note kind="warn">
-          {noVoice} line{noVoice === 1 ? " has" : "s have"} no voice yet.{" "}
+          {noVoice === 1 ? tr("{n} line has no voice yet.", { n: noVoice }) : tr("{n} lines have no voice yet.", { n: noVoice })}{" "}
           <button className="sm" onClick={() => go(library.length > 0 ? "cast" : "voices")}>
-            {library.length > 0 ? "Auto-cast on the Cast screen" : "Find or make a voice"}
+            {library.length > 0 ? tr("Auto-cast on the Cast screen") : tr("Find or make a voice")}
           </button>
         </Note>
       )}
@@ -389,38 +391,36 @@ export default function Perform() {
               <div className="progress" aria-hidden="true">
                 <i style={{ width: `${(running.done / running.total) * 100}%` }} />
               </div>
-              <span className="small muted" role="status">
-                Making takes: {running.done} of {running.total}
-              </span>
+              <span className="small muted" role="status">{tr("Making takes: {done} of {total}", { done: running.done, total: running.total })}</span>
             </div>
-            <button onClick={() => (stop.current = true)}>Stop after this one</button>
+            <button onClick={() => (stop.current = true)}>{tr("Stop after this one")}</button>
           </>
         ) : (
           <>
             <span className="muted">
-              {project.lines.length - missing} of {project.lines.length} lines have takes
-              {ledgerTotal(project.ledger) > 0 && <> · spent so far {money(ledgerTotal(project.ledger), engines.prices?.currency ?? "USD")}</>}
+              {project.lines.length - missing}{" "}{tr("of")}{" "}{project.lines.length}{" "}{tr("lines have takes")}
+              {ledgerTotal(project.ledger) > 0 && <>{" "}{tr("· spent so far")}{" "}{money(ledgerTotal(project.ledger), engines.prices?.currency ?? "USD")}</>}
             </span>
             <span className="spacer" />
             {missing > 0 && (
               <button onClick={() => void makeAll()} disabled={noVoice > 0}>
-                Make all {missing} missing take{missing === 1 ? "" : "s"}…
+                {missing === 1 ? tr("Make all {n} missing take", { n: missing }) : tr("Make all {n} missing takes", { n: missing })}…
               </button>
             )}
             {missingCues.length > 0 && (
-              <button onClick={() => void makeAllSounds()} title="The [SFX: ...] cues from your script have no audio yet">
-                Make all {missingCues.length} missing sound{missingCues.length === 1 ? "" : "s"}…
+              <button onClick={() => void makeAllSounds()} title={tr("The [SFX: ...] cues from your script have no audio yet")}>
+                {missingCues.length === 1 ? tr("Make all {n} missing sound", { n: missingCues.length }) : tr("Make all {n} missing sounds", { n: missingCues.length })}…
               </button>
             )}
             {playing && (
-              <button onClick={() => (scenePaused ? resumePlayback() : pausePlayback())} aria-label={scenePaused ? "Resume the scene" : "Pause the scene"}>
-                {scenePaused ? <Play size={14} /> : <Pause size={14} />} {scenePaused ? "Resume" : "Pause"}
+              <button onClick={() => (scenePaused ? resumePlayback() : pausePlayback())} aria-label={scenePaused ? tr("Resume the scene") : tr("Pause the scene")}>
+                {scenePaused ? <Play size={14} /> : <Pause size={14} />} {scenePaused ? tr("Resume") : tr("Pause")}
               </button>
             )}
             <button className="primary" onClick={() => void playAll()} disabled={project.lines.length === missing}>
-              {playing ? <Stop size={14} /> : <Play size={14} />} {playing ? "Stop" : "Play the scene"}
+              {playing ? <Stop size={14} /> : <Play size={14} />} {playing ? tr("Stop") : tr("Play the scene")}
             </button>
-            <button onClick={() => go("export")}>Export</button>
+            <button onClick={() => go("export")}>{tr("Export")}</button>
           </>
         )}
       </div>
@@ -452,8 +452,8 @@ function CharacterRail() {
   const { project, library, go } = useApp();
   const speaking = project!.characters.filter((c) => project!.lines.some((l) => l.characterId === c.id));
   return (
-    <aside className="perform-rail" aria-label="Characters">
-      <h3>Characters</h3>
+    <aside className="perform-rail" aria-label={tr("Characters")}>
+      <h3>{tr("Characters")}</h3>
       {speaking.map((c) => {
         const v = library.find((x) => x.id === c.voiceId);
         const mine = project!.lines.filter((l) => l.characterId === c.id);
@@ -461,18 +461,18 @@ function CharacterRail() {
         return (
           <div key={c.id} className="rail-char">
             <CharacterFace character={c} voice={v} size={44} />
-            <button className="rc-text" onClick={() => document.getElementById(`line-${mine[0]!.id}`)?.scrollIntoView({ behavior: "smooth", block: "start" })} title={`Jump to ${c.name}'s first line`}>
+            <button className="rc-text" onClick={() => document.getElementById(`line-${mine[0]!.id}`)?.scrollIntoView({ behavior: "smooth", block: "start" })} title={tr("Jump to {name}'s first line", { name: c.name })}>
               <strong>{c.name}</strong>
-              <span className="muted small">{v ? `${v.name} · ${ENGINES[v.provider].label}` : "No voice yet"}{c.casting?.draft && !c.casting.approval ? " · agent's draft, not approved" : ""}</span>
-              <span className="muted small">{done} of {mine.length} lines have takes</span>
+              <span className="muted small">{v ? `${v.name} · ${ENGINES[v.provider].label}` : tr("No voice yet")}{c.casting?.draft && !c.casting.approval ? tr(" · agent's draft, not approved") : ""}</span>
+              <span className="muted small">{tr("{done} of {n} lines have takes", { done: done, n: mine.length })}</span>
             </button>
           </div>
         );
       })}
       <button className="sm" onClick={() => go("cast")}>
-        Cast and profiles
+        {tr("Cast and profiles")}
       </button>
-      <p className="muted small">Press a face to change a character's picture.</p>
+      <p className="muted small">{tr("Press a face to change a character's picture.")}</p>
     </aside>
   );
 }
@@ -483,7 +483,7 @@ function ReactionLibrary() {
   const who = project!.characters.filter((c) => project!.lines.some((l) => l.characterId === c.id));
   return (
     <div className="stack">
-      <p className="muted">Sound clips you saved with Save to reactions. On any line of that character, the sound box offers them to reuse for free.</p>
+      <p className="muted">{tr("Sound clips you saved with Save to reactions. On any line of that character, the sound box offers them to reuse for free.")}</p>
       {who.map((c) => {
         const v = library.find((x) => x.id === c.voiceId);
         const list = migrateReactions(c.reactions);
@@ -492,16 +492,16 @@ function ReactionLibrary() {
             <div className="row">
               <CharacterFace character={c} voice={v} size={40} />
               <strong className="speaker">{c.name}</strong>
-              <span className="muted small">{list.length} saved</span>
+              <span className="muted small">{tr("{n} saved", { n: list.length })}</span>
             </div>
-            {list.length === 0 && <p className="muted small">None yet. Make a sound clip on one of their lines and press Save to reactions.</p>}
+            {list.length === 0 && <p className="muted small">{tr("None yet. Make a sound clip on one of their lines and press Save to reactions.")}</p>}
             {list.map((r) => (
               <div key={r.id} className="take">
                 <PlayButton label={r.prompt.slice(0, 26) || r.id} get={() => takeUrl(project!.id, r.take.id)} />
                 <span className="muted small num">{r.take.seconds.toFixed(1)}s</span>
                 <span className="small">{r.prompt}</span>
                 <span className="spacer" />
-                <button className="sm icon ghost" aria-label={`Remove ${r.prompt}`} onClick={() => edit((p) => ({ ...p, characters: p.characters.map((x) => (x.id === c.id ? { ...x, reactions: migrateReactions(x.reactions).filter((y) => y.id !== r.id) } : x)) }))}>
+                <button className="sm icon ghost" aria-label={tr("Remove {prompt}", { prompt: r.prompt })} onClick={() => edit((p) => ({ ...p, characters: p.characters.map((x) => (x.id === c.id ? { ...x, reactions: migrateReactions(x.reactions).filter((y) => y.id !== r.id) } : x)) }))}>
                   <Trash size={14} />
                 </button>
               </div>
@@ -522,14 +522,14 @@ function SceneReview({ items, onClose }: { items: SceneDirection[]; onClose: () 
   const [picked, setPicked] = useState<Set<string>>(() => new Set(items.filter((i) => !mine(i.id)).map((i) => i.id)));
   const apply = () => {
     edit((p) => ({ ...p, lines: p.lines.map((l) => (picked.has(l.id) && cleanNote(text[l.id]) ? { ...l, direction: { ...l.direction, note: cleanNote(text[l.id]) } } : l)) }));
-    toast(`Wrote direction for ${picked.size} line${picked.size === 1 ? "" : "s"}. Nothing was generated.`);
+    toast(`Wrote direction for ${picked.size} line${picked.size === 1 ? "" : pluralS}. Nothing was generated.`);
     onClose();
   };
   return (
     <div className="scrim" role="presentation">
       <div className="dialog" role="dialog" aria-modal="true" aria-labelledby="scene-t" style={{ width: "min(820px, 94vw)" }}>
-        <h2 id="scene-t">The director&apos;s scene notes</h2>
-        <p className="muted small">Edit anything you like, tick the lines you want, then press Apply. Nothing is spoken or paid for until you make a take.</p>
+        <h2 id="scene-t">{tr("The director's scene notes")}</h2>
+        <p className="muted small">{tr("Edit anything you like, tick the lines you want, then press Apply. Nothing is spoken or paid for until you make a take.")}</p>
         <label className="row small" style={{ margin: "8px 0" }}>
           <input
             type="checkbox"
@@ -539,7 +539,7 @@ function SceneReview({ items, onClose }: { items: SceneDirection[]; onClose: () 
               setPicked(new Set(items.filter((i) => !(e.target.checked && mine(i.id))).map((i) => i.id)));
             }}
           />
-          Leave lines where I already wrote a direction alone
+          {tr("Leave lines where I already wrote a direction alone")}
         </label>
         <div className="stack" style={{ maxHeight: "52vh", overflow: "auto" }}>
           {items.map((i) => {
@@ -549,7 +549,7 @@ function SceneReview({ items, onClose }: { items: SceneDirection[]; onClose: () 
               <div key={i.id} className="take" style={{ alignItems: "flex-start" }}>
                 <input
                   type="checkbox"
-                  aria-label={`Use the direction for ${who}: ${l.text.slice(0, 30)}`}
+                  aria-label={tr("Use the direction for {who}: {n}", { who: who, n: l.text.slice(0, 30) })}
                   checked={picked.has(i.id)}
                   onChange={(e) =>
                     setPicked((set) => {
@@ -564,18 +564,18 @@ function SceneReview({ items, onClose }: { items: SceneDirection[]; onClose: () 
                 <span style={{ flex: 1, minWidth: 0, display: "grid", gap: 6 }}>
                   <span>
                     <span className="speaker">{who}</span> <span className="muted small">{l.text.slice(0, 90)}</span>
-                    {mine(i.id) && <span className="badge warn" style={{ marginLeft: 8 }}>already has a direction</span>}
+                    {mine(i.id) && <span className="badge warn" style={{ marginLeft: 8 }}>{tr("already has a direction")}</span>}
                   </span>
-                  <textarea rows={2} aria-label={`Direction for ${who}`} value={text[i.id] ?? ""} maxLength={300} onChange={(e) => setText((t) => ({ ...t, [i.id]: e.target.value }))} />
+                  <textarea rows={2} aria-label={tr("Direction for {who}", { who: who })} value={text[i.id] ?? ""} maxLength={300} onChange={(e) => setText((t) => ({ ...t, [i.id]: e.target.value }))} />
                 </span>
               </div>
             );
           })}
         </div>
         <div className="row end" style={{ marginTop: 16 }}>
-          <button onClick={onClose}>Cancel</button>
+          <button onClick={onClose}>{tr("Cancel")}</button>
           <button className="primary" disabled={picked.size === 0} onClick={apply}>
-            Apply to {picked.size} line{picked.size === 1 ? "" : "s"}
+            {tr("Apply to")}{" "}{picked.size}{" "}{tr("line")}{picked.size === 1 ? "" : pluralS}
           </button>
         </div>
       </div>
@@ -600,15 +600,15 @@ function DirectorReview({ result, onClose }: { result: DirectorResult; onClose: 
       }),
       bed: atmos && result.atmosphere ? { ...p.bed, prompt: result.atmosphere } : p.bed,
     }));
-    toast(`Applied to ${picked.size} line${picked.size === 1 ? "" : "s"}. Nothing was generated.`);
+    toast(`Applied to ${picked.size} line${picked.size === 1 ? "" : pluralS}. Nothing was generated.`);
     onClose();
   };
 
   return (
     <div className="scrim" role="presentation">
       <div className="dialog" role="dialog" aria-modal="true" aria-labelledby="dir-t" style={{ width: "min(720px, 94vw)" }}>
-        <h2 id="dir-t">The director&apos;s suggestions</h2>
-        <p className="muted small">Tick the lines you want. Nothing changes until you press Apply, and nothing is spoken or paid for yet.</p>
+        <h2 id="dir-t">{tr("The director's suggestions")}</h2>
+        <p className="muted small">{tr("Tick the lines you want. Nothing changes until you press Apply, and nothing is spoken or paid for yet.")}</p>
         <label className="row small" style={{ margin: "8px 0" }}>
           <input
             type="checkbox"
@@ -618,7 +618,7 @@ function DirectorReview({ result, onClose }: { result: DirectorResult; onClose: 
               setPicked(defaults(e.target.checked));
             }}
           />
-          Leave lines I have already directed alone
+          {tr("Leave lines I have already directed alone")}
         </label>
         <div className="stack" style={{ maxHeight: "50vh", overflow: "auto" }}>
           {result.suggestions.map((s) => {
@@ -645,7 +645,7 @@ function DirectorReview({ result, onClose }: { result: DirectorResult; onClose: 
                   <span className="small">{describe(s)}</span>
                   {isDirected(l.direction) && (
                     <span className="badge warn" style={{ marginLeft: 8 }}>
-                      already directed
+                      {tr("already directed")}
                     </span>
                   )}
                 </span>
@@ -656,13 +656,13 @@ function DirectorReview({ result, onClose }: { result: DirectorResult; onClose: 
         {result.atmosphere && (
           <label className="row small" style={{ marginTop: 8 }}>
             <input type="checkbox" checked={atmos} onChange={(e) => setAtmos(e.target.checked)} />
-            Use “{result.atmosphere}” as the atmosphere idea on the Export screen
+            {tr("Use “")}{result.atmosphere}{tr("” as the atmosphere idea on the Export screen")}
           </label>
         )}
         <div className="row end" style={{ marginTop: 16 }}>
-          <button onClick={onClose}>Cancel</button>
+          <button onClick={onClose}>{tr("Cancel")}</button>
           <button className="primary" disabled={picked.size === 0 && !atmos} onClick={apply}>
-            Apply to {picked.size} line{picked.size === 1 ? "" : "s"}
+            {tr("Apply to")}{" "}{picked.size}{" "}{tr("line")}{picked.size === 1 ? "" : pluralS}
           </button>
         </div>
       </div>
@@ -725,7 +725,7 @@ function LineCard({ line, index, character, voice, model, dict, patch, make, vie
     if (!ph) return;
     if (!ENGINES[voice.provider].local) {
       const price = priceLines([{ kind: "speech", engine: voice.provider, chars: ph.text.length }]);
-      const ok = await confirmSpend({ title: `Remake phrase ${index + 1}?`, lines: [`“${ph.text}”`, `About ${ph.text.length} characters, one request`, `Voice: ${voice.name}`, "The other phrases and your pauses are kept. The old take stays.", ...price.lines], warn: price.warn });
+      const ok = await confirmSpend({ title: tr("Remake phrase {n}?", { n: index + 1 }), lines: [`“${ph.text}”`, `About ${ph.text.length} characters, one request`, `Voice: ${voice.name}`, "The other phrases and your pauses are kept. The old take stays.", ...price.lines], warn: price.warn });
       if (!ok) return;
     }
     try {
@@ -743,7 +743,7 @@ function LineCard({ line, index, character, voice, model, dict, patch, make, vie
       const buf = await takeBuffer(project!.id, t.id);
       const ref = makeReference({ takeId: t.id, lineId: line.id, at: new Date().toISOString(), text: line.text, seconds: t.seconds, sha256: t.provenance?.sha256 ?? null, voice, modelId: t.provenance?.modelId ?? null, samples: buf.getChannelData(0), rate: buf.sampleRate, words: wordCount(line.text) });
       edit((pr) => ({ ...pr, characters: pr.characters.map((c) => (c.id === character.id ? { ...c, dna: addReference(migrateDna(c.dna), ref) } : c)) }));
-      toast(`Saved as an acting reference for ${character.name}: ${ref.stats.wordsPerSecond ? `${ref.stats.wordsPerSecond} words a second` : "pace not measured"}, ${ref.stats.pausesMs.length} pause${ref.stats.pausesMs.length === 1 ? "" : "s"}. Open Match acting reference in the Director panel on another line.`);
+      toast(`Saved as an acting reference for ${character.name}: ${ref.stats.wordsPerSecond ? `${ref.stats.wordsPerSecond} words a second` : "pace not measured"}, ${ref.stats.pausesMs.length} pause${ref.stats.pausesMs.length === 1 ? "" : pluralS}. Open Match acting reference in the Director panel on another line.`);
     } catch (e) {
       toast((e as Error).message || "Could not measure that take.", true);
     }
@@ -758,7 +758,7 @@ function LineCard({ line, index, character, voice, model, dict, patch, make, vie
     const usr = writeDirectionUser(character?.name ?? "?", line.text, note);
     if (!local) {
       const price = priceLines([{ kind: "director" }]);
-      const ok = await confirmSpend({ title: "Write this direction with AI?", lines: [`Sends this one line and your idea (about ${sys.length + usr.length} characters) to ${directorLabel(engines)}`, "The result lands in the Direction box for you to edit. Nothing is spoken yet.", ...price.lines], warn: price.warn, skipKey: "write-direction" });
+      const ok = await confirmSpend({ title: tr("Write this direction with AI?"), lines: [`Sends this one line and your idea (about ${sys.length + usr.length} characters) to ${directorLabel(engines)}`, "The result lands in the Direction box for you to edit. Nothing is spoken yet.", ...price.lines], warn: price.warn, skipKey: "write-direction" });
       if (!ok) return;
     }
     setWriting(true);
@@ -793,7 +793,7 @@ function LineCard({ line, index, character, voice, model, dict, patch, make, vie
     const free = !!soundEngineOf(engines).free;
     if (!free) {
       const price = priceLines([{ kind: "sound", count: 1 }]);
-      const ok = await confirmSpend({ title: "Make this sound?", lines: [`"${ev.prompt}", about ${ev.seconds} seconds`, `Uses ${soundEngineOf(engines).label} credits`, ...price.lines], warn: price.warn, skipKey: "sound" });
+      const ok = await confirmSpend({ title: tr("Make this sound?"), lines: [`"${ev.prompt}", about ${ev.seconds} seconds`, `Uses ${soundEngineOf(engines).label} credits`, ...price.lines], warn: price.warn, skipKey: "sound" });
       if (!ok) return;
     }
     setBusyCue(ev.id);
@@ -813,7 +813,7 @@ function LineCard({ line, index, character, voice, model, dict, patch, make, vie
     const free = !!soundEngineOf(engines).free;
     const price = free ? { lines: [] as string[], warn: undefined } : priceLines([{ kind: "sound", count: 1 }]);
     if (!free) {
-      const ok = await confirmSpend({ title: "Make a sound clip?", lines: [`"${snd.prompt.trim()}", about ${snd.seconds} seconds`, `Uses ${soundEngineOf(engines).label} credits`, ...price.lines], warn: price.warn, skipKey: "sound" });
+      const ok = await confirmSpend({ title: tr("Make a sound clip?"), lines: [`"${snd.prompt.trim()}", about ${snd.seconds} seconds`, `Uses ${soundEngineOf(engines).label} credits`, ...price.lines], warn: price.warn, skipKey: "sound" });
       if (!ok) return;
     }
     setBusy(true);
@@ -843,23 +843,23 @@ function LineCard({ line, index, character, voice, model, dict, patch, make, vie
       <div className="lc-portrait">
         <CharacterFace character={character} voice={voice} size={96} emotion={line.direction.emotion} />
         <strong className="speaker">{character?.name ?? "?"}</strong>
-        <span className="muted small">{voice ? ENGINES[voice.provider].label : "No voice"}</span>
+        <span className="muted small">{voice ? ENGINES[voice.provider].label : tr("No voice")}</span>
       </div>
       <div className="lc-head">
         <span className="muted num small">{index}</span>
         {character && library.length > 0 && (
           <select
             className="voice-switch"
-            aria-label={`Voice and engine for ${character.name}`}
+            aria-label={tr("Voice and engine for {name}", { name: character.name })}
             value={voice?.id ?? ""}
             onChange={(e) => {
               if (e.target.value === "__more") return goTo("voices");
               if (e.target.value) void casting.assign(character.id, library.find((v) => v.id === e.target.value) ?? null);
             }}
           >
-            {!voice && <option value="">Choose a voice…</option>}
+            {!voice && <option value="">{tr("Choose a voice…")}</option>}
             {ENGINE_ORDER.filter((en) => library.some((v) => v.provider === en)).map((en) => (
-              <optgroup key={en} label={ENGINES[en].label}>
+              <optgroup key={en} label={tr(ENGINES[en].label)}>
                 {library.filter((v) => v.provider === en).map((v) => (
                   <option key={v.provider + v.id} value={v.id}>
                     {v.name}
@@ -867,29 +867,29 @@ function LineCard({ line, index, character, voice, model, dict, patch, make, vie
                 ))}
               </optgroup>
             ))}
-            <option value="__more">More engines and voices…</option>
+            <option value="__more">{tr("More engines and voices…")}</option>
           </select>
         )}
         <span className="spacer" />
         <button className="sm ghost" aria-pressed={editText} onClick={() => setEditText(!editText)}>
-          {editText ? "Done editing" : "Edit words"}
+          {editText ? tr("Done editing") : tr("Edit words")}
         </button>
       </div>
 
       {editText ? (
-        <textarea aria-label={`Line ${index} text`} rows={2} value={line.text} onChange={(e) => patch((l) => ({ ...l, text: e.target.value }))} />
+        <textarea aria-label={tr("Line {index} text", { index: index })} rows={2} value={line.text} onChange={(e) => patch((l) => ({ ...l, text: e.target.value }))} />
       ) : (
-        <VisualLine label={`Line ${index}: click between words to add a sound`} text={line.text} onChange={(t) => patch((l) => ({ ...l, text: t }))} disabledNote={noTags ? `${ENGINES[voice!.provider].label} cannot make sounds. Pick an ElevenLabs voice, or add a sound clip below.` : undefined} />
+        <VisualLine label={tr("Line {index}: click between words to add a sound", { index: index })} text={line.text} onChange={(t) => patch((l) => ({ ...l, text: t }))} disabledNote={noTags ? `${ENGINES[voice!.provider].label} cannot make sounds. Pick an ElevenLabs voice, or add a sound clip below.` : undefined} />
       )}
 
       <div className="dir-box">
         <div className="dir-head">
           <label className="dir-label" htmlFor={`dir-${line.id}`}>
-            Direction
+            {tr("Direction")}
           </label>
           {recent.length > 0 && (
-            <select className="dir-recent" aria-label="Reuse a recent direction" value="" onChange={(e) => e.target.value && setDir((x) => ({ ...x, note: e.target.value }))}>
-              <option value="">Recent…</option>
+            <select className="dir-recent" aria-label={tr("Reuse a recent direction")} value="" onChange={(e) => e.target.value && setDir((x) => ({ ...x, note: e.target.value }))}>
+              <option value="">{tr("Recent…")}</option>
               {recent.map((r) => (
                 <option key={r} value={r}>
                   {r.length > 60 ? r.slice(0, 57) + "…" : r}
@@ -897,8 +897,8 @@ function LineCard({ line, index, character, voice, model, dict, patch, make, vie
               ))}
             </select>
           )}
-          <button className="sm ghost dir-ai" disabled={writing || !directorReady(engines, keys, localDirector)} onClick={() => void writeIt()} title={directorReady(engines, keys, localDirector) ? "Type a few words of an idea, then let the AI turn it into full direction" : engines.directorEngine === "local" ? "Install the local Director in Model Center first" : "Add your Kie key in Settings first"}>
-            <Sparkle size={14} /> {writing ? "Writing…" : note.trim() ? "Expand with AI" : "Write it for me"}
+          <button className="sm ghost dir-ai" disabled={writing || !directorReady(engines, keys, localDirector)} onClick={() => void writeIt()} title={directorReady(engines, keys, localDirector) ? tr("Type a few words of an idea, then let the AI turn it into full direction") : engines.directorEngine === "local" ? tr("Install the local Director in Model Center first") : tr("Add your Kie key in Settings first")}>
+            <Sparkle size={14} /> {writing ? tr("Writing…") : note.trim() ? tr("Expand with AI") : tr("Write it for me")}
           </button>
         </div>
         <textarea
@@ -906,7 +906,7 @@ function LineCard({ line, index, character, voice, model, dict, patch, make, vie
           className="dir-input"
           rows={2}
           maxLength={NOTE_MAX}
-          placeholder="Tell the voice how to play it, in your own words. For example: quietly furious, holding back tears, a long beat before the last word."
+          placeholder={tr("Tell the voice how to play it, in your own words. For example: quietly furious, holding back tears, a long beat before the last word.")}
           value={note}
           onChange={(e) => setDir((x) => ({ ...x, note: e.target.value }))}
           onKeyDown={(e) => {
@@ -914,8 +914,8 @@ function LineCard({ line, index, character, voice, model, dict, patch, make, vie
           }}
         />
         <details className="dir-foot quick-styles" open={STYLES.some((st) => hasStyle(note, st)) || d.sounds.some((t) => QUICK_SOUNDS.includes(t))}>
-          <summary>Quick styles and sounds{(() => { const n = STYLES.filter((st) => hasStyle(note, st)).length + d.sounds.filter((t) => QUICK_SOUNDS.includes(t)).length; return n ? ` · ${n} on` : ""; })()}</summary>
-          <span className="chips dir-quick" role="group" aria-label="Quick styles">
+          <summary>{tr("Quick styles and sounds")}{(() => { const n = STYLES.filter((st) => hasStyle(note, st)).length + d.sounds.filter((t) => QUICK_SOUNDS.includes(t)).length; return n ? ` · ${n} on` : ""; })()}</summary>
+          <span className="chips dir-quick" role="group" aria-label={tr("Quick styles")}>
             {STYLES.map((st) => chip(st.id, hasStyle(note, st), st.label, () => setDir((x) => ({ ...x, note: toggleStyle(x.note, st) })), st.sentence))}
             {QUICK_SOUNDS.map((t) => chip(t, d.sounds.includes(t), label(SOUNDS, t), () => setDir((x) => ({ ...x, sounds: toggleIn(x.sounds, t) }))))}
           </span>
@@ -923,71 +923,71 @@ function LineCard({ line, index, character, voice, model, dict, patch, make, vie
         {note.length > 300 && <span className="muted small num">{note.length}/{NOTE_MAX}</span>}
         {reach === "none" && (
           <p className="dir-reach warn small">
-            {ENGINES[voice!.provider].label} cannot act on written direction. {capable.length > 0 ? `Voices in your library that can: ${capable.slice(0, 4).map((v) => v.name).join(", ")}.` : "None of your library voices can: add an ElevenLabs, Inworld or VoiceKiller voice in Voices."} Or use Re-voice a recording to perform it yourself.
+            {tr(ENGINES[voice!.provider].label)}{" "}{tr("cannot act on written direction.")}{" "}{capable.length > 0 ? tr("Voices in your library that can: {n}.", { n: capable.slice(0, 4).map((v) => v.name).join(", ") }) : tr("None of your library voices can: add an ElevenLabs, Inworld or VoiceKiller voice in Voices.")}{" "}{tr("Or use Re-voice a recording to perform it yourself.")}
           </p>
         )}
-        {voice && ENGINES[voice.provider].tags && fitCut.sent < fitCut.total && <p className="dir-reach warn small" title="A long direction in front of a few words can make a voice read it aloud or repeat the line. Write a shorter direction, or see exactly what is sent under Advanced.">Short line: {ENGINES[voice.provider].label} gets {fitCut.sent === 0 ? "none" : `${fitCut.sent} of ${fitCut.total}`} of your direction's sentences. Shorten the direction.</p>}
-        {reach === "inworld-flash" && <p className="dir-reach warn small">{engines.inworldModel === "inworld-tts-2-flash" ? "Inworld TTS 2 Flash does not follow written direction. Switch to Inworld TTS 2 in Voices, or choose another voice." : "Inworld could not use that direction."}</p>}
-        {voice?.provider === "inworld" && (planned?.notSent?.length ?? 0) > 0 && <p className="dir-reach warn small">Inworld will not get: {planned!.notSent!.join("; ")}.</p>}
-        {noTags && vkUnsupported(line).length > 0 && <p className="dir-reach warn small">{ENGINES[voice!.provider].label} cannot make {vkUnsupported(line).join(", ")}. Add a sound clip instead.</p>}
+        {voice && ENGINES[voice.provider].tags && fitCut.sent < fitCut.total && <p className="dir-reach warn small" title={tr("A long direction in front of a few words can make a voice read it aloud or repeat the line. Write a shorter direction, or see exactly what is sent under Advanced.")}>{tr("Short line:")}{" "}{tr(ENGINES[voice.provider].label)}{" "}{tr("gets")}{" "}{fitCut.sent === 0 ? tr("none") : tr("{sent} of {total}", { sent: fitCut.sent, total: fitCut.total })}{" "}{tr("of your direction's sentences. Shorten the direction.")}</p>}
+        {reach === "inworld-flash" && <p className="dir-reach warn small">{engines.inworldModel === "inworld-tts-2-flash" ? tr("Inworld TTS 2 Flash does not follow written direction. Switch to Inworld TTS 2 in Voices, or choose another voice.") : tr("Inworld could not use that direction.")}</p>}
+        {voice?.provider === "inworld" && (planned?.notSent?.length ?? 0) > 0 && <p className="dir-reach warn small">{tr("Inworld will not get:")}{" "}{planned!.notSent!.join("; ")}.</p>}
+        {noTags && vkUnsupported(line).length > 0 && <p className="dir-reach warn small">{tr(ENGINES[voice!.provider].label)}{" "}{tr("cannot make")}{" "}{vkUnsupported(line).join(", ")}{tr(". Add a sound clip instead.")}</p>}
         <ActingBrief line={line} voice={voice} inworldModel={engines.inworldModel} patch={patch} />
       </div>
 
       <div className="lc-quick">
-        <div className="lc-tiles" role="group" aria-label="What is set for this line">
+        <div className="lc-tiles" role="group" aria-label={tr("What is set for this line")}>
           {summaryTiles(line, label).filter((t) => t.name !== "Delivery" && !/^none set$/i.test(t.value.trim())).map((t) => (
-            <button key={t.name} className="lc-tile" onClick={() => onDirector()} title={`${t.name}: press to open the Director panel`}>
+            <button key={t.name} className="lc-tile" onClick={() => onDirector()} title={tr("{name}: press to open the Director panel", { name: t.name })}>
               <span className="lt-name">{t.name}</span>
               <span className="lt-val">{t.value}</span>
             </button>
           ))}
         </div>
-        <div className="lc-presets" aria-label="Performance presets">
-          <select aria-label="Acting preset" value="" onChange={(e) => { const pr = ACTING_PRESETS.find((x) => x.id === e.target.value); if (pr) patch((l) => ({ ...l, performance: applyActingPreset(l.performance, pr) })); }}>
-            <option value="">Choose an acting preset…</option>
+        <div className="lc-presets" aria-label={tr("Performance presets")}>
+          <select aria-label={tr("Acting preset")} value="" onChange={(e) => { const pr = ACTING_PRESETS.find((x) => x.id === e.target.value); if (pr) patch((l) => ({ ...l, performance: applyActingPreset(l.performance, pr) })); }}>
+            <option value="">{tr("Choose an acting preset…")}</option>
             {ACTING_PRESETS.map((pr) => (
-              <option key={pr.id} value={pr.id}>{pr.label}</option>
+              <option key={pr.id} value={pr.id}>{tr(pr.label)}</option>
             ))}
           </select>
-          <label className="row small muted">Speed
-            <input type="range" min={0.7} max={1.2} step={0.05} value={d.speed} aria-label="Speed" onChange={(e) => setDir((x) => ({ ...x, speed: Number(e.target.value) }))} />
+          <label className="row small muted">{tr("Speed")}
+            <input type="range" min={0.7} max={1.2} step={0.05} value={d.speed} aria-label={tr("Speed")} onChange={(e) => setDir((x) => ({ ...x, speed: Number(e.target.value) }))} />
             <span className="num">{d.speed.toFixed(2)}×</span>
           </label>
-          <label className="row small muted">Level
-            <input type="range" min={-18} max={9} step={0.5} value={d.gain ?? 0} aria-label="Level in dB" onChange={(e) => setDir((x) => ({ ...x, gain: Number(e.target.value) }))} onDoubleClick={() => setDir((x) => ({ ...x, gain: 0 }))} title="Double-click to reset" />
-            <span className="num">{(d.gain ?? 0) > 0 ? "+" : ""}{(d.gain ?? 0).toFixed(1)} dB</span>
+          <label className="row small muted">{tr("Level")}
+            <input type="range" min={-18} max={9} step={0.5} value={d.gain ?? 0} aria-label={tr("Level in dB")} onChange={(e) => setDir((x) => ({ ...x, gain: Number(e.target.value) }))} onDoubleClick={() => setDir((x) => ({ ...x, gain: 0 }))} title={tr("Double-click to reset")} />
+            <span className="num">{(d.gain ?? 0) > 0 ? "+" : ""}{(d.gain ?? 0).toFixed(1)}{" "}{tr("dB")}</span>
           </label>
         </div>
       </div>
 
       {view === "advanced" && <details className="finetune">
-        <summary>Fine-tune{fineNames.length > 0 ? ` · ${fineNames.join(", ")}` : ""}</summary>
+        <summary>{tr("Fine-tune")}{fineNames.length > 0 ? ` · ${fineNames.join(", ")}` : ""}</summary>
         <div className="stack">
           <select
-            aria-label="Start from a situation"
+            aria-label={tr("Start from a situation")}
             value=""
             onChange={(e) => {
               const p = PRESETS.find((x) => x.id === e.target.value);
               if (p) patch((l) => ({ ...l, direction: applyPreset(l.direction, p) }));
             }}
           >
-            <option value="">Start from a situation…</option>
+            <option value="">{tr("Start from a situation…")}</option>
             {PRESETS.map((p) => (
               <option key={p.id} value={p.id}>
-                {p.label}
+                {tr(p.label)}
               </option>
             ))}
           </select>
-          <span className="eyebrow">How it is said</span>
-          <div className="chips" role="group" aria-label="How it is said">
+          <span className="eyebrow">{tr("How it is said")}</span>
+          <div className="chips" role="group" aria-label={tr("How it is said")}>
             {EMOTIONS.map((e) => chip(e.tag, d.emotion === e.tag, e.label, () => setDir((x) => ({ ...x, emotion: x.emotion === e.tag ? "" : e.tag })), e.verified ? "Heard and approved" : "Not yet listened to"))}
           </div>
-          <span className="eyebrow">Sounds in the line</span>
-          <div className="chips" role="group" aria-label="Sounds in the line">
+          <span className="eyebrow">{tr("Sounds in the line")}</span>
+          <div className="chips" role="group" aria-label={tr("Sounds in the line")}>
             {SOUNDS.map((s) => chip(s.tag, d.sounds.includes(s.tag), s.label, () => setDir((x) => ({ ...x, sounds: toggleIn(x.sounds, s.tag) })), noTags ? `${ENGINES[voice!.provider].label} cannot make this` : s.verified ? "Heard and approved" : "Not yet listened to"))}
           </div>
           <details className="more-sounds">
-            <summary>More expressions{d.sounds.some((t) => MORE_SOUNDS.some((g) => g.sounds.some((x) => x.tag === t))) ? " (some chosen)" : ""}</summary>
+            <summary>{tr("More expressions")}{d.sounds.some((t) => MORE_SOUNDS.some((g) => g.sounds.some((x) => x.tag === t))) ? tr(" (some chosen)") : ""}</summary>
             {MORE_SOUNDS.map((g) => (
               <div key={g.name} className="stack-s">
                 <span className="eyebrow">{g.name}</span>
@@ -999,39 +999,39 @@ function LineCard({ line, index, character, voice, model, dict, patch, make, vie
           </details>
           <div className="row wrap">
             <label className="row small muted">
-              Speed
-              <input type="range" min={0.7} max={1.2} step={0.05} value={d.speed} aria-label="Speed" onChange={(e) => setDir((x) => ({ ...x, speed: Number(e.target.value) }))} />
+              {tr("Speed")}
+              <input type="range" min={0.7} max={1.2} step={0.05} value={d.speed} aria-label={tr("Speed")} onChange={(e) => setDir((x) => ({ ...x, speed: Number(e.target.value) }))} />
               <span className="num">{d.speed.toFixed(2)}×</span>
             </label>
             <label className="row small muted">
-              Level
-              <input type="range" min={-18} max={9} step={0.5} value={d.gain ?? 0} aria-label="Level in dB" onChange={(e) => setDir((x) => ({ ...x, gain: Number(e.target.value) }))} onDoubleClick={() => setDir((x) => ({ ...x, gain: 0 }))} title="Double-click to reset" />
-              <span className="num">{(d.gain ?? 0) > 0 ? "+" : ""}{(d.gain ?? 0).toFixed(1)} dB</span>
+              {tr("Level")}
+              <input type="range" min={-18} max={9} step={0.5} value={d.gain ?? 0} aria-label={tr("Level in dB")} onChange={(e) => setDir((x) => ({ ...x, gain: Number(e.target.value) }))} onDoubleClick={() => setDir((x) => ({ ...x, gain: 0 }))} title={tr("Double-click to reset")} />
+              <span className="num">{(d.gain ?? 0) > 0 ? "+" : ""}{(d.gain ?? 0).toFixed(1)}{" "}{tr("dB")}</span>
             </label>
-            <label className="row small muted" title="Where the voice sits in the stereo mix. Applies to the mix and stems, not to the untouched line files.">
-              Position
-              <input type="range" min={-1} max={1} step={0.1} value={d.pan ?? 0} aria-label="Stereo position" onChange={(e) => setDir((x) => ({ ...x, pan: Number(e.target.value) || undefined }))} onDoubleClick={() => setDir((x) => ({ ...x, pan: undefined }))} />
-              <span className="num">{(d.pan ?? 0) === 0 ? "centre" : (d.pan ?? 0) < 0 ? `${Math.round(-(d.pan ?? 0) * 100)}% left` : `${Math.round((d.pan ?? 0) * 100)}% right`}</span>
+            <label className="row small muted" title={tr("Where the voice sits in the stereo mix. Applies to the mix and stems, not to the untouched line files.")}>
+              {tr("Position")}
+              <input type="range" min={-1} max={1} step={0.1} value={d.pan ?? 0} aria-label={tr("Stereo position")} onChange={(e) => setDir((x) => ({ ...x, pan: Number(e.target.value) || undefined }))} onDoubleClick={() => setDir((x) => ({ ...x, pan: undefined }))} />
+              <span className="num">{(d.pan ?? 0) === 0 ? tr("centre") : (d.pan ?? 0) < 0 ? `${Math.round(-(d.pan ?? 0) * 100)}% left` : `${Math.round((d.pan ?? 0) * 100)}% right`}</span>
             </label>
-            <label className="row small muted" title="How far away the voice sounds: quieter and duller. Applies to the mix and stems.">
-              Distance
-              <input type="range" min={0} max={1} step={0.1} value={d.distance ?? 0} aria-label="Distance" onChange={(e) => setDir((x) => ({ ...x, distance: Number(e.target.value) || undefined }))} />
-              <span className="num">{(d.distance ?? 0) === 0 ? "close" : `${Math.round((d.distance ?? 0) * 100)}% far`}</span>
+            <label className="row small muted" title={tr("How far away the voice sounds: quieter and duller. Applies to the mix and stems.")}>
+              {tr("Distance")}
+              <input type="range" min={0} max={1} step={0.1} value={d.distance ?? 0} aria-label={tr("Distance")} onChange={(e) => setDir((x) => ({ ...x, distance: Number(e.target.value) || undefined }))} />
+              <span className="num">{(d.distance ?? 0) === 0 ? tr("close") : `${Math.round((d.distance ?? 0) * 100)}% far`}</span>
             </label>
             <label className="row small muted">
-              Pause after
-              <input type="range" min={0} max={3} step={0.1} value={d.pauseAfter} aria-label="Pause after" onChange={(e) => setDir((x) => ({ ...x, pauseAfter: Number(e.target.value) }))} />
+              {tr("Pause after")}
+              <input type="range" min={0} max={3} step={0.1} value={d.pauseAfter} aria-label={tr("Pause after")} onChange={(e) => setDir((x) => ({ ...x, pauseAfter: Number(e.target.value) }))} />
               <span className="num">{d.pauseAfter.toFixed(1)}s</span>
             </label>
           </div>
-          <p className="sent" aria-label="What is sent">
-            Sent as: <b>{sent}</b>
+          <p className="sent" aria-label={tr("What is sent")}>
+            {tr("Sent as:")}{" "}<b>{sent}</b>
           </p>
         </div>
       </details>}
 
       {view === "simple" && ((): boolean => { const pl = migratePerformance(line.performance); return (!!pl && !isDefaultPerformance(pl)) || hasBeats(line); })() && (
-        <p className="dir-reach small">A performance plan or beats are set on this line and are used when you make a take{isAssembled(line) ? ` (as ${phrasesCount(line)} separate requests)` : ""}. Choose Director to see or change them.</p>
+        <p className="dir-reach small">{tr("A performance plan or beats are set on this line and are used when you make a take")}{isAssembled(line) ? tr(" (as {n} separate requests)", { n: phrasesCount(line) }) : ""}{tr(". Choose Director to see or change them.")}</p>
       )}
       {voice && view !== "simple" && (
         <DirectorPanel
@@ -1052,62 +1052,62 @@ function LineCard({ line, index, character, voice, model, dict, patch, make, vie
       {line.events.map((e) => (
         <div key={e.id} className="take">
           <PlayButton label={e.prompt.slice(0, 22)} get={() => takeUrl(project!.id, e.take!.id)} disabled={!e.take} />
-          <span className="badge">sound {e.placement === "before" ? "before" : "after"}</span>
+          <span className="badge">{tr("sound")}{" "}{e.placement === "before" ? tr("before") : tr("after")}</span>
           {!e.take && <span className="muted small" title={e.prompt}>{e.prompt.slice(0, 48)}{e.prompt.length > 48 ? "…" : ""}</span>}
           {!e.take && (
             <button className="sm" disabled={busyCue === e.id} onClick={() => void makeCue(e)}>
-              {busyCue === e.id ? "Making…" : "Make this sound"}
+              {busyCue === e.id ? tr("Making…") : tr("Make this sound")}
             </button>
           )}
-          {(e.take?.qa?.issues.length ?? 0) > 0 && <span className="badge warn" title={e.take!.qa!.issues.join(" ")}>⚠ {e.take!.qa!.issues.length} to check</span>}
+          {(e.take?.qa?.issues.length ?? 0) > 0 && <span className="badge warn" title={e.take!.qa!.issues.join(" ")}>⚠ {e.take!.qa!.issues.length}{" "}{tr("to check")}</span>}
           {character && e.take && (
             <button
               className="sm ghost"
-              title={`Keep this clip in ${character.name}'s reactions so other lines can use it for free`}
+              title={tr("Keep this clip in {name}'s reactions so other lines can use it for free", { name: character.name })}
               disabled={migrateReactions(character.reactions).some((r) => r.take.id === e.take!.id)}
               onClick={() => {
                 edit((pr) => ({ ...pr, characters: pr.characters.map((c) => (c.id === character.id ? { ...c, reactions: saveReaction(c.reactions, e) } : c)) }));
                 toast(`Saved to ${character.name}'s reactions.`);
               }}
             >
-              {migrateReactions(character.reactions).some((r) => r.take.id === e.take!.id) ? "In reactions" : "Save to reactions"}
+              {migrateReactions(character.reactions).some((r) => r.take.id === e.take!.id) ? tr("In reactions") : tr("Save to reactions")}
             </button>
           )}
           <span className="spacer" />
-          <button className="sm icon ghost" aria-label={`Remove sound ${e.prompt}`} onClick={() => patch((l) => ({ ...l, events: l.events.filter((x) => x.id !== e.id) }))}>
+          <button className="sm icon ghost" aria-label={tr("Remove sound {prompt}", { prompt: e.prompt })} onClick={() => patch((l) => ({ ...l, events: l.events.filter((x) => x.id !== e.id) }))}>
             <Trash size={14} />
           </button>
         </div>
       ))}
 
       <div className="lc-actions">
-        <button className="primary" disabled={busy || !voice} onClick={() => void go(1)} title={voice ? "Ctrl+Enter in the direction box does the same" : "Choose a voice for this character first"}>
-          {busy ? "Working…" : line.takes.length ? "Another take" : "Make a take"}
+        <button className="primary" disabled={busy || !voice} onClick={() => void go(1)} title={voice ? tr("Ctrl+Enter in the direction box does the same") : tr("Choose a voice for this character first")}>
+          {busy ? tr("Working…") : line.takes.length ? tr("Another take") : tr("Make a take")}
         </button>
         {line.takes.length >= 2 && (
-          <button className="ghost" onClick={() => setCompare(true)} title="Listen to two takes side by side with their waveforms and timing">
-            Compare takes
+          <button className="ghost" onClick={() => setCompare(true)} title={tr("Listen to two takes side by side with their waveforms and timing")}>
+            {tr("Compare takes")}
           </button>
         )}
         <div className="more-wrap">
           <button className="ghost" aria-haspopup="menu" aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}>
-            More ▾
+            {tr("More ▾")}
           </button>
           {menuOpen && (
             <div className="more-menu" role="menu" onMouseLeave={() => setMenuOpen(false)}>
               <button role="menuitem" disabled={busy || !voice} onClick={() => void go(3)}>
-                Make 3 takes
+                {tr("Make 3 takes")}
               </button>
               <button
                 role="menuitem"
                 disabled={busy || !voice}
-                title="The same line four ways: natural, restrained, expressive and intense. Your chosen take is kept."
+                title={tr("The same line four ways: natural, restrained, expressive and intense. Your chosen take is kept.")}
                 onClick={() => {
                   setMenuOpen(false);
                   void make(line, 1, VARIATIONS.map((x) => x.id));
                 }}
               >
-                Make 4 interpretations
+                {tr("Make 4 interpretations")}
               </button>
               <button
                 role="menuitem"
@@ -1116,9 +1116,9 @@ function LineCard({ line, index, character, voice, model, dict, patch, make, vie
                   setMenuOpen(false);
                   setRevoice(true);
                 }}
-                title="Perform the line yourself, then hear it in this character's voice"
+                title={tr("Perform the line yourself, then hear it in this character's voice")}
               >
-                Re-voice a recording
+                {tr("Re-voice a recording")}
               </button>
               <button
                 role="menuitem"
@@ -1126,9 +1126,9 @@ function LineCard({ line, index, character, voice, model, dict, patch, make, vie
                   setMenuOpen(false);
                   setOwnAudio("own");
                 }}
-                title="Record or choose your own audio for this line and use it as it is"
+                title={tr("Record or choose your own audio for this line and use it as it is")}
               >
-                Use my own audio…
+                {tr("Use my own audio…")}
               </button>
               <button
                 role="menuitem"
@@ -1137,9 +1137,9 @@ function LineCard({ line, index, character, voice, model, dict, patch, make, vie
                   setMenuOpen(false);
                   setOwnAudio("take");
                 }}
-                title="Add a laugh, sigh or gasp to this line's take, as a new take"
+                title={tr("Add a laugh, sigh or gasp to this line's take, as a new take")}
               >
-                Add an expression to this take…
+                {tr("Add an expression to this take…")}
               </button>
               <button
                 role="menuitem"
@@ -1148,7 +1148,7 @@ function LineCard({ line, index, character, voice, model, dict, patch, make, vie
                   setSoundOpen(true);
                 }}
               >
-                Add a sound clip
+                {tr("Add a sound clip")}
               </button>
             </div>
           )}
@@ -1158,12 +1158,12 @@ function LineCard({ line, index, character, voice, model, dict, patch, make, vie
       {revoice && voice && project && <ReVoiceDialog line={line} character={character} voice={voice} projectId={project.id} onClose={() => setRevoice(false)} onDone={(t) => patch((l) => ({ ...l, takes: [...l.takes, t], chosen: t.id }))} />}
       {soundOpen && (
         <div className="row wrap sound-form">
-          <input type="text" aria-label="Describe the sound" placeholder="A man grunting as he lifts a heavy box" value={snd.prompt} onChange={(e) => setSnd({ ...snd, prompt: e.target.value })} style={{ flex: 1, minWidth: 200 }} />
-          <select aria-label="Where" value={snd.placement} onChange={(e) => setSnd({ ...snd, placement: e.target.value as "before" | "after" })}>
-            <option value="after">after the line</option>
-            <option value="before">before the line</option>
+          <input type="text" aria-label={tr("Describe the sound")} placeholder={tr("A man grunting as he lifts a heavy box")} value={snd.prompt} onChange={(e) => setSnd({ ...snd, prompt: e.target.value })} style={{ flex: 1, minWidth: 200 }} />
+          <select aria-label={tr("Where")} value={snd.placement} onChange={(e) => setSnd({ ...snd, placement: e.target.value as "before" | "after" })}>
+            <option value="after">{tr("after the line")}</option>
+            <option value="before">{tr("before the line")}</option>
           </select>
-          <select aria-label="Length" value={snd.seconds} onChange={(e) => setSnd({ ...snd, seconds: Number(e.target.value) })}>
+          <select aria-label={tr("Length")} value={snd.seconds} onChange={(e) => setSnd({ ...snd, seconds: Number(e.target.value) })}>
             {[1, 2, 3, 5, 8].map((s) => (
               <option key={s} value={s}>
                 {s}s
@@ -1172,12 +1172,12 @@ function LineCard({ line, index, character, voice, model, dict, patch, make, vie
           </select>
           {soundEngineOf(engines).id === "elevenlabs" && (
             <label className="row small muted">
-              <input type="checkbox" checked={snd.loop} onChange={(e) => setSnd({ ...snd, loop: e.target.checked })} /> Loop
+              <input type="checkbox" checked={snd.loop} onChange={(e) => setSnd({ ...snd, loop: e.target.checked })} />{" "}{tr("Loop")}
             </label>
           )}
           {migrateReactions(character?.reactions).length > 0 && (
             <select
-              aria-label="Reuse a saved reaction"
+              aria-label={tr("Reuse a saved reaction")}
               value=""
               onChange={(e) => {
                 const r = migrateReactions(character?.reactions).find((x) => x.id === e.target.value);
@@ -1187,7 +1187,7 @@ function LineCard({ line, index, character, voice, model, dict, patch, make, vie
                 }
               }}
             >
-              <option value="">Reuse a saved reaction (free)…</option>
+              <option value="">{tr("Reuse a saved reaction (free)…")}</option>
               {migrateReactions(character?.reactions).map((r) => (
                 <option key={r.id} value={r.id}>
                   {r.prompt.slice(0, 50) || r.id} · {r.take.seconds.toFixed(1)}s
@@ -1196,10 +1196,10 @@ function LineCard({ line, index, character, voice, model, dict, patch, make, vie
             </select>
           )}
           <button className="sm primary" disabled={!snd.prompt.trim() || busy} onClick={() => void addSound()}>
-            Make sound
+            {tr("Make sound")}
           </button>
           <button className="sm ghost" onClick={() => setSoundOpen(false)}>
-            Close
+            {tr("Close")}
           </button>
         </div>
       )}
@@ -1213,21 +1213,21 @@ function TakeRow({ t, n, lineId, projectId, chosen, choose, reference, remake }:
   return (
     <div className="stack" style={{ gap: 4 }}>
       <div className={chosen ? "take chosen" : "take"}>
-        <PlayButton label={`Take ${n}`} get={() => takeUrl(projectId, t.id)} />
+        <PlayButton label={tr("Take {n}", { n: n })} get={() => takeUrl(projectId, t.id)} />
         <span className="muted small num">{t.seconds.toFixed(1)}s</span>
         <span className="badge">{modelLabel(t.model)}</span>
-        {(t.provenance?.check?.length ?? 0) > 0 && <span className="badge warn" title={t.provenance!.check!.join(" ")}>check by ear</span>}
-        <button className="sm ghost" aria-expanded={info} onClick={() => setInfo(!info)} title="Where this take came from">
-          Details
+        {(t.provenance?.check?.length ?? 0) > 0 && <span className="badge warn" title={t.provenance!.check!.join(" ")}>{tr("check by ear")}</span>}
+        <button className="sm ghost" aria-expanded={info} onClick={() => setInfo(!info)} title={tr("Where this take came from")}>
+          {tr("Details")}
         </button>
         {chosen && reference && (
-          <button className="sm ghost" disabled={refBusy} title="Measure this take (pace, pauses, level, pitch) and keep it as guidance for this character's other lines" onClick={() => { setRefBusy(true); void reference().finally(() => setRefBusy(false)); }}>
-            {refBusy ? "Measuring…" : "Use as acting reference"}
+          <button className="sm ghost" disabled={refBusy} title={tr("Measure this take (pace, pauses, level, pitch) and keep it as guidance for this character's other lines")} onClick={() => { setRefBusy(true); void reference().finally(() => setRefBusy(false)); }}>
+            {refBusy ? tr("Measuring…") : tr("Use as acting reference")}
           </button>
         )}
         <span className="spacer" />
         <label className="row small">
-          <input type="radio" name={`use-${lineId}`} checked={chosen} onChange={choose} /> Use this one
+          <input type="radio" name={`use-${lineId}`} checked={chosen} onChange={choose} />{" "}{tr("Use this one")}
         </label>
       </div>
       {info && (
@@ -1235,11 +1235,11 @@ function TakeRow({ t, n, lineId, projectId, chosen, choose, reference, remake }:
           <TakeFacts t={t} />
           {remake && (t.provenance?.parts?.length ?? 0) > 0 && (
             <div className="stack" style={{ gap: 4, marginTop: 6 }}>
-              <span className="eyebrow">Phrases in this take</span>
+              <span className="eyebrow">{tr("Phrases in this take")}</span>
               {t.provenance!.parts!.map((ph, i) => (
                 <div key={i} className="row between wrap small">
                   <span>{i + 1}. “{ph.text}” <span className="muted">({ph.start.toFixed(2)}–{ph.end.toFixed(2)} s)</span></span>
-                  <button className="sm ghost" onClick={() => void remake(i)}>Remake this phrase</button>
+                  <button className="sm ghost" onClick={() => void remake(i)}>{tr("Remake this phrase")}</button>
                 </div>
               ))}
             </div>
@@ -1256,23 +1256,23 @@ function TakeFacts({ t }: { t: Take }) {
   return (
     <div className="stack" style={{ gap: 2, marginTop: 4 }}>
       <span>
-        Made {t.at.slice(0, 19).replace("T", " ")} with {p ? ENGINES[p.engine].label : "an engine"} ({modelLabel(t.model)}) using the voice {p?.voiceName ?? t.voiceId}.
+        {tr("Made")}{" "}{t.at.slice(0, 19).replace("T", " ")}{" "}{tr("with")}{" "}{p ? ENGINES[p.engine].label : tr("an engine")} ({modelLabel(t.model)}{tr(") using the voice")}{" "}{p?.voiceName ?? t.voiceId}.
       </span>
-      {(p?.note || p?.emotion || (p?.sounds?.length ?? 0) > 0) && <span>Direction: {[p?.emotion, ...(p?.sounds ?? []), p?.note ? `“${p.note}”` : ""].filter(Boolean).join(" · ")}</span>}
-      {p?.convert && <span>Compared with the recording: length {p.convert.driftPercent > 0 ? "+" : ""}{p.convert.driftPercent}%, pauses {p.convert.pausesSource} to {p.convert.pausesResult}{p.convert.flags.length ? `. ${p.convert.flags.join(" ")}` : "."}</span>}
-      {(p?.check?.length ?? 0) > 0 && <span className="warn">Worth a second listen: {p!.check!.join(" ")}</span>}
-      {p?.assembled && <span>Made phrase by phrase: {p.assembled} requests, joined with the pauses you set. Listen to the joins.</span>}
-      {p?.variation && <span>Made as the {p.variation} interpretation.</span>}
-      {p?.quality && <span>Audio quality asked for: {p.quality}.</span>}
+      {(p?.note || p?.emotion || (p?.sounds?.length ?? 0) > 0) && <span>{tr("Direction:")}{" "}{[p?.emotion, ...(p?.sounds ?? []), p?.note ? `“${p.note}”` : ""].filter(Boolean).join(" · ")}</span>}
+      {p?.convert && <span>{tr("Compared with the recording: length")}{" "}{p.convert.driftPercent > 0 ? "+" : ""}{p.convert.driftPercent}{tr("%, pauses")}{" "}{p.convert.pausesSource}{" "}{tr("to")}{" "}{p.convert.pausesResult}{p.convert.flags.length ? `. ${p.convert.flags.join(" ")}` : "."}</span>}
+      {(p?.check?.length ?? 0) > 0 && <span className="warn">{tr("Worth a second listen:")}{" "}{p!.check!.join(" ")}</span>}
+      {p?.assembled && <span>{tr("Made phrase by phrase: {assembled} requests, joined with the pauses you set. Listen to the joins.", { assembled: p.assembled })}</span>}
+      {p?.variation && <span>{tr("Made as the {variation} interpretation.", { variation: p.variation })}</span>}
+      {p?.quality && <span>{tr("Audio quality asked for: {quality}.", { quality: p.quality })}</span>}
       <span>
-        Sent: <code>{t.sent}</code>
+        {tr("Sent:")}{" "}<code>{t.sent}</code>
       </span>
       {p && (
         <span>
-          {p.chars} characters, speed {p.speed.toFixed(2)}×, {p.pronunciations} pronunciation rule{p.pronunciations === 1 ? "" : "s"}. Fingerprint <code>{shortHash(p.sha256)}</code> (Greenroom {p.appVersion}).
+          {p.chars}{" "}{tr("characters, speed")}{" "}{p.speed.toFixed(2)}×, {p.pronunciations}{" "}{tr("pronunciation rule")}{p.pronunciations === 1 ? "" : pluralS}{tr(". Fingerprint")}{" "}<code>{shortHash(p.sha256)}</code>{" "}{tr("(Greenroom")}{" "}{p.appVersion}).
         </span>
       )}
-      {!p && <span>This take was made before Greenroom recorded where takes come from.</span>}
+      {!p && <span>{tr("This take was made before Greenroom recorded where takes come from.")}</span>}
     </div>
   );
 }

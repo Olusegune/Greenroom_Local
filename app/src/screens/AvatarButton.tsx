@@ -1,3 +1,5 @@
+import { t as tr } from "../i18n";
+import { t } from "../i18n";
 import { VoiceFace, VoiceMark } from "../voiceMark";
 import { useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -13,7 +15,7 @@ export function AvatarButton({ voice, seed, size = 44, role = "" }: { voice?: Vo
   if (!voice) return <VoiceMark id={seed} size={size} />;
   return (
     <>
-      <button className="avatar-btn" aria-label={`Change the picture for ${voice.name}`} title="Change the picture" onClick={() => setOpen(true)} style={{ background: "none", border: 0, padding: 0, cursor: "pointer", borderRadius: "50%", lineHeight: 0 }}>
+      <button className="avatar-btn" aria-label={t("Change the picture for {name}", { name: voice.name })} title={t("Change the picture")} onClick={() => setOpen(true)} style={{ background: "none", border: 0, padding: 0, cursor: "pointer", borderRadius: "50%", lineHeight: 0 }}>
         <VoiceFace voice={voice} size={size} />
       </button>
       {open && createPortal(<PortraitDialog voice={voice} role={role} onClose={() => setOpen(false)} />, document.body)}
@@ -26,32 +28,32 @@ export function VoiceLooks({ v, onChange }: { v: VoiceEntry; onChange: (p: Parti
   const g = /^f/i.test(v.gender) ? "Female" : /^m/i.test(v.gender) ? "Male" : /neutral/i.test(v.gender) ? "Neutral" : "";
   return (
     <fieldset className="row wrap" style={{ border: 0, padding: 0, margin: 0, gap: 8 }}>
-      <legend className="muted small">Picture look (appearance only, optional)</legend>
+      <legend className="muted small">{t("Picture look (appearance only, optional)")}</legend>
       <label className="field" style={{ minWidth: 120 }}>
-        Gender
-        <select aria-label={`Gender of ${v.name}`} value={g} onChange={(e) => onChange({ gender: e.target.value })}>
-          <option value="">Not stated</option>
-          <option>Female</option>
-          <option>Male</option>
-          <option>Neutral</option>
+        {t("Gender")}
+        <select aria-label={t("Gender of {name}", { name: v.name })} value={g} onChange={(e) => onChange({ gender: e.target.value })}>
+          <option value="">{t("Not stated")}</option>
+          <option value="Female">{t("Female")}</option>
+          <option value="Male">{t("Male")}</option>
+          <option value="Neutral">{t("Neutral")}</option>
         </select>
       </label>
       <label className="field" style={{ minWidth: 150 }}>
-        Age
-        <select aria-label={`Age of ${v.name}`} value={v.age ?? ""} onChange={(e) => onChange({ age: (e.target.value || undefined) as VoiceEntry["age"] })}>
+        {t("Age")}
+        <select aria-label={t("Age of {name}", { name: v.name })} value={v.age ?? ""} onChange={(e) => onChange({ age: (e.target.value || undefined) as VoiceEntry["age"] })}>
           {AGE_CHOICES.map((c) => (
             <option key={c.value} value={c.value}>
-              {c.label}
+              {tr(c.label)}
             </option>
           ))}
         </select>
       </label>
       <label className="field" style={{ minWidth: 190 }}>
-        Heritage
-        <select aria-label={`Heritage of ${v.name}`} value={v.heritage ?? ""} onChange={(e) => onChange({ heritage: (e.target.value || undefined) as VoiceEntry["heritage"] })}>
+        {t("Heritage")}
+        <select aria-label={t("Heritage of {name}", { name: v.name })} value={v.heritage ?? ""} onChange={(e) => onChange({ heritage: (e.target.value || undefined) as VoiceEntry["heritage"] })}>
           {HERITAGE_CHOICES.map((c) => (
             <option key={c.value} value={c.value}>
-              {c.label}
+              {tr(c.label)}
             </option>
           ))}
         </select>
@@ -84,7 +86,7 @@ function PortraitDialog({ voice, role, onClose }: { voice: VoiceEntry; role: str
     }
   };
   const generate = async () => {
-    const ok = await confirmSpend({ title: "Make a portrait with AI?", lines: [`Sends this description to Kie's image model (about 8 Kie credits, about USD 0.04, per the model page; Greenroom cannot see your price)`, `For: ${voice.name}`, "You choose whether to keep the picture. A fictional person is asked for; check the result before using it."] });
+    const ok = await confirmSpend({ title: t("Make a portrait with AI?"), lines: [`Sends this description to Kie's image model (about 8 Kie credits, about USD 0.04, per the model page; Greenroom cannot see your price)`, `For: ${voice.name}`, "You choose whether to keep the picture. A fictional person is asked for; check the result before using it."] });
     if (!ok) return;
     setBusy(true);
     try {
@@ -100,42 +102,42 @@ function PortraitDialog({ voice, role, onClose }: { voice: VoiceEntry; role: str
   return (
     <div className="scrim" role="presentation">
       <div className="dialog" role="dialog" aria-modal="true" aria-labelledby="pt-t" style={{ width: "min(640px, 94vw)" }}>
-        <h2 id="pt-t">Picture for {voice.name}</h2>
+        <h2 id="pt-t">{t("Picture for {name}", { name: voice.name })}</h2>
         <div className="row wrap" style={{ alignItems: "flex-start" }}>
           <div className="stack" style={{ alignItems: "center" }}>
-            {made && validPortrait(made) ? <img src={made} alt="The new picture" width={128} height={128} style={{ borderRadius: "50%", objectFit: "cover" }} /> : <VoiceFace voice={voice} size={128} />}
-            <span className="muted small">{made ? "New" : "Now"}</span>
+            {made && validPortrait(made) ? <img src={made} alt={t("The new picture")} width={128} height={128} style={{ borderRadius: "50%", objectFit: "cover" }} /> : <VoiceFace voice={voice} size={128} />}
+            <span className="muted small">{made ? t("New") : t("Now")}</span>
           </div>
           <div className="stack" style={{ flex: 1, minWidth: 260 }}>
-            <button onClick={() => file.current?.click()}>Choose a picture from this computer…</button>
-            <input ref={file} type="file" accept="image/*" aria-label="Choose a picture" style={{ display: "none" }} onChange={(e) => void choose(e)} />
+            <button onClick={() => file.current?.click()}>{t("Choose a picture from this computer…")}</button>
+            <input ref={file} type="file" accept="image/*" aria-label={t("Choose a picture")} style={{ display: "none" }} onChange={(e) => void choose(e)} />
             <label className="field">
-              Or describe one and have it made
+              {t("Or describe one and have it made")}
               <textarea rows={5} value={prompt} maxLength={1500} onChange={(e) => setPrompt(e.target.value)} />
             </label>
             <div className="row wrap">
               <button className="primary" disabled={busy || !keys.kie || prompt.trim().length < 8} onClick={() => void generate()}>
-                {busy ? "Making the picture…" : "Make a picture (Kie)"}
+                {busy ? t("Making the picture…") : t("Make a picture (Kie)")}
               </button>
               {!keys.kie && (
                 <button className="sm" onClick={() => { onClose(); go("settings"); }}>
-                  Add your Kie key
+                  {t("Add your Kie key")}
                 </button>
               )}
             </div>
             <VoiceLooks v={voice} onChange={(p) => saveLibrary((l) => l.map((x) => (x.id === voice.id && x.provider === voice.provider ? { ...x, ...p } : x)))} />
-            <p className="muted small">The picture is cut to a square and kept small with the voice. A fictional person is asked for, not a likeness of anyone real. Use only pictures you have the right to use.</p>
+            <p className="muted small">{t("The picture is cut to a square and kept small with the voice. A fictional person is asked for, not a likeness of anyone real. Use only pictures you have the right to use.")}</p>
           </div>
         </div>
         <div className="row end" style={{ marginTop: 16 }}>
           {voice.portrait && (
             <button className="danger" onClick={() => { keep(undefined); onClose(); }}>
-              Go back to the automatic picture
+              {t("Go back to the automatic picture")}
             </button>
           )}
-          <button onClick={onClose}>Cancel</button>
+          <button onClick={onClose}>{t("Cancel")}</button>
           <button className="primary" disabled={!made} onClick={() => { keep(made ?? undefined); onClose(); }}>
-            Use this picture
+            {t("Use this picture")}
           </button>
         </div>
       </div>

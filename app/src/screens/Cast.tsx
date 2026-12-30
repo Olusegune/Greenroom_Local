@@ -1,3 +1,5 @@
+import { pluralS } from "../i18n";
+import { t as tr } from "../i18n";
 import { useCasting } from "../casting/useCasting";
 import { mergePronunciations, parsePronunciationCsv, pronunciationsToCsv } from "../pronunciationCsv";
 import { useEffect, useRef, useState } from "react";
@@ -21,7 +23,7 @@ export default function Cast() {
   const casting = useCasting();
   const sample = useSample();
   const [engine, setEngine] = useState<Engine | "all">("all");
-  if (!project) return <section><h1>Cast</h1><Empty title="Open a project first" action={<button className="primary" onClick={() => go("home")}>Open Projects</button>}>Create or open a project, then assign voices to its characters here.</Empty></section>;
+  if (!project) return <section><h1>{tr("Cast")}</h1><Empty title={tr("Open a project first")} action={<button className="primary" onClick={() => go("home")}>{tr("Open Projects")}</button>}>{tr("Create or open a project, then assign voices to its characters here.")}</Empty></section>;
 
   const used = new Set(project.lines.map((l) => l.characterId));
   const cast = project.characters.filter((c) => used.has(c.id));
@@ -33,16 +35,16 @@ export default function Cast() {
   if (cast.length === 0) {
     return (
       <section>
-        <h1>Cast</h1>
+        <h1>{tr("Cast")}</h1>
         <Empty
-          title="No characters yet"
+          title={tr("No characters yet")}
           action={
             <button className="primary" onClick={() => go("write")}>
-              Write the script
+              {tr("Write the script")}
             </button>
           }
         >
-          Characters appear here as soon as your script has lines like ADA: Hello.
+          {tr("Characters appear here as soon as your script has lines like ADA: Hello.")}
         </Empty>
       </section>
     );
@@ -51,28 +53,28 @@ export default function Cast() {
   return (
     <section>
       <div>
-        <h1>Cast</h1>
-        <p className="lede">Choose a voice for each character. The language is a reminder of how they speak: the voice you pick decides the accent and the engine.</p>
+        <h1>{tr("Cast")}</h1>
+        <p className="lede">{tr("Choose a voice for each character. The language is a reminder of how they speak: the voice you pick decides the accent and the engine.")}</p>
       </div>
       <AutoCast characters={cast} />
       {library.length === 0 && (
         <Note kind="warn">
-          Your voice library is empty.{" "}
+          {tr("Your voice library is empty.")}{" "}
           <button className="sm" onClick={() => go("voices")}>
-            Find or make a voice
+            {tr("Find or make a voice")}
           </button>
         </Note>
       )}
       {present.length > 1 && (
         <div className="row wrap">
-          <span className="muted small">Choose from</span>
-          <span className="chips" role="group" aria-label="Engine">
+          <span className="muted small">{tr("Choose from")}</span>
+          <span className="chips" role="group" aria-label={tr("Engine")}>
             <button className="chip" aria-pressed={engine === "all"} onClick={() => setEngine("all")}>
-              All engines
+              {tr("All engines")}
             </button>
             {present.map((e) => (
               <button key={e} className="chip" aria-pressed={engine === e} onClick={() => setEngine(e)}>
-                {ENGINES[e].label}
+                {tr(ENGINES[e].label)}
               </button>
             ))}
           </span>
@@ -91,21 +93,21 @@ export default function Cast() {
                   <CharacterFace character={c} voice={voice} size={44} />
                   <h2 className="speaker">{c.name}</h2>
                 </span>
-                <span className={voice ? "badge ok" : "badge warn"}>{voice ? ENGINES[voice.provider].label : "No voice yet"}</span>
+                <span className={voice ? "badge ok" : "badge warn"}>{voice ? ENGINES[voice.provider].label : tr("No voice yet")}</span>
               </div>
               <label className="field">
-                Voice
+                {tr("Voice")}
                 <select value={c.voiceId ?? ""} onChange={(e) => void casting.assign(c.id, library.find((v) => v.id === e.target.value) ?? null)}>
-                  <option value="">Choose a voice…</option>
+                  <option value="">{tr("Choose a voice…")}</option>
                   {options.map((v) => (
                     <option key={v.provider + v.id} value={v.id}>
-                      {v.name} {voiceLine(v) ? `(${voiceLine(v)})` : ""} · {ENGINES[v.provider].label}
+                      {v.name} {voiceLine(v) ? `(${voiceLine(v)})` : ""} · {tr(ENGINES[v.provider].label)}
                     </option>
                   ))}
                 </select>
               </label>
               <label className="field">
-                Language they speak
+                {tr("Language they speak")}
                 <span className="row">
                   {tile ? <Flag cc={tile.cc} /> : <span className="flag-ph" style={{ width: 22, height: 16 }} />}
                   <select value={c.language} onChange={(e) => patch(c.id, { language: e.target.value })} style={{ flex: 1 }}>
@@ -120,7 +122,7 @@ export default function Cast() {
               </label>
               <CastingPanel character={c} />
               <CharacterProfile character={c} voice={voice} save={(dna) => patch(c.id, { dna })} />
-              {voice && first && <PlayButton label={`Hear ${c.name}'s first line`} get={() => sample(voice, first.text.replace(/\[[^\]]*\]/g, "").trim() || first.text)} />}
+              {voice && first && <PlayButton label={tr("Hear {name}'s first line", { name: c.name })} get={() => sample(voice, first.text.replace(/\[[^\]]*\]/g, "").trim() || first.text)} />}
             </div>
           );
         })}
@@ -128,10 +130,10 @@ export default function Cast() {
       <SavedCasts />
       <Pronunciations />
       <div className="row">
-        {missing > 0 ? <span className="muted">{missing} character{missing === 1 ? "" : "s"} still need a voice.</span> : <span className="ok-text">Everyone has a voice.</span>}
+        {missing > 0 ? <span className="muted">{missing}{" "}{tr("character")}{missing === 1 ? "" : pluralS}{" "}{tr("still need a voice.")}</span> : <span className="ok-text">{tr("Everyone has a voice.")}</span>}
         <span className="spacer" />
         <button className="primary" onClick={() => go("perform")} disabled={missing > 0}>
-          Direct the performance <ChevronRight size={16} />
+          {tr("Direct the performance")}{" "}<ChevronRight size={16} />
         </button>
       </div>
     </section>
@@ -170,16 +172,16 @@ function SavedCasts() {
 
   return (
     <div className="card stack">
-      <h2>Saved casts</h2>
-      <p className="muted small">Keep who speaks with which voice, then use it in another project: characters are matched by name. Nothing is generated, so using a cast costs nothing.</p>
+      <h2>{tr("Saved casts")}</h2>
+      <p className="muted small">{tr("Keep who speaks with which voice, then use it in another project: characters are matched by name. Nothing is generated, so using a cast costs nothing.")}</p>
       <div className="row wrap">
-        <input type="text" aria-label="Name for this cast" placeholder={project.name} value={name} onChange={(e) => setName(e.target.value)} style={{ flex: 1, minWidth: 200 }} />
+        <input type="text" aria-label={tr("Name for this cast")} placeholder={project.name} value={name} onChange={(e) => setName(e.target.value)} style={{ flex: 1, minWidth: 200 }} />
         <button onClick={save} disabled={current.members.length === 0}>
-          Save this cast
+          {tr("Save this cast")}
         </button>
       </div>
-      {current.members.length === 0 && <p className="muted small">Choose a voice for at least one character above, then you can save the cast.</p>}
-      {loaded && casts.length === 0 && <p className="muted small">No saved casts yet.</p>}
+      {current.members.length === 0 && <p className="muted small">{tr("Choose a voice for at least one character above, then you can save the cast.")}</p>}
+      {loaded && casts.length === 0 && <p className="muted small">{tr("No saved casts yet.")}</p>}
       {casts.map((c) => {
         const preview = applyCast(project, c, library);
         return (
@@ -187,19 +189,19 @@ function SavedCasts() {
             <div>
               <strong>{c.name}</strong>
               <div className="muted small">{c.members.map((m) => `${m.name}: ${m.voiceName}`).join(" · ")}</div>
-              <div className="muted small">{preview.applied.length > 0 ? `Fits ${preview.applied.join(", ")} here.` : "No character here has these names."}</div>
+              <div className="muted small">{preview.applied.length > 0 ? tr("Fits {n} here.", { n: preview.applied.join(", ") }) : tr("No character here has these names.")}</div>
             </div>
             <div className="row">
               <button className="sm primary" onClick={() => use(c)} disabled={preview.applied.length === 0}>
-                Use in this project
+                {tr("Use in this project")}
               </button>
               {sure === c.id ? (
                 <button className="sm danger" onClick={() => (persist(casts.filter((x) => x.id !== c.id)), setSure(null))}>
-                  Really delete
+                  {tr("Really delete")}
                 </button>
               ) : (
-                <button className="sm ghost" aria-label={`Delete the cast ${c.name}`} onClick={() => setSure(c.id)}>
-                  Delete
+                <button className="sm ghost" aria-label={tr("Delete the cast {name}", { name: c.name })} onClick={() => setSure(c.id)}>
+                  {tr("Delete")}
                 </button>
               )}
             </div>
@@ -242,29 +244,29 @@ function Pronunciations() {
   };
   return (
     <div className="card stack">
-      <h2>Pronunciation</h2>
-      <p className="muted small">If a voice says a name wrong, write how it should sound, for example Tunde becomes Toon-day. Only what is sent to the voice changes. Takes you already made keep their old sound, so make new ones.</p>
+      <h2>{tr("Pronunciation")}</h2>
+      <p className="muted small">{tr("If a voice says a name wrong, write how it should sound, for example Tunde becomes Toon-day. Only what is sent to the voice changes. Takes you already made keep their old sound, so make new ones.")}</p>
       {rules.map((r) => (
         <div key={r.from} className="row between">
           <span>
             <code>{r.from}</code> → <code>{r.to}</code>
           </span>
-          <button className="sm ghost" aria-label={`Remove ${r.from}`} onClick={() => edit((p) => ({ ...p, pronunciations: (p.pronunciations ?? []).filter((x) => x.from !== r.from) }))}>
-            Remove
+          <button className="sm ghost" aria-label={tr("Remove {from}", { from: r.from })} onClick={() => edit((p) => ({ ...p, pronunciations: (p.pronunciations ?? []).filter((x) => x.from !== r.from) }))}>
+            {tr("Remove")}
           </button>
         </div>
       ))}
       <div className="row wrap">
-        <button className="sm" onClick={() => fileRef.current?.click()}>Import CSV</button>
-        <input ref={fileRef} type="file" accept=".csv,.txt,text/csv,text/plain" aria-label="Import pronunciations from CSV" style={{ display: "none" }} onChange={(e) => void importCsv(e)} />
-        <button className="sm" disabled={rules.length === 0} onClick={exportCsv}>Export CSV</button>
-        <span className="muted small">Two columns: written, spoken. Existing words are replaced.</span>
+        <button className="sm" onClick={() => fileRef.current?.click()}>{tr("Import CSV")}</button>
+        <input ref={fileRef} type="file" accept=".csv,.txt,text/csv,text/plain" aria-label={tr("Import pronunciations from CSV")} style={{ display: "none" }} onChange={(e) => void importCsv(e)} />
+        <button className="sm" disabled={rules.length === 0} onClick={exportCsv}>{tr("Export CSV")}</button>
+        <span className="muted small">{tr("Two columns: written, spoken. Existing words are replaced.")}</span>
       </div>
       <div className="row wrap">
-        <input type="text" aria-label="Written as" placeholder="Written as: Tunde" value={from} onChange={(e) => setFrom(e.target.value)} />
-        <input type="text" aria-label="Spoken as" placeholder="Spoken as: Toon-day" value={to} onChange={(e) => setTo(e.target.value)} onKeyDown={(e) => e.key === "Enter" && add()} />
+        <input type="text" aria-label={tr("Written as")} placeholder={tr("Written as: Tunde")} value={from} onChange={(e) => setFrom(e.target.value)} />
+        <input type="text" aria-label={tr("Spoken as")} placeholder={tr("Spoken as: Toon-day")} value={to} onChange={(e) => setTo(e.target.value)} onKeyDown={(e) => e.key === "Enter" && add()} />
         <button disabled={!from.trim() || !to.trim()} onClick={add}>
-          Add
+          {tr("Add")}
         </button>
       </div>
     </div>

@@ -1,3 +1,6 @@
+import { t as tr } from "../i18n";
+import { pluralS } from "../i18n";
+import { t } from "../i18n";
 import { useMemo, useState } from "react";
 import { useApp } from "../ctx";
 import { ENGINES } from "../engines";
@@ -24,7 +27,7 @@ const SOURCE_LABEL: Record<FactSource, string> = {
   none: "Nobody has said",
 };
 const STATUS_WORD: Record<FactStatus, string> = { verified: "Verified", unverified: "Unverified", unknown: "Unknown", not_applicable: "Not applicable" };
-const ATTRS: { id: VoiceAttribute; label: string }[] = [{ id: "gender", label: "Vocal presentation" }, { id: "age", label: "Sounds like (age)" }, { id: "languages", label: "Languages spoken" }, { id: "accent", label: "Accent" }, { id: "pitch", label: "Pitch" }, { id: "texture", label: "Texture" }];
+const ATTRS: { id: VoiceAttribute; label: string }[] = [{ id: "gender", label: t("Vocal presentation") }, { id: "age", label: t("Sounds like (age)") }, { id: "languages", label: t("Languages spoken") }, { id: "accent", label: t("Accent") }, { id: "pitch", label: t("Pitch") }, { id: "texture", label: t("Texture") }];
 
 const needsReview = (v: VoiceEntry) => { const p = profileOf(v); return [p.gender, p.age, p.languages, p.accent].some((f) => f.status !== "verified"); };
 
@@ -86,20 +89,20 @@ export default function VoiceReview() {
 
   return (
     <section className="stack">
-      <header><span className="eyebrow">VOICES</span><h1>Voice metadata</h1>
-        <p className="lede">What Greenroom knows about each voice, and where it came from. Nothing is guessed from a voice's name. Listen, then record what you heard: only a fact you confirmed by listening is "verified".</p>
+      <header><span className="eyebrow">{t("VOICES")}</span><h1>{t("Voice metadata")}</h1>
+        <p className="lede">{t("What Greenroom knows about each voice, and where it came from. Nothing is guessed from a voice's name. Listen, then record what you heard: only a fact you confirmed by listening is \"verified\".")}</p>
       </header>
       {session ? <ListeningSession engine="all" onClose={() => setSession(false)} /> : (
-        <div className="card row between wrap"><span><strong>{todo} voice{todo === 1 ? "" : "s"} to confirm.</strong> <span className="muted small">A listening session plays each one and you say what you hear. About 10 seconds per voice.</span></span><button className="primary" disabled={todo === 0} onClick={() => setSession(true)}>Start a listening session</button></div>
+        <div className="card row between wrap"><span><strong>{todo}{" "}{t("voice")}{todo === 1 ? "" : pluralS}{" "}{t("to confirm.")}</strong> <span className="muted small">{t("A listening session plays each one and you say what you hear. About 10 seconds per voice.")}</span></span><button className="primary" disabled={todo === 0} onClick={() => setSession(true)}>{t("Start a listening session")}</button></div>
       )}
       <div className="row wrap">
-        <input type="search" aria-label="Search voices" placeholder="Search voices" value={q} onChange={(e) => setQ(e.target.value)} />
-        <label className="row small"><input type="checkbox" checked={onlyReview} onChange={(e) => setOnlyReview(e.target.checked)} /> Only voices with something unconfirmed</label>
-        <button disabled={busy || shown.length === 0} onClick={() => void hearShown()}>{busy ? "Playing…" : `Hear these ${Math.min(shown.length, 13)} in turn (same words)`}</button>
+        <input type="search" aria-label={t("Search voices")} placeholder={t("Search voices")} value={q} onChange={(e) => setQ(e.target.value)} />
+        <label className="row small"><input type="checkbox" checked={onlyReview} onChange={(e) => setOnlyReview(e.target.checked)} />{" "}{t("Only voices with something unconfirmed")}</label>
+        <button disabled={busy || shown.length === 0} onClick={() => void hearShown()}>{busy ? t("Playing…") : t("Hear these {n} in turn (same words)", { n: Math.min(shown.length, 13) })}</button>
       </div>
       <div className="review-grid">
-        <ul className="review-list" aria-label="Voices">
-          {shown.length === 0 && <li className="muted">No voices match.</li>}
+        <ul className="review-list" aria-label={t("Voices")}>
+          {shown.length === 0 && <li className="muted">{t("No voices match.")}</li>}
           {shown.map((v) => {
             const p = profileOf(v);
             const all = [p.gender, p.age, p.languages, p.accent];
@@ -107,8 +110,8 @@ export default function VoiceReview() {
               <li key={v.provider + v.id}>
                 <button className={selId === v.id ? "review-item sel" : "review-item"} aria-pressed={selId === v.id} onClick={() => open(v)}>
                   <strong>{v.name}</strong>
-                  <span className="muted small">{ENGINES[v.provider].label}</span>
-                  <span className="small">{all.filter((f) => f.status === "verified").length} confirmed · {all.filter((f) => f.status === "unverified").length} claimed · {all.filter((f) => f.status === "unknown").length} unknown</span>
+                  <span className="muted small">{tr(ENGINES[v.provider].label)}</span>
+                  <span className="small">{all.filter((f) => f.status === "verified").length}{" "}{t("confirmed ·")}{" "}{all.filter((f) => f.status === "unverified").length}{" "}{t("claimed ·")}{" "}{all.filter((f) => f.status === "unknown").length}{" "}{t("unknown")}</span>
                 </button>
               </li>
             );
@@ -116,38 +119,38 @@ export default function VoiceReview() {
         </ul>
         {sel && prof ? (
           <div className="card stack review-detail" aria-live="polite">
-            <div className="row between wrap"><h2>{sel.name}</h2><PlayButton label="Hear the neutral line" get={() => sample(sel, neutral.text)} /></div>
-            <p className="muted small">{ENGINES[sel.provider].label}{prof.speakerId ? ` · speaker ${prof.speakerId}` : ""}{prof.modelId ? ` · ${prof.modelId}` : ""} · {prof.commercial.status === "forbidden" ? "Not for commercial use" : prof.commercial.status === "allowed" ? "Commercial use allowed" : "Commercial use unknown"}{prof.commercial.note ? `: ${prof.commercial.note}` : ""}</p>
+            <div className="row between wrap"><h2>{sel.name}</h2><PlayButton label={t("Hear the neutral line")} get={() => sample(sel, neutral.text)} /></div>
+            <p className="muted small">{tr(ENGINES[sel.provider].label)}{prof.speakerId ? t(" · speaker {speakerId}", { speakerId: prof.speakerId }) : ""}{prof.modelId ? ` · ${prof.modelId}` : ""} · {prof.commercial.status === "forbidden" ? t("Not for commercial use") : prof.commercial.status === "allowed" ? t("Commercial use allowed") : t("Commercial use unknown")}{prof.commercial.note ? `: ${prof.commercial.note}` : ""}</p>
             {ATTRS.map((a) => {
               const f = prof[a.id] as Fact<unknown>;
               const current = a.id === "languages" ? ((f.value as string[] | null) ?? []).join(", ") : ((f.value as string | null) ?? "");
               return (
                 <div key={a.id} className="review-fact">
-                  <div className="row between wrap"><label htmlFor={`rv-${a.id}`}><strong>{a.label}</strong></label><span className={`status-chip s-fact-${f.status}`}>{STATUS_WORD[f.status]}</span></div>
-                  {a.id === "gender" && <select id="rv-gender" value={val("gender", current)} onChange={(e) => setDraft({ ...draft, gender: e.target.value })}><option value="">Unknown</option><option value="masculine">Masculine</option><option value="feminine">Feminine</option><option value="androgynous">Androgynous</option></select>}
-                  {a.id === "age" && <select id="rv-age" value={val("age", current)} onChange={(e) => setDraft({ ...draft, age: e.target.value })}><option value="">Unknown</option><option value="child">Child</option><option value="teen">Teen</option><option value="young">Young adult</option><option value="mid">Adult</option><option value="old">Older</option></select>}
-                  {a.id === "pitch" && <select id="rv-pitch" value={val("pitch", current)} onChange={(e) => setDraft({ ...draft, pitch: e.target.value })}><option value="">Unknown</option><option value="low">Low</option><option value="mid">Middle</option><option value="high">High</option></select>}
-                  {(a.id === "languages" || a.id === "accent" || a.id === "texture") && <input type="text" id={`rv-${a.id}`} value={val(a.id, current)} placeholder={a.id === "languages" ? "for example english, yoruba" : ""} onChange={(e) => setDraft({ ...draft, [a.id]: e.target.value })} />}
-                  <p className="muted small">{SOURCE_LABEL[f.source]}{f.checkedAt ? ` · ${f.checkedAt.slice(0, 10)}` : ""}{f.note ? ` · ${f.note}` : ""}</p>
+                  <div className="row between wrap"><label htmlFor={`rv-${a.id}`}><strong>{tr(a.label)}</strong></label><span className={`status-chip s-fact-${f.status}`}>{STATUS_WORD[f.status]}</span></div>
+                  {a.id === "gender" && <select id="rv-gender" value={val("gender", current)} onChange={(e) => setDraft({ ...draft, gender: e.target.value })}><option value="">{t("Unknown")}</option><option value="masculine">{t("Masculine")}</option><option value="feminine">{t("Feminine")}</option><option value="androgynous">{t("Androgynous")}</option></select>}
+                  {a.id === "age" && <select id="rv-age" value={val("age", current)} onChange={(e) => setDraft({ ...draft, age: e.target.value })}><option value="">{t("Unknown")}</option><option value="child">{t("Child")}</option><option value="teen">{t("Teen")}</option><option value="young">{t("Young adult")}</option><option value="mid">{t("Adult")}</option><option value="old">{t("Older")}</option></select>}
+                  {a.id === "pitch" && <select id="rv-pitch" value={val("pitch", current)} onChange={(e) => setDraft({ ...draft, pitch: e.target.value })}><option value="">{t("Unknown")}</option><option value="low">{t("Low")}</option><option value="mid">{t("Middle")}</option><option value="high">{t("High")}</option></select>}
+                  {(a.id === "languages" || a.id === "accent" || a.id === "texture") && <input type="text" id={`rv-${a.id}`} value={val(a.id, current)} placeholder={a.id === "languages" ? t("for example english, yoruba") : ""} onChange={(e) => setDraft({ ...draft, [a.id]: e.target.value })} />}
+                  <p className="muted small">{tr(SOURCE_LABEL[f.source])}{f.checkedAt ? ` · ${f.checkedAt.slice(0, 10)}` : ""}{f.note ? ` · ${f.note}` : ""}</p>
                 </div>
               );
             })}
             <div className="review-fact">
-              <label htmlFor="rv-comm"><strong>Commercial use</strong></label>
-              <select id="rv-comm" value={val("commercial", prof.commercial.status)} onChange={(e) => setDraft({ ...draft, commercial: e.target.value })}><option value="unknown">Unknown</option><option value="allowed">Allowed</option><option value="forbidden">Not allowed</option></select>
-              {"commercial" in draft && <input type="text" aria-label="Licence note" placeholder="where the licence says so" value={val("commercialNote", "")} onChange={(e) => setDraft({ ...draft, commercialNote: e.target.value })} />}
+              <label htmlFor="rv-comm"><strong>{t("Commercial use")}</strong></label>
+              <select id="rv-comm" value={val("commercial", prof.commercial.status)} onChange={(e) => setDraft({ ...draft, commercial: e.target.value })}><option value="unknown">{t("Unknown")}</option><option value="allowed">{t("Allowed")}</option><option value="forbidden">{t("Not allowed")}</option></select>
+              {"commercial" in draft && <input type="text" aria-label={t("Licence note")} placeholder={t("where the licence says so")} value={val("commercialNote", "")} onChange={(e) => setDraft({ ...draft, commercialNote: e.target.value })} />}
             </div>
-            <label className="row"><input type="checkbox" checked={listened} onChange={(e) => setListened(e.target.checked)} /> I listened to this voice and confirm what I have entered</label>
-            <label className="field">Evidence (optional)<input type="text" value={evidence} placeholder="for example: heard the neutral and emotional lines, 10 Nov" onChange={(e) => setEvidence(e.target.value)} /></label>
-            <p className="muted small">Automatic classification is never presented as proof of anyone's age, gender, race or ethnicity: these are how a VOICE sounds to you.</p>
-            <div className="row"><button className="primary" onClick={save}>{listened ? "Save as confirmed" : "Save as entered"}</button><button className="ghost" onClick={() => setDraft({})}>Discard changes</button></div>
+            <label className="row"><input type="checkbox" checked={listened} onChange={(e) => setListened(e.target.checked)} />{" "}{t("I listened to this voice and confirm what I have entered")}</label>
+            <label className="field">{t("Evidence (optional)")}<input type="text" value={evidence} placeholder={t("for example: heard the neutral and emotional lines, 10 Nov")} onChange={(e) => setEvidence(e.target.value)} /></label>
+            <p className="muted small">{t("Automatic classification is never presented as proof of anyone's age, gender, race or ethnicity: these are how a VOICE sounds to you.")}</p>
+            <div className="row"><button className="primary" onClick={save}>{listened ? t("Save as confirmed") : t("Save as entered")}</button><button className="ghost" onClick={() => setDraft({})}>{t("Discard changes")}</button></div>
             {prof.revisions.length > 0 && (
-              <details><summary>History ({prof.revisions.length})</summary>
-                <ul className="small">{[...prof.revisions].reverse().map((r, i) => <li key={i}>{r.at.slice(0, 16).replace("T", " ")}: {r.summary}{r.evidence ? ` (${r.evidence})` : ""}</li>)}</ul>
+              <details><summary>{t("History ({n})", { n: prof.revisions.length })}</summary>
+                <ul className="small">{[...prof.revisions].reverse().map((r, i) => <li key={i}>{r.at.slice(0, 16).replace("T", " ")}: {tr(r.summary)}{r.evidence ? ` (${r.evidence})` : ""}</li>)}</ul>
               </details>
             )}
           </div>
-        ) : <div className="card muted">Choose a voice to see and correct what is recorded about it.</div>}
+        ) : <div className="card muted">{t("Choose a voice to see and correct what is recorded about it.")}</div>}
       </div>
     </section>
   );

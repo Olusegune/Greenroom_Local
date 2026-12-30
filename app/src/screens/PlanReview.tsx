@@ -1,3 +1,5 @@
+import { pluralS } from "../i18n";
+import { t } from "../i18n";
 import { useState } from "react";
 import { useApp } from "../ctx";
 import type { PlanSuggestion } from "../director";
@@ -15,14 +17,14 @@ export function PlanReview({ items, onClose }: { items: PlanSuggestion[]; onClos
   const setField = (id: string, f: "objective" | "subtext", v: string) => setPlans((p) => ({ ...p, [id]: { ...p[id]!, [f]: cleanNote(v, 160) } }));
   const apply = () => {
     edit((p) => ({ ...p, lines: p.lines.map((l) => (picked.has(l.id) && plans[l.id] ? { ...l, performance: plans[l.id] } : l)) }));
-    toast(`Planned the performance for ${picked.size} line${picked.size === 1 ? "" : "s"}. Nothing was generated.`);
+    toast(`Planned the performance for ${picked.size} line${picked.size === 1 ? "" : pluralS}. Nothing was generated.`);
     onClose();
   };
   return (
     <div className="scrim" role="presentation">
       <div className="dialog" role="dialog" aria-modal="true" aria-labelledby="plan-t" style={{ width: "min(860px, 94vw)" }}>
-        <h2 id="plan-t">The director&apos;s performance plan</h2>
-        <p className="muted small">For each line: what the character wants, what is underneath, how the feeling moves and what the body is doing. Edit the first two, tick the lines you want, then press Apply. Your directions and the script are not changed, and nothing is spoken or paid for until you make a take.</p>
+        <h2 id="plan-t">{t("The director's performance plan")}</h2>
+        <p className="muted small">{t("For each line: what the character wants, what is underneath, how the feeling moves and what the body is doing. Edit the first two, tick the lines you want, then press Apply. Your directions and the script are not changed, and nothing is spoken or paid for until you make a take.")}</p>
         <label className="row small" style={{ margin: "8px 0" }}>
           <input
             type="checkbox"
@@ -32,7 +34,7 @@ export function PlanReview({ items, onClose }: { items: PlanSuggestion[]; onClos
               setPicked(new Set(items.filter((i) => !(e.target.checked && has(i.id))).map((i) => i.id)));
             }}
           />
-          Leave lines where I already made a plan alone
+          {t("Leave lines where I already made a plan alone")}
         </label>
         <div className="stack" style={{ maxHeight: "52vh", overflow: "auto" }}>
           {items.map((i) => {
@@ -44,7 +46,7 @@ export function PlanReview({ items, onClose }: { items: PlanSuggestion[]; onClos
               <div key={i.id} className="take" style={{ alignItems: "flex-start" }}>
                 <input
                   type="checkbox"
-                  aria-label={`Use the plan for ${who}: ${l.text.slice(0, 30)}`}
+                  aria-label={t("Use the plan for {who}: {n}", { who: who, n: l.text.slice(0, 30) })}
                   checked={picked.has(i.id)}
                   onChange={(e) =>
                     setPicked((set) => {
@@ -59,22 +61,22 @@ export function PlanReview({ items, onClose }: { items: PlanSuggestion[]; onClos
                 <span style={{ flex: 1, minWidth: 0, display: "grid", gap: 6 }}>
                   <span>
                     <span className="speaker">{who}</span> <span className="muted small">{l.text.slice(0, 90)}</span>
-                    {has(i.id) && <span className="badge warn" style={{ marginLeft: 8 }}>already has a plan</span>}
+                    {has(i.id) && <span className="badge warn" style={{ marginLeft: 8 }}>{t("already has a plan")}</span>}
                   </span>
                   <span className="row wrap">
-                    <input type="text" aria-label={`Objective for ${who}`} placeholder="Objective" value={plan.objective} maxLength={160} onChange={(e) => setField(i.id, "objective", e.target.value)} style={{ flex: 1, minWidth: 220 }} />
-                    <input type="text" aria-label={`Subtext for ${who}`} placeholder="Subtext" value={plan.subtext} maxLength={160} onChange={(e) => setField(i.id, "subtext", e.target.value)} style={{ flex: 1, minWidth: 220 }} />
+                    <input type="text" aria-label={t("Objective for {who}", { who: who })} placeholder={t("Objective")} value={plan.objective} maxLength={160} onChange={(e) => setField(i.id, "objective", e.target.value)} style={{ flex: 1, minWidth: 220 }} />
+                    <input type="text" aria-label={t("Subtext for {who}", { who: who })} placeholder={t("Subtext")} value={plan.subtext} maxLength={160} onChange={(e) => setField(i.id, "subtext", e.target.value)} style={{ flex: 1, minWidth: 220 }} />
                   </span>
-                  <span className="muted small">{c.sentences.slice(plan.objective || plan.subtext ? 1 : 0).join(" ") || "No arc or body change."}{c.pace !== 1 ? ` Pace ${c.pace.toFixed(2)}×.` : ""}</span>
+                  <span className="muted small">{c.sentences.slice(plan.objective || plan.subtext ? 1 : 0).join(" ") || t("No arc or body change.")}{c.pace !== 1 ? t(" Pace {n}×.", { n: c.pace.toFixed(2) }) : ""}</span>
                 </span>
               </div>
             );
           })}
         </div>
         <div className="row end" style={{ marginTop: 16 }}>
-          <button onClick={onClose}>Cancel</button>
+          <button onClick={onClose}>{t("Cancel")}</button>
           <button className="primary" disabled={picked.size === 0} onClick={apply}>
-            Apply to {picked.size} line{picked.size === 1 ? "" : "s"}
+            {t("Apply to")}{" "}{picked.size}{" "}{t("line")}{picked.size === 1 ? "" : pluralS}
           </button>
         </div>
       </div>

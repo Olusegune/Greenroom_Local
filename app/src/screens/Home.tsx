@@ -1,3 +1,5 @@
+import { LanguagePicker } from "../LanguagePicker";
+import { t as tr } from "../i18n";
 import { useEffect, useState } from "react";
 import { api, type ProjectInfo } from "../api";
 import { Cover } from "../avatar";
@@ -15,16 +17,17 @@ export default function Home() {
 
   return (
     <section>
+      <div className="row" style={{ justifyContent: "flex-end" }}><LanguagePicker /></div>
       <div>
-        <h1>Your projects</h1>
-        <p className="lede">Write a scene, give each character a voice, direct how they sound, and export the finished audio.</p>
+        <h1>{tr("Your projects")}</h1>
+        <p className="lede">{tr("Write a scene, give each character a voice, direct how they sound, and export the finished audio.")}</p>
       </div>
       {noKeys && (
         <div className="note warn">
           <div>
-            Set up a local voice, or connect a cloud engine in Settings.{" "}
+            {tr("Set up a local voice, or connect a cloud engine in Settings.")}{" "}
             <button className="sm" onClick={() => go("voices")}>
-              Explore voices
+              {tr("Explore voices")}
             </button>
           </div>
         </div>
@@ -36,21 +39,21 @@ export default function Home() {
           void createProject(name);
         }}
       >
-        <input type="text" aria-label="New project name" placeholder="Name your project, for example Late Delivery" value={name} onChange={(e) => setName(e.target.value)} style={{ flex: 1 }} />
+        <input type="text" aria-label={tr("New project name")} placeholder={tr("Name your project, for example Late Delivery")} value={name} onChange={(e) => setName(e.target.value)} style={{ flex: 1 }} />
         <button className="primary" type="submit">
-          <Plus size={16} /> New project
+          <Plus size={16} />{" "}{tr("New project")}
         </button>
       </form>
       <div className="templates">
         {(["story", "content"] as TemplateGroup[]).map((g) => (
           <div key={g}>
-            <h2>{GROUP_LABEL[g]}</h2>
-            <div className="template-grid" role="list" aria-label={GROUP_LABEL[g]}>
+            <h2>{tr(GROUP_LABEL[g])}</h2>
+            <div className="template-grid" role="list" aria-label={tr(GROUP_LABEL[g])}>
               {TEMPLATES.filter((t) => t.group === g).map((t) => (
-                <button key={t.id} role="listitem" className="card template-card" onClick={() => void createProject(name.trim() || t.title, t.script)}>
+                <button key={t.id} role="listitem" className="card template-card" onClick={() => void createProject(name.trim() || tr(t.title), t.script)}>
                   <TemplateArt id={t.id} group={t.group} />
-                  <strong>{t.title}</strong>
-                  <span className="muted small">{t.tagline}</span>
+                  <strong>{tr(t.title)}</strong>
+                  <span className="muted small">{tr(t.tagline)}</span>
                 </button>
               ))}
             </div>
@@ -58,7 +61,7 @@ export default function Home() {
         ))}
       </div>
       {list === null ? (
-        <p className="muted">Loading…</p>
+        <p className="muted">{tr("Loading…")}</p>
       ) : list.length === 0 ? (
         <div className="hero">
           <div className="hero-art" aria-hidden="true">
@@ -66,20 +69,20 @@ export default function Home() {
               <i key={i} style={{ height: h * 4, animationDelay: `${i * 90}ms` }} />
             ))}
           </div>
-          <h2>Start your first scene</h2>
-          <p className="muted">Name a project above. Project files are saved on this computer in Documents\Greenroom Local.</p>
+          <h2>{tr("Start your first scene")}</h2>
+          <p className="muted">{tr("Name a project above. Project files are saved on this computer in Documents\\Greenroom Local.")}</p>
           <ol className="steps">
             <li>
-              <b>Write</b> the lines
+              <b>{tr("Write")}</b>{" "}{tr("the lines")}
             </li>
             <li>
-              <b>Cast</b> a voice for each character
+              <b>{tr("Cast")}</b>{" "}{tr("a voice for each character")}
             </li>
             <li>
-              <b>Direct</b> how they sound
+              <b>{tr("Direct")}</b>{" "}{tr("how they sound")}
             </li>
             <li>
-              <b>Export</b> for your editor
+              <b>{tr("Export")}</b>{" "}{tr("for your editor")}
             </li>
           </ol>
         </div>
@@ -92,7 +95,7 @@ export default function Home() {
                 <h2>{p.name}</h2>
                 <span className="muted small">{p.updatedAt ? "Edited " + new Date(p.updatedAt).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" }) : ""}</span>
               </span>
-              <span className="project-open">Continue →</span>
+              <span className="project-open">{tr("Continue →")}</span>
             </button>
           ))}
         </div>
@@ -106,7 +109,7 @@ function TemplateArt({ id, group }: { id: string; group: "story" | "content" }) 
   const [missing, setMissing] = useState(false);
   return (
     <span className="tpl-art">
-      {missing ? <CardArt seed={"tpl-" + id} kind={group === "story" ? "story" : "content"} label={group === "story" ? "Story" : "Content"} /> : <img className="template-art" src={templateImage(id)} alt="" loading="lazy" onError={() => setMissing(true)} />}
+      {missing ? <CardArt seed={"tpl-" + id} kind={group === "story" ? "story" : "content"} label={group === "story" ? tr("Story") : tr("Content")} /> : <img className="template-art" src={templateImage(id)} alt="" loading="lazy" onError={() => setMissing(true)} />}
     </span>
   );
 }

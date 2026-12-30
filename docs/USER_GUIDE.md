@@ -4,6 +4,10 @@ Write a scene, give each character a voice, direct how every line is played in y
 
 The tour below uses screenshots of the real app (version 0.17.1, dark theme) with a finished project open. Some later sections still show older demo-build screenshots, so voice names and prices there will differ on your computer.
 
+## Using Greenroom in your language
+
+Choose a language from the globe button at the top of the Projects screen, or in Settings. The app reloads. Your scripts, names and voices are never translated. Some text is still shown in English.
+
 ## Tour of the app
 
 Click a heading in the left sidebar to move between screens. With a project open the project's screens appear under its name.

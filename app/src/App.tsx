@@ -1,3 +1,4 @@
+import { t as tr } from "./i18n";
 import VoiceReview from "./screens/VoiceReview";
 import { useEffect, useRef, useState } from "react";
 import { api, inApp } from "./api";
@@ -41,7 +42,7 @@ export default function App() {
     <Provider>
       {splash !== "gone" && (
         <div className={splash === "fade" ? "splash out" : "splash"} onClick={() => setSplash("gone")} role="presentation">
-          <img src="/splash.webp" alt="Greenroom. Sound without limits." />
+          <img src="/splash.webp" alt={tr("Greenroom. Sound without limits.")} />
         </div>
       )}
       <Shell />
@@ -103,7 +104,7 @@ function Shell() {
   const Item = ({ id, label, icon, count, off }: { id: Tab; label: string; icon: React.ReactNode; count?: string; off?: boolean }) => (
     <button className={tab === id ? "nav on" : "nav"} onClick={() => go(id)} disabled={off} aria-current={tab === id ? "page" : undefined}>
       {icon}
-      <span className="label">{label}</span>
+      <span className="label">{tr(label)}</span>
       {count && <span className="count">{count}</span>}
     </button>
   );
@@ -115,58 +116,58 @@ function Shell() {
   return (
     <div className={collapsed ? "shell rail-collapsed" : "shell"}>
       <McpBridge />
-      <nav className="rail" aria-label="Main">
+      <nav className="rail" aria-label={tr("Main")}>
         <div className="brand">
           <Mark size={34} />
-          <span className="brand-name">Greenroom <em>Local</em></span>
-          <button className="rail-toggle" onClick={toggleRail} aria-label={collapsed ? "Expand the sidebar" : "Collapse the sidebar"} aria-expanded={!collapsed} title={collapsed ? "Expand the sidebar" : "Collapse the sidebar"}>{collapsed ? <ChevronRight size={16} /> : <ChevronLeft size={16} />}</button>
+          <span className="brand-name">{tr("Greenroom")}{" "}<em>{tr("Local")}</em></span>
+          <button className="rail-toggle" onClick={toggleRail} aria-label={collapsed ? tr("Expand the sidebar") : tr("Collapse the sidebar")} aria-expanded={!collapsed} title={collapsed ? tr("Expand the sidebar") : tr("Collapse the sidebar")}>{collapsed ? <ChevronRight size={16} /> : <ChevronLeft size={16} />}</button>
         </div>
-        <Item id="home" label="Projects" icon={<HomeIcon size={18} />} />
+        <Item id="home" label={tr("Projects")} icon={<HomeIcon size={18} />} />
         {project && (
           <>
             <h3>{project.name.slice(0, 22)}</h3>
-            <Item id="write" label="Script" icon={<Script size={18} />} count={project.lines.length ? String(project.lines.length) : undefined} />
-            <Item id="cast" label="Cast" icon={<CastIcon size={18} />} />
-            <Item id="perform" label="Perform" icon={<Direct size={18} />} count={project.lines.length ? `${takes}/${project.lines.length}` : undefined} />
-            <Item id="listen" label="Listen" icon={<Speaker size={18} />} count={project.lines.some((l) => l.takes.length > 0) ? `${project.lines.filter((l) => heard(l)).length}/${takes}` : undefined} />
-            <Item id="timeline" label="Timeline" icon={<TimelineIcon size={18} />} />
-            <Item id="picture" label="Picture" icon={<Eye size={18} />} count={project.picture ? "on" : undefined} />
-            <Item id="export" label="Export" icon={<ExportIcon size={18} />} />
-            <Item id="agent" label="Agent Studio" icon={<Sparkle size={18} />} />
-            <Item id="studio" label="Studio" icon={<Shield size={18} />} />
-            <Item id="history" label="History" icon={<Clock size={18} />} />
+            <Item id="write" label={tr("Script")} icon={<Script size={18} />} count={project.lines.length ? String(project.lines.length) : undefined} />
+            <Item id="cast" label={tr("Cast")} icon={<CastIcon size={18} />} />
+            <Item id="perform" label={tr("Perform")} icon={<Direct size={18} />} count={project.lines.length ? `${takes}/${project.lines.length}` : undefined} />
+            <Item id="listen" label={tr("Listen")} icon={<Speaker size={18} />} count={project.lines.some((l) => l.takes.length > 0) ? `${project.lines.filter((l) => heard(l)).length}/${takes}` : undefined} />
+            <Item id="timeline" label={tr("Timeline")} icon={<TimelineIcon size={18} />} />
+            <Item id="picture" label={tr("Picture")} icon={<Eye size={18} />} count={project.picture ? "on" : undefined} />
+            <Item id="export" label={tr("Export")} icon={<ExportIcon size={18} />} />
+            <Item id="agent" label={tr("Agent Studio")} icon={<Sparkle size={18} />} />
+            <Item id="studio" label={tr("Studio")} icon={<Shield size={18} />} />
+            <Item id="history" label={tr("History")} icon={<Clock size={18} />} />
           </>
         )}
-        <h3>Studio tools</h3>
+        <h3>{tr("Studio tools")}</h3>
         {!project && <>
-          <Item id="cast" label="Cast" icon={<CastIcon size={18} />} />
-          <Item id="perform" label="Perform" icon={<Direct size={18} />} />
-          <Item id="timeline" label="Timeline" icon={<TimelineIcon size={18} />} />
+          <Item id="cast" label={tr("Cast")} icon={<CastIcon size={18} />} />
+          <Item id="perform" label={tr("Perform")} icon={<Direct size={18} />} />
+          <Item id="timeline" label={tr("Timeline")} icon={<TimelineIcon size={18} />} />
         </>}
-        <Item id="voices" label="Voices" icon={<VoicesIcon size={18} />} />
-        <Item id="review" label="Voice metadata" icon={<Speaker size={18} />} />
-        <Item id="presets" label="Presets" icon={<Sparkle size={18} />} />
-        <Item id="models" label="Model Center" icon={<Cube size={18} />} />
-        <Item id="engines" label="Engines" icon={<Chip size={18} />} />
-        <Item id="sfx" label="SFX Studio" icon={<Sparkle size={18} />} />
-        <Item id="lab" label="Voice lab" icon={<Speaker size={18} />} />
+        <Item id="voices" label={tr("Voices")} icon={<VoicesIcon size={18} />} />
+        <Item id="review" label={tr("Voice metadata")} icon={<Speaker size={18} />} />
+        <Item id="presets" label={tr("Presets")} icon={<Sparkle size={18} />} />
+        <Item id="models" label={tr("Model Center")} icon={<Cube size={18} />} />
+        <Item id="engines" label={tr("Engines")} icon={<Chip size={18} />} />
+        <Item id="sfx" label={tr("SFX Studio")} icon={<Sparkle size={18} />} />
+        <Item id="lab" label={tr("Voice lab")} icon={<Speaker size={18} />} />
         <div className="rail-divider" role="separator" />
-        <Item id="settings" label="Settings" icon={<Gear size={18} />} count={upd.phase === "available" ? "update" : undefined} />
-        <Item id="help" label="Help & guide" icon={<Book size={18} />} />
+        <Item id="settings" label={tr("Settings")} icon={<Gear size={18} />} count={upd.phase === "available" ? "update" : undefined} />
+        <Item id="help" label={tr("Help & guide")} icon={<Book size={18} />} />
         <div className="rail-foot">
           {project && (
             <>
               <div className="row undo-bar">
-                <button className="sm" onClick={undo} disabled={!canUndo} title="Undo (Ctrl+Z)">
-                  Undo
+                <button className="sm" onClick={undo} disabled={!canUndo} title={tr("Undo (Ctrl+Z)")}>
+                  {tr("Undo")}
                 </button>
-                <button className="sm" onClick={redo} disabled={!canRedo} title="Redo (Ctrl+Shift+Z)">
-                  Redo
+                <button className="sm" onClick={redo} disabled={!canRedo} title={tr("Redo (Ctrl+Shift+Z)")}>
+                  {tr("Redo")}
                 </button>
               </div>
-              <div aria-live="polite">{saving === "saving" ? "Saving…" : saving === "saved" ? "Saved" : saving === "error" ? "Not saved" : ""}</div>
+              <div aria-live="polite">{saving === "saving" ? tr("Saving…") : saving === "saved" ? tr("Saved") : saving === "error" ? tr("Not saved") : ""}</div>
               <button className="sm ghost" onClick={closeProject}>
-                Close project
+                {tr("Close project")}
               </button>
             </>
           )}
@@ -190,7 +191,7 @@ function AppearanceToggle() {
     document.documentElement.dataset.theme = resolved;
   };
   useEffect(() => apply(theme), []); // Restore the person's choice before navigating any screen.
-  return <div className="appearance-toggle" role="group" aria-label="Appearance"><button className={theme === "light" ? "on" : ""} onClick={() => apply("light")}>Light</button><button className={theme === "dark" ? "on" : ""} onClick={() => apply("dark")}>Dark</button><button className={theme === "system" ? "on" : ""} onClick={() => apply("system")}>Auto</button></div>;
+  return <div className="appearance-toggle" role="group" aria-label={tr("Appearance")}><button className={theme === "light" ? "on" : ""} onClick={() => apply("light")}>{tr("Light")}</button><button className={theme === "dark" ? "on" : ""} onClick={() => apply("dark")}>{tr("Dark")}</button><button className={theme === "system" ? "on" : ""} onClick={() => apply("system")}>{tr("Auto")}</button></div>;
 }
 
 function EngineChipButton() {
@@ -200,5 +201,5 @@ function EngineChipButton() {
     void Promise.all([api.piperStatus().then((s) => s.installed).catch(() => false), api.chatterboxReady().catch(() => false), api.wazobiaVoices().then((v) => v.length > 0).catch(() => false)]).then((r) => setLocalReady(r.some(Boolean)));
   }, [library.length]);
   const chip = engineChip(keys, library, localReady);
-  return <button className={"engine-chip " + chip.level} title={chip.detail} onClick={() => go("models")}><i aria-hidden="true" />{chip.label}</button>;
+  return <button className={"engine-chip " + chip.level} title={tr(chip.detail)} onClick={() => go("models")}><i aria-hidden="true" />{tr(chip.label)}</button>;
 }

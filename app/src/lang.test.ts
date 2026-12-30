@@ -49,6 +49,10 @@ describe("the language sent to engines and used for samples", () => {
     expect(engineLanguage("chatterbox", "Yoruba", "Bawo ni")).toBeUndefined();
     expect(engineLanguage("wazobia", "Yoruba", "Bawo ni")).toBe("yo");
     expect(engineLanguage("elevenlabs", "French", "Bonjour")).toBeUndefined();
+    expect(engineLanguage("qwen", "German", "Hallo")).toBe("de");
+    expect(engineLanguage("qwen", "Yoruba", "Bawo ni")).toBeUndefined();
+    expect(engineLanguage("inworld", "French", "Bonjour")).toBe("fr");
+    expect(engineLanguage("inworld", "English", "Hello")).toBeUndefined();
   });
   it("previews a voice in its own language", () => {
     expect(sampleLine("Japanese")).toMatch(/^おはよう/);

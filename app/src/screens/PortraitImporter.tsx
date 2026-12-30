@@ -1,3 +1,5 @@
+import { t as tr } from "../i18n";
+import { t } from "../i18n";
 import { useEffect, useRef, useState } from "react";
 import { AGE_LABEL, AGES, HERITAGE_CHOICES, addCustom, type Age, type CustomAvatar, type Heritage } from "../avatarLibrary";
 import { updateStore, useAvatars } from "../avatarState";
@@ -75,7 +77,7 @@ function Preview({ item }: { item: Item }) {
     g.clearRect(0, 0, c.width, c.height);
     g.drawImage(item.bmp, r.x, r.y, r.size, r.size, 0, 0, c.width, c.height);
   }, [item.bmp, item.w, item.h, item.zoom, item.cx, item.cy]);
-  return <canvas ref={ref} width={150} height={150} aria-label="How the portrait will be cut" style={{ width: 150, height: 150, borderRadius: "50%", background: "var(--surface-3)", flex: "none" }} />;
+  return <canvas ref={ref} width={150} height={150} aria-label={t("How the portrait will be cut")} style={{ width: 150, height: 150, borderRadius: "50%", background: "var(--surface-3)", flex: "none" }} />;
 }
 
 /** Add portraits from this computer to "My avatars": check each file, cut it square, say who it shows, and add it. */
@@ -208,20 +210,18 @@ export function PortraitImporter({ onClose, onAdded }: { onClose: () => void; on
   return (
     <div className="scrim" role="presentation">
       <div className="dialog" role="dialog" aria-modal="true" aria-labelledby="pi-t" style={{ width: "min(860px, 96vw)", maxHeight: "92vh", overflow: "auto" }}>
-        <h2 id="pi-t">Add portraits</h2>
-        <p className="muted small">
-          Choose PNG, JPEG or WebP pictures (up to {MAX_BATCH} at a time). Each is cut square, kept at 512 pixels, and stays on this computer. Say who it shows and a portrait can also be used as an automatic face for a voice. Pictures are never enlarged, and the file's own name and details are not kept.
-        </p>
+        <h2 id="pi-t">{t("Add portraits")}</h2>
+        <p className="muted small">{t("Choose PNG, JPEG or WebP pictures (up to {MAX_BATCH} at a time). Each is cut square, kept at 512 pixels, and stays on this computer. Say who it shows and a portrait can also be used as an automatic face for a voice. Pictures are never enlarged, and the file's own name and details are not kept.", { MAX_BATCH: MAX_BATCH })}</p>
         <div className="row wrap" style={{ marginBottom: 12 }}>
           <button className="primary" disabled={busy || items.length >= MAX_BATCH} onClick={() => input.current?.click()}>
-            Choose pictures…
+            {t("Choose pictures…")}
           </button>
           <input
             ref={input}
             type="file"
             multiple
             accept={ACCEPT_ATTR}
-            aria-label="Choose pictures"
+            aria-label={t("Choose pictures")}
             style={{ display: "none" }}
             onChange={(e) => {
               const f = Array.from(e.target.files ?? []);
@@ -229,7 +229,7 @@ export function PortraitImporter({ onClose, onAdded }: { onClose: () => void; on
               if (f.length) void read(f);
             }}
           />
-          {busy && <span className="muted small">Reading…</span>}
+          {busy && <span className="muted small">{t("Reading…")}</span>}
         </div>
         {problems.length > 0 && (
           <ul className="small" style={{ color: "var(--warn, #ffd28a)", margin: "0 0 12px 18px" }} role="alert">
@@ -249,35 +249,35 @@ export function PortraitImporter({ onClose, onAdded }: { onClose: () => void; on
               </div>
               <div className="stack" style={{ flex: 1, minWidth: 260, gap: 8 }}>
                 <label className="field">
-                  Name
+                  {t("Name")}
                   <input type="text" value={it.name} maxLength={60} onChange={(e) => patch(it.key, { name: e.target.value })} />
                 </label>
                 <div className="row wrap" style={{ gap: 8 }}>
                   <label className="field" style={{ minWidth: 130 }}>
-                    Gender
+                    {t("Gender")}
                     <select value={it.gender} onChange={(e) => patch(it.key, { gender: e.target.value as Item["gender"] })}>
-                      <option value="">Not set</option>
-                      <option value="f">Woman or girl</option>
-                      <option value="m">Man or boy</option>
+                      <option value="">{t("Not set")}</option>
+                      <option value="f">{t("Woman or girl")}</option>
+                      <option value="m">{t("Man or boy")}</option>
                     </select>
                   </label>
                   <label className="field" style={{ minWidth: 140 }}>
-                    Age
+                    {t("Age")}
                     <select value={it.age} onChange={(e) => patch(it.key, { age: e.target.value as Item["age"] })}>
-                      <option value="">Not set</option>
+                      <option value="">{t("Not set")}</option>
                       {AGE_CHOICES.map((a) => (
                         <option key={a} value={a}>
-                          {AGE_LABEL[a]}
+                          {tr(AGE_LABEL[a])}
                         </option>
                       ))}
                     </select>
                   </label>
                   <label className="field" style={{ minWidth: 190 }}>
-                    Heritage
+                    {t("Heritage")}
                     <select value={it.heritage} onChange={(e) => patch(it.key, { heritage: e.target.value as Item["heritage"] })}>
                       {HERITAGE_CHOICES.map((c) => (
                         <option key={c.value} value={c.value}>
-                          {c.label}
+                          {tr(c.label)}
                         </option>
                       ))}
                     </select>
@@ -285,39 +285,37 @@ export function PortraitImporter({ onClose, onAdded }: { onClose: () => void; on
                 </div>
                 <label className="row" style={{ gap: 8 }}>
                   <input type="checkbox" checked={it.auto} disabled={!it.gender || !it.age} onChange={(e) => patch(it.key, { auto: e.target.checked })} />
-                  <span className="small">Use as an automatic face for voices with no picture{!it.gender || !it.age ? " (set a gender and an age first)" : ""}</span>
+                  <span className="small">{t("Use as an automatic face for voices with no picture")}{!it.gender || !it.age ? t(" (set a gender and an age first)") : ""}</span>
                 </label>
                 <div className="row wrap" style={{ gap: 12 }}>
                   <label className="field" style={{ minWidth: 150 }}>
-                    Zoom
-                    <input type="range" min={1} max={3} step={0.05} value={it.zoom} aria-label="Zoom" onChange={(e) => patch(it.key, { zoom: Number(e.target.value) })} />
+                    {t("Zoom")}
+                    <input type="range" min={1} max={3} step={0.05} value={it.zoom} aria-label={t("Zoom")} onChange={(e) => patch(it.key, { zoom: Number(e.target.value) })} />
                   </label>
                   <label className="field" style={{ minWidth: 150 }}>
-                    Left to right
-                    <input type="range" min={0} max={1} step={0.01} value={it.cx} aria-label="Move left or right" onChange={(e) => patch(it.key, { cx: Number(e.target.value) })} />
+                    {t("Left to right")}
+                    <input type="range" min={0} max={1} step={0.01} value={it.cx} aria-label={t("Move left or right")} onChange={(e) => patch(it.key, { cx: Number(e.target.value) })} />
                   </label>
                   <label className="field" style={{ minWidth: 150 }}>
-                    Up to down
-                    <input type="range" min={0} max={1} step={0.01} value={it.cy} aria-label="Move up or down" onChange={(e) => patch(it.key, { cy: Number(e.target.value) })} />
+                    {t("Up to down")}
+                    <input type="range" min={0} max={1} step={0.01} value={it.cy} aria-label={t("Move up or down")} onChange={(e) => patch(it.key, { cy: Number(e.target.value) })} />
                   </label>
                 </div>
                 {it.warning && <p className="small" style={{ margin: 0, color: "var(--warn, #ffd28a)" }}>{it.warning}</p>}
                 {it.duplicate && (
-                  <p className="small" style={{ margin: 0, color: "var(--warn, #ffd28a)" }}>
-                    This looks like “{it.duplicate}”, which is already in the library. Add it only if it is a different picture.
-                  </p>
+                  <p className="small" style={{ margin: 0, color: "var(--warn, #ffd28a)" }}>{t("This looks like “{duplicate}”, which is already in the library. Add it only if it is a different picture.", { duplicate: it.duplicate })}</p>
                 )}
               </div>
-              <button className="sm ghost" onClick={() => remove(it.key)} aria-label={`Remove ${it.name}`}>
-                Remove
+              <button className="sm ghost" onClick={() => remove(it.key)} aria-label={t("Remove {name}", { name: it.name })}>
+                {t("Remove")}
               </button>
             </div>
           ))}
         </div>
         <div className="row end" style={{ marginTop: 16 }}>
-          <button onClick={onClose}>Cancel</button>
+          <button onClick={onClose}>{t("Cancel")}</button>
           <button className="primary" disabled={busy || !items.length} onClick={() => void add()}>
-            {items.length > 1 ? `Add ${items.length} portraits` : "Add portrait"}
+            {items.length > 1 ? t("Add {n} portraits", { n: items.length }) : t("Add portrait")}
           </button>
         </div>
       </div>

@@ -1,3 +1,5 @@
+import { pluralS } from "../i18n";
+import { t as tr } from "../i18n";
 import { useMemo, useState } from "react";
 import { AGE_LABEL, type Age } from "../avatarLibrary";
 import { useApp } from "../ctx";
@@ -84,7 +86,7 @@ export default function Presets() {
     if (file.size > 1_000_000) return toast("That file is too large to be a preset file.", true);
     const r = importPresets(await file.text(), new Set(all.map((p) => p.id)));
     if (r.presets.length) update(addCustom(state, r.presets));
-    toast(`${r.presets.length} preset${r.presets.length === 1 ? "" : "s"} imported${r.skipped.length ? `, ${r.skipped.length} skipped (${r.skipped[0]!.reason})` : ""}.`, r.presets.length === 0);
+    toast(`${r.presets.length} preset${r.presets.length === 1 ? "" : pluralS} imported${r.skipped.length ? `, ${r.skipped.length} skipped (${r.skipped[0]!.reason})` : ""}.`, r.presets.length === 0);
   };
 
   const card = (p: VoicePreset) => (
@@ -123,49 +125,49 @@ export default function Presets() {
   return (
     <section className="presets">
       <div>
-        <h1>Voice presets</h1>
-        <p className="lede">Pick the kind of character you need. A preset describes a voice and how it acts; it carries no audio of its own. Pair it with a voice you have to hear it.</p>
+        <h1>{tr("Voice presets")}</h1>
+        <p className="lede">{tr("Pick the kind of character you need. A preset describes a voice and how it acts; it carries no audio of its own. Pair it with a voice you have to hear it.")}</p>
       </div>
 
       <div className="row wrap preset-bar">
-        <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search: noir, child, Nigerian, narrator…" aria-label="Search presets" />
-        <button className="sm" aria-pressed={advanced} onClick={() => setAdvanced((a) => !a)}>{advanced ? "Hide filters" : "Advanced filters"}</button>
-        <button className="sm" aria-pressed={favOnly} onClick={() => setFavOnly((f) => !f)}>★ Favorites{state.favorites.length ? ` (${state.favorites.length})` : ""}</button>
+        <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={tr("Search: noir, child, Nigerian, narrator…")} aria-label={tr("Search presets")} />
+        <button className="sm" aria-pressed={advanced} onClick={() => setAdvanced((a) => !a)}>{advanced ? tr("Hide filters") : tr("Advanced filters")}</button>
+        <button className="sm" aria-pressed={favOnly} onClick={() => setFavOnly((f) => !f)}>{tr("★ Favorites")}{state.favorites.length ? ` (${state.favorites.length})` : ""}</button>
         <span className="grow" />
-        <label className="sm ghost file-btn">Import<input type="file" accept="application/json,.json" hidden onChange={(e) => { void doImport(e.target.files?.[0]); e.target.value = ""; }} /></label>
-        <button className="sm ghost" onClick={() => doExport(state.custom.length ? state.custom : filterPresets(all, {}), state.custom.length ? "my-voice-presets.json" : "voice-presets.json")} title={state.custom.length ? "Export the presets you made or imported" : "Export every preset"}>Export</button>
+        <label className="sm ghost file-btn">{tr("Import")}<input type="file" accept="application/json,.json" hidden onChange={(e) => { void doImport(e.target.files?.[0]); e.target.value = ""; }} /></label>
+        <button className="sm ghost" onClick={() => doExport(state.custom.length ? state.custom : filterPresets(all, {}), state.custom.length ? "my-voice-presets.json" : "voice-presets.json")} title={state.custom.length ? tr("Export the presets you made or imported") : tr("Export every preset")}>{tr("Export")}</button>
       </div>
 
       {advanced && (
-        <div className="row wrap preset-filters" role="group" aria-label="Filters">
-          <label>Age<select value={age} onChange={(e) => setAge(e.target.value as Age | "")}><option value="">Any</option>{(Object.keys(AGE_LABEL) as Age[]).map((a) => <option key={a} value={a}>{AGE_LABEL[a]}</option>)}</select></label>
-          <label>Presentation<select value={gender} onChange={(e) => setGender(e.target.value as Gender | "")}><option value="">Any</option><option value="female">Female</option><option value="male">Male</option><option value="nonbinary">Nonbinary</option></select></label>
-          <label>Accent review<select value={quality} onChange={(e) => setQuality(e.target.value as AccentQuality | "")}><option value="">Any</option>{ACCENT_QUALITY.map((q) => <option key={q} value={q}>{ACCENT_QUALITY_LABEL[q]}</option>)}</select></label>
-          <label className="check"><input type="checkbox" checked={readyOnly} onChange={(e) => setReadyOnly(e.target.checked)} /> Only presets I can hear now</label>
+        <div className="row wrap preset-filters" role="group" aria-label={tr("Filters")}>
+          <label>{tr("Age")}<select value={age} onChange={(e) => setAge(e.target.value as Age | "")}><option value="">{tr("Any")}</option>{(Object.keys(AGE_LABEL) as Age[]).map((a) => <option key={a} value={a}>{tr(AGE_LABEL[a])}</option>)}</select></label>
+          <label>{tr("Presentation")}<select value={gender} onChange={(e) => setGender(e.target.value as Gender | "")}><option value="">{tr("Any")}</option><option value="female">{tr("Female")}</option><option value="male">{tr("Male")}</option><option value="nonbinary">{tr("Nonbinary")}</option></select></label>
+          <label>{tr("Accent review")}<select value={quality} onChange={(e) => setQuality(e.target.value as AccentQuality | "")}><option value="">{tr("Any")}</option>{ACCENT_QUALITY.map((q) => <option key={q} value={q}>{tr(ACCENT_QUALITY_LABEL[q])}</option>)}</select></label>
+          <label className="check"><input type="checkbox" checked={readyOnly} onChange={(e) => setReadyOnly(e.target.checked)} />{" "}{tr("Only presets I can hear now")}</label>
         </div>
       )}
 
       {genre !== null && !query && (
-        <div className="row"><button className="sm ghost" onClick={() => setGenre(null)}>← All genres</button><h2 className="grow">{GENRE_LABEL[genre]}</h2></div>
+        <div className="row"><button className="sm ghost" onClick={() => setGenre(null)}>{tr("← All genres")}</button><h2 className="grow">{tr(GENRE_LABEL[genre])}</h2></div>
       )}
 
       {!browsing && (
         <>
-          <h2>Start with a genre</h2>
+          <h2>{tr("Start with a genre")}</h2>
           <div className="genre-grid">
             {GENRES.map((g) => (
               <button key={g} className="genre-tile" style={{ "--g": GENRE_HUE[g] } as React.CSSProperties} onClick={() => setGenre(g)}>
                 <span className="genre-icon"><GenreIcon genre={g} /></span>
                 <span className="genre-text">
-                  <strong>{GENRE_LABEL[g]}</strong>
-                  <span className="genre-count">{all.filter((p) => p.genre === g).length} presets</span>
+                  <strong>{tr(GENRE_LABEL[g])}</strong>
+                  <span className="genre-count">{all.filter((p) => p.genre === g).length}{" "}{tr("presets")}</span>
                 </span>
               </button>
             ))}
           </div>
           {state.recent.length > 0 && (
             <>
-              <h2>Recently used</h2>
+              <h2>{tr("Recently used")}</h2>
               <div className="grid preset-grid">{state.recent.map((id) => byId.get(id)).filter((p): p is VoicePreset => !!p).slice(0, 6).map(card)}</div>
             </>
           )}
@@ -173,7 +175,7 @@ export default function Presets() {
       )}
 
       {browsing && (list.length === 0
-        ? <Empty title="Nothing matches" action={<button className="sm" onClick={() => { setQuery(""); setGenre(null); setAge(""); setGender(""); setQuality(""); setReadyOnly(false); setFavOnly(false); }}>Clear filters</button>}>{readyOnly ? "No preset can be heard with the voices and engines you have now. Turn off “Only presets I can hear now” to see them all." : "Try fewer words or another genre."}</Empty>
+        ? <Empty title={tr("Nothing matches")} action={<button className="sm" onClick={() => { setQuery(""); setGenre(null); setAge(""); setGender(""); setQuality(""); setReadyOnly(false); setFavOnly(false); }}>{tr("Clear filters")}</button>}>{readyOnly ? tr("No preset can be heard with the voices and engines you have now. Turn off “Only presets I can hear now” to see them all.") : tr("Try fewer words or another genre.")}</Empty>
         : <div className="grid preset-grid" aria-live="polite">{list.map(card)}</div>)}
 
       {compare.length > 0 && <CompareTable faceOf={(id) => faceOf(id)?.src} presets={compare.map((id) => byId.get(id)).filter((p): p is VoicePreset => !!p)} ready={ready} libraryEngines={libraryEngines} onClose={() => setCompare([])} />}
@@ -188,7 +190,7 @@ export default function Presets() {
             onSave={(r) => saveReview(addReview(reviews, r))}
             onClose={() => setTesting(null)}
             onExport={() => { const url = URL.createObjectURL(new Blob([exportReviews(reviews)], { type: "application/json" })); const a = document.createElement("a"); a.href = url; a.download = "accent-reviews.json"; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); }}
-            onImport={(f) => { void f.text().then((txt) => { const r = importReviews(txt); let next = reviews; for (const x of r.reviews) next = addReview(next, x); saveReview(next); toast(`${r.reviews.length} review${r.reviews.length === 1 ? "" : "s"} imported${r.skipped ? `, ${r.skipped} skipped` : ""}. They count as community reviews at most.`, r.reviews.length === 0); }); }}
+            onImport={(f) => { void f.text().then((txt) => { const r = importReviews(txt); let next = reviews; for (const x of r.reviews) next = addReview(next, x); saveReview(next); toast(`${r.reviews.length} review${r.reviews.length === 1 ? "" : pluralS} imported${r.skipped ? `, ${r.skipped} skipped` : ""}. They count as community reviews at most.`, r.reviews.length === 0); }); }}
           />
         );
       })()}
@@ -220,7 +222,7 @@ export default function Presets() {
 
 function statusOf(p: VoicePreset, ready: Engine[], libraryEngines: Engine[]) {
   const r = readiness(p, ready, libraryEngines);
-  return r.state === "ready" ? { cls: "ok", label: "Ready to hear" } : r.state === "needs_voice" ? { cls: "warn", label: "Requires voice selection" } : { cls: "warn", label: "Needs an engine" };
+  return r.state === "ready" ? { cls: "ok", label: tr("Ready to hear") } : r.state === "needs_voice" ? { cls: "warn", label: tr("Requires voice selection") } : { cls: "warn", label: tr("Needs an engine") };
 }
 
 function PresetFace({ src, name, size = 56 }: { src?: string; name: string; size?: number }) {
@@ -254,77 +256,77 @@ function PresetCard(props: {
         <PresetFace src={props.face} name={p.name} />
         <div className="grow">
           <h3>{p.name}</h3>
-          <div className="muted small">{GENRE_LABEL[p.genre]} · {p.language} · {p.ageRange.map((a) => AGE_LABEL[a]).join(", ")}{p.availability !== "starter" ? ` · ${p.availability}` : ""}</div>
+          <div className="muted small">{tr(GENRE_LABEL[p.genre])} · {p.language} · {p.ageRange.map((a) => AGE_LABEL[a]).join(", ")}{p.availability !== "starter" ? ` · ${p.availability}` : ""}</div>
         </div>
-        <button className="sm ghost" aria-pressed={props.favorite} aria-label={props.favorite ? `Remove ${p.name} from favorites` : `Add ${p.name} to favorites`} onClick={props.onFavorite}>{props.favorite ? "★" : "☆"}</button>
+        <button className="sm ghost" aria-pressed={props.favorite} aria-label={props.favorite ? tr("Remove {name} from favorites", { name: p.name }) : tr("Add {name} to favorites", { name: p.name })} onClick={props.onFavorite}>{props.favorite ? "★" : "☆"}</button>
       </header>
       <p className="preset-desc">{p.description}</p>
       <div className="row wrap preset-tags">
-        <span className="badge" title={ACCENT_QUALITY_LABEL[p.accent.quality]}>{p.accent.label}</span>
-        {(quality === "experimental" || quality === "unsupported") && <span className="badge warn" title={props.test && chosen ? earnedQuality(props.reviews, props.test.id, chosen.provider, chosen.name, p.accent.quality).because : "The accent is not yet reliable on this voice. Listen before you rely on it."}>{ACCENT_QUALITY_LABEL[quality]}</span>}
-        <span className={`badge ${st.cls} status`}>{st.label}</span>
+        <span className="badge" title={tr(ACCENT_QUALITY_LABEL[p.accent.quality])}>{tr(p.accent.label)}</span>
+        {(quality === "experimental" || quality === "unsupported") && <span className="badge warn" title={props.test && chosen ? earnedQuality(props.reviews, props.test.id, chosen.provider, chosen.name, p.accent.quality).because : tr("The accent is not yet reliable on this voice. Listen before you rely on it.")}>{tr(ACCENT_QUALITY_LABEL[quality])}</span>}
+        <span className={`badge ${st.cls} status`}>{tr(st.label)}</span>
       </div>
       {r.state === "ready" && voices.length > 0 && (
-        <label className="small preset-voice">Hear with
-          <select value={chosen?.id ?? ""} onChange={(e) => props.onVoice(e.target.value)} aria-label={`Voice to hear ${p.name} with`}>
-            {!chosen && <option value="">None of your voices fit: choose one anyway, or add a matching voice</option>}
+        <label className="small preset-voice">{tr("Hear with")}
+          <select value={chosen?.id ?? ""} onChange={(e) => props.onVoice(e.target.value)} aria-label={tr("Voice to hear {name} with", { name: p.name })}>
+            {!chosen && <option value="">{tr("None of your voices fit: choose one anyway, or add a matching voice")}</option>}
             {(["good", "partial", "poor"] as const).map((f) => {
               const group = ranked.filter((x) => (f === "poor" ? x.fit === "poor" : x.fit === f));
-              return group.length ? <optgroup key={f} label={f === "poor" ? "Does not fit this preset (different gender, age or language)" : f === "good" ? "Fits this preset" : "Could fit (not enough is known)"}>{group.map((x) => <option key={x.voice.id} value={x.voice.id}>{x.voice.name}</option>)}</optgroup> : null;
+              return group.length ? <optgroup key={f} label={f === "poor" ? tr("Does not fit this preset (different gender, age or language)") : f === "good" ? tr("Fits this preset") : tr("Could fit (not enough is known)")}>{group.map((x) => <option key={x.voice.id} value={x.voice.id}>{x.voice.name}</option>)}</optgroup> : null;
             })}
           </select>
         </label>
       )}
       {r.state === "ready" && chosen && chosenFit && (
         <div className={chosenFit.fit === "poor" ? "small warn-text" : chosenFit.fit === "good" ? "small fit-ok" : "muted small"} role="status">
-          {chosenFit.fit === "good" ? "✓ Fits this preset" : chosenFit.notes.length ? `${chosenFit.notes.join(" ")} It will play, but will not sound like the character.` : "Not enough is known about this voice to say if it fits."}
-          {noFit ? " None of your voices fit this preset. Add a matching voice in Voices." : ""}
+          {chosenFit.fit === "good" ? tr("✓ Fits this preset") : chosenFit.notes.length ? tr("{n} It will play, but will not sound like the character.", { n: chosenFit.notes.join(" ") }) : tr("Not enough is known about this voice to say if it fits.")}
+          {noFit ? tr(" None of your voices fit this preset. Add a matching voice in Voices.") : ""}
         </div>
       )}
       {r.state === "ready" && chosen && (p.gender === "male" || p.gender === "female") && !voiceGender(chosen) && (
-        <div className="small warn-text" role="group" aria-label={`Say whether ${chosen.name} is a male or female voice`}>
-          Is {chosen.name} a male or female voice?{" "}
-          <button className="sm" onClick={() => props.onTag(chosen, "male")}>Male</button>{" "}
-          <button className="sm" onClick={() => props.onTag(chosen, "female")}>Female</button>
+        <div className="small warn-text" role="group" aria-label={tr("Say whether {name} is a male or female voice", { name: chosen.name })}>
+          {tr("Is {name} a male or female voice?", { name: chosen.name })}{" "}
+          <button className="sm" onClick={() => props.onTag(chosen, "male")}>{tr("Male")}</button>{" "}
+          <button className="sm" onClick={() => props.onTag(chosen, "female")}>{tr("Female")}</button>
         </div>
       )}
-      {r.state === "ready" && !chosen && voices.length > 0 && <div className="small warn-text" role="status">No voice in your library fits this preset (gender, age or language). Add a matching voice in Voices.</div>}
+      {r.state === "ready" && !chosen && voices.length > 0 && <div className="small warn-text" role="status">{tr("No voice in your library fits this preset (gender, age or language). Add a matching voice in Voices.")}</div>}
       <div className="row wrap preset-actions">
         {r.state === "ready" && chosen
           ? (standIn && !isLocalVoice(chosen)
             ? (<>
-              <PlayButton label={props.localFirst ? "Audition (free)" : "Free preview"} get={() => props.onAuditionLocal(standIn!)} />
-              <PlayButton label={props.localFirst ? "Real voice (credits)" : "Audition"} get={() => props.onAudition(chosen)} />
+              <PlayButton label={props.localFirst ? tr("Audition (free)") : tr("Free preview")} get={() => props.onAuditionLocal(standIn!)} />
+              <PlayButton label={props.localFirst ? tr("Real voice (credits)") : tr("Audition")} get={() => props.onAudition(chosen)} />
             </>)
-            : <PlayButton label="Audition" get={() => props.onAudition(chosen)} />)
+            : <PlayButton label={tr("Audition")} get={() => props.onAudition(chosen)} />)
           : r.state === "needs_voice"
-            ? <button className="sm" onClick={() => props.go("voices")}>Pick a voice</button>
-            : <button className="sm" onClick={() => props.go("models")}>Set up an engine</button>}
+            ? <button className="sm" onClick={() => props.go("voices")}>{tr("Pick a voice")}</button>
+            : <button className="sm" onClick={() => props.go("models")}>{tr("Set up an engine")}</button>}
         <span className="spacer" />
-        <button className="sm primary" onClick={props.onCast}>Add to Cast</button>
+        <button className="sm primary" onClick={props.onCast}>{tr("Add to Cast")}</button>
       </div>
       <details className="preset-more">
-        <summary>More</summary>
+        <summary>{tr("More")}</summary>
         <div className="stack">
-          <div className="muted small">Works on: {engines.length ? engines.map(engineLabel).join(", ") : "no engine"}</div>
+          <div className="muted small">{tr("Works on:")}{" "}{engines.length ? engines.map(engineLabel).join(", ") : tr("no engine")}</div>
           {r.state === "ready" && chosen && !isLocalVoice(chosen) && localRanked.length > 0 && (
-            <label className="small">Free preview voice
-              <select value={standIn?.id ?? ""} onChange={(e) => props.onStandIn(e.target.value)} aria-label={`Local voice for the free preview of ${p.name}`}>
-                {!standIn && <option value="">None of your free voices fit this preset</option>}
-                {localRanked.map((x) => <option key={x.voice.id} value={x.voice.id}>{x.voice.name}{x.fit === "poor" ? " (different gender or age)" : ""}</option>)}
+            <label className="small">{tr("Free preview voice")}
+              <select value={standIn?.id ?? ""} onChange={(e) => props.onStandIn(e.target.value)} aria-label={tr("Local voice for the free preview of {name}", { name: p.name })}>
+                {!standIn && <option value="">{tr("None of your free voices fit this preset")}</option>}
+                {localRanked.map((x) => <option key={x.voice.id} value={x.voice.id}>{x.voice.name}{x.fit === "poor" ? tr(" (different gender or age)") : ""}</option>)}
               </select>
             </label>
           )}
-          {r.state === "ready" && chosen && standIn && !isLocalVoice(chosen) && <div className="muted small">The free preview is {standIn.name}, a plain read on this PC. It does not sound like {chosen.name}.</div>}
+          {r.state === "ready" && chosen && standIn && !isLocalVoice(chosen) && <div className="muted small">{tr("The free preview is {name}, a plain read on this PC. It does not sound like {name2}.", { name: standIn.name, name2: chosen.name })}</div>}
           {r.state === "ready" && chosen && (() => {
             const a = auditionPlan(p, chosen, props.inworldModel);
-            return <div className="muted small">{a.directed ? "The audition reads “" + p.audition + "” with this preset's acting direction." : "The audition reads “" + p.audition + "” as a plain read."} {a.notSent.length ? "Not sent: " + a.notSent.join("; ") + "." : ""} Cloud voices ask before they spend.</div>;
+            return <div className="muted small">{a.directed ? "The audition reads “" + p.audition + "” with this preset's acting direction." : "The audition reads “" + p.audition + "” as a plain read."} {a.notSent.length ? "Not sent: " + a.notSent.join("; ") + "." : ""}{" "}{tr("Cloud voices ask before they spend.")}</div>;
           })()}
           <div className="row wrap">
-            <button className="sm" aria-pressed={props.comparing} onClick={props.onCompare}>{props.comparing ? "Comparing" : "Compare"}</button>
-            {props.test && <button className="sm ghost" onClick={props.onTest}>Listening test for this accent</button>}
-            <button className="sm ghost" onClick={props.onDuplicate}>Duplicate to edit</button>
-            {props.onRemove && <button className="sm ghost" onClick={props.onRemove}>Remove this preset</button>}
+            <button className="sm" aria-pressed={props.comparing} onClick={props.onCompare}>{props.comparing ? tr("Comparing") : tr("Compare")}</button>
+            {props.test && <button className="sm ghost" onClick={props.onTest}>{tr("Listening test for this accent")}</button>}
+            <button className="sm ghost" onClick={props.onDuplicate}>{tr("Duplicate to edit")}</button>
+            {props.onRemove && <button className="sm ghost" onClick={props.onRemove}>{tr("Remove this preset")}</button>}
           </div>
         </div>
       </details>
@@ -344,15 +346,15 @@ function CompareTable({ presets, ready, libraryEngines, onClose, faceOf }: { pre
     ["Status", (p) => statusOf(p, ready, libraryEngines).label],
   ];
   return (
-    <div className="card lit compare" role="region" aria-label="Compare presets">
-      <div className="row between"><h2>Compare</h2><button className="sm ghost" onClick={onClose}>Clear</button></div>
+    <div className="card lit compare" role="region" aria-label={tr("Compare presets")}>
+      <div className="row between"><h2>{tr("Compare")}</h2><button className="sm ghost" onClick={onClose}>{tr("Clear")}</button></div>
       <div className="table-wrap">
         <table>
-          <thead><tr><th scope="col"><span className="sr-only">Property</span></th>{presets.map((p) => <th key={p.id} scope="col"><PresetFace src={faceOf(p.id)} name={p.name} size={40} /> {p.name}</th>)}</tr></thead>
-          <tbody>{rows.map(([label, f]) => <tr key={label}><th scope="row">{label}</th>{presets.map((p) => <td key={p.id}>{f(p)}</td>)}</tr>)}</tbody>
+          <thead><tr><th scope="col"><span className="sr-only">{tr("Property")}</span></th>{presets.map((p) => <th key={p.id} scope="col"><PresetFace src={faceOf(p.id)} name={p.name} size={40} /> {p.name}</th>)}</tr></thead>
+          <tbody>{rows.map(([label, f]) => <tr key={label}><th scope="row">{tr(label)}</th>{presets.map((p) => <td key={p.id}>{f(p)}</td>)}</tr>)}</tbody>
         </table>
       </div>
-      {presets.length < 2 && <p className="muted small">Add another preset with Compare to see them side by side.</p>}
+      {presets.length < 2 && <p className="muted small">{tr("Add another preset with Compare to see them side by side.")}</p>}
     </div>
   );
 }
@@ -367,31 +369,31 @@ function CastPanel({ preset, face, characters, voices, hasProject, initialVoice,
   const character = project?.characters.find((c) => c.id === who);
   const preview = character ? applyPreset(character, preset, { ...(voice ? { voice } : {}), replace, ...(face ? { avatarId: "preview" } : {}) }) : null;
   return (
-    <div className="card lit cast-panel" role="region" aria-label={`Add ${preset.name} to the cast`}>
-      <div className="row between"><span className="row"><PresetFace src={face} name={preset.name} size={44} /><h2>Add “{preset.name}” to the cast</h2></span><button className="sm ghost" onClick={onClose}>Close</button></div>
+    <div className="card lit cast-panel" role="region" aria-label={tr("Add {name} to the cast", { name: preset.name })}>
+      <div className="row between"><span className="row"><PresetFace src={face} name={preset.name} size={44} /><h2>{tr("Add “{name}” to the cast", { name: preset.name })}</h2></span><button className="sm ghost" onClick={onClose}>{tr("Close")}</button></div>
       {!hasProject ? (
-        <Note kind="warn">Open a project first. <button className="sm" onClick={() => go("home")}>Open Projects</button></Note>
+        <Note kind="warn">{tr("Open a project first.")}{" "}<button className="sm" onClick={() => go("home")}>{tr("Open Projects")}</button></Note>
       ) : characters.length === 0 ? (
-        <Note kind="warn">This project has no speaking characters yet. <button className="sm" onClick={() => go("write")}>Write the script</button></Note>
+        <Note kind="warn">{tr("This project has no speaking characters yet.")}{" "}<button className="sm" onClick={() => go("write")}>{tr("Write the script")}</button></Note>
       ) : (
         <>
           <div className="row wrap">
-            <label>Character<select value={who} onChange={(e) => setWho(e.target.value)}>{characters.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
-            <label>Voice<select value={voiceId} onChange={(e) => setVoiceId(e.target.value)}>
-              <option value="">Decide later</option>
-              {ranked.map((x) => <option key={x.voice.id} value={x.voice.id}>{x.fit === "poor" ? "✗ " : x.fit === "good" ? "✓ " : ""}{x.voice.name} ({engineLabel(x.voice.provider)}){x.fit === "poor" ? " - does not fit" : ""}</option>)}
+            <label>{tr("Character")}<select value={who} onChange={(e) => setWho(e.target.value)}>{characters.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
+            <label>{tr("Voice")}<select value={voiceId} onChange={(e) => setVoiceId(e.target.value)}>
+              <option value="">{tr("Decide later")}</option>
+              {ranked.map((x) => <option key={x.voice.id} value={x.voice.id}>{x.fit === "poor" ? "✗ " : x.fit === "good" ? "✓ " : ""}{x.voice.name} ({engineLabel(x.voice.provider)}){x.fit === "poor" ? tr(" - does not fit") : ""}</option>)}
             </select></label>
-            <label className="check"><input type="checkbox" checked={replace} onChange={(e) => setReplace(e.target.checked)} /> Replace what is already in the profile</label>
+            <label className="check"><input type="checkbox" checked={replace} onChange={(e) => setReplace(e.target.checked)} />{" "}{tr("Replace what is already in the profile")}</label>
           </div>
-          {voices.length === 0 && <Note>No voice in your library works with this preset yet. You can still apply the profile now and pick a voice later. <button className="sm" onClick={() => go("voices")}>Open Voices</button></Note>}
+          {voices.length === 0 && <Note>{tr("No voice in your library works with this preset yet. You can still apply the profile now and pick a voice later.")}{" "}<button className="sm" onClick={() => go("voices")}>{tr("Open Voices")}</button></Note>}
           {preview && (
             <div className="small" aria-live="polite">
-              <div>Will fill in: {preview.filled.length ? preview.filled.join(", ") : "nothing new"}.</div>
-              {preview.kept.length > 0 && <div className="muted">Kept as you wrote it: {preview.kept.join(", ")}.</div>}
+              <div>{tr("Will fill in:")}{" "}{preview.filled.length ? preview.filled.join(", ") : tr("nothing new")}.</div>
+              {preview.kept.length > 0 && <div className="muted">{tr("Kept as you wrote it:")}{" "}{preview.kept.join(", ")}.</div>}
               {preview.warnings.map((w) => <Note key={w} kind="warn">{w}</Note>)}
             </div>
           )}
-          <div className="row"><button className="primary" disabled={!who} onClick={() => onApply(who, voice, replace)}>Apply to character</button><span className="muted small">You can undo this. Nothing is generated and nothing is spent.</span></div>
+          <div className="row"><button className="primary" disabled={!who} onClick={() => onApply(who, voice, replace)}>{tr("Apply to character")}</button><span className="muted small">{tr("You can undo this. Nothing is generated and nothing is spent.")}</span></div>
         </>
       )}
     </div>

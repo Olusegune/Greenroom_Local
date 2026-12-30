@@ -187,7 +187,7 @@ fn make_clip(root: &std::path::Path, models: &std::path::Path, req: ClipReq) -> 
         "local" => local::server_speak(&server_cfg(root), text, &voice, req.speed.unwrap_or(1.0)),
         "chatterbox" => chatterbox_speak(root, models, text, &voice, req.language.as_deref().unwrap_or("en")),
         "kokoro" => kokoro_speak(root, text, &voice, req.speed.unwrap_or(1.0)),
-        "qwen" => qwen_speak(root, text, &voice),
+        "qwen" => qwen_speak(root, text, &voice, req.language.as_deref()),
         "wazobia" => wazobia_speak(root, models, text, &voice, req.language.as_deref().unwrap_or("en")),
         "inworld" => Ok(inworld_client()?.speak(text, &voice, req.model.as_deref().unwrap_or("inworld-tts-2"), inworld::SpeechOpts { rate: req.speed, delivery: req.delivery.as_deref(), language: req.language.as_deref() })?.audio),
         p @ ("voicekiller" | "voicekiller-clone") => voicekiller_client()?.speak(text, &voice, req.instructions.as_deref(), p == "voicekiller-clone"),
@@ -577,7 +577,16 @@ fn qwen_locked(root: &std::path::Path, voice: &str) -> bool {
     qwen_voice_description(voice).is_some() && qwen_base_marker(root).is_file() && qwen_ref_wav(root, voice).is_file()
 }
 
-fn qwen_speak(root: &std::path::Path, text: &str, voice: &str) -> Result<Vec<u8>, String> {
+/// The languages the Qwen3-TTS README names (checked 2026-12-30). Anything else is spoken as English, as before.
+fn qwen_language(code: Option<&str>) -> &'static str {
+    match code {
+        Some("zh") => "Chinese", Some("ja") => "Japanese", Some("ko") => "Korean", Some("de") => "German", Some("fr") => "French",
+        Some("ru") => "Russian", Some("pt") => "Portuguese", Some("es") => "Spanish", Some("it") => "Italian", _ => "English",
+    }
+}
+
+fn qwen_speak(root: &std::path::Path, text: &str, voice: &str, language: Option<&str>) -> Result<Vec<u8>, String> {
+    let language = qwen_language(language);
     use std::io::Write;
     use std::process::{Command, Stdio};
     static GENERATION: Mutex<()> = Mutex::new(());
@@ -601,9 +610,9 @@ fn qwen_speak(root: &std::path::Path, text: &str, voice: &str) -> Result<Vec<u8>
     // (the first download) the one-shot worker below does the downloading. If the warm worker cannot start, the one-shot still works.
     if qwen_weights_marker(root).is_file() {
         let request = if qwen_locked(root, voice) {
-            serde_json::json!({"op": "clone", "text": text, "language": "English", "base_model": QWEN_BASE, "ref_path": ref_path, "ref_text": ref_text, "seed": seed})
+            serde_json::json!({"op": "clone", "text": text, "language": language, "base_model": QWEN_BASE, "ref_path": ref_path, "ref_text": ref_text, "seed": seed})
         } else {
-            serde_json::json!({"op": "design", "text": text, "instruct": instruct, "language": "English", "model": QWEN_MODEL, "seed": seed})
+            serde_json::json!({"op": "design", "text": text, "instruct": instruct, "language": language, "model": QWEN_MODEL, "seed": seed})
         };
         let log = setup_check::log_path(root).with_file_name("qwen-server.log");
         match qwen_warm::speak(&python, include_str!("../../../runtime/qwen_server.py"), &qwen_dir(root).join("hf"), &log, &request, std::time::Duration::from_secs(1500)) {
@@ -620,7 +629,7 @@ fn qwen_speak(root: &std::path::Path, text: &str, voice: &str) -> Result<Vec<u8>
     cmd.args(["-c", include_str!("../../../runtime/qwen_once.py")]).env("HF_HOME", qwen_dir(root).join("hf")).env("HF_HUB_DOWNLOAD_TIMEOUT", "60").stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::piped());
     #[cfg(windows)] { use std::os::windows::process::CommandExt; cmd.creation_flags(0x08000000); }
     let mut child = cmd.spawn().map_err(|_| "Could not start the Qwen3-TTS runtime.")?;
-    let input = serde_json::json!({"text": text, "instruct": instruct, "language": "English", "model": QWEN_MODEL});
+    let input = serde_json::json!({"text": text, "instruct": instruct, "language": language, "model": QWEN_MODEL});
     child.stdin.take().ok_or("Could not send text to Qwen3-TTS.")?.write_all(input.to_string().as_bytes()).map_err(|_| "Could not send text to Qwen3-TTS.")?;
     let output = child.wait_with_output().map_err(|_| "Qwen3-TTS stopped unexpectedly.")?;
     if !output.status.success() || !output.stdout.starts_with(b"RIFF") {
@@ -641,7 +650,7 @@ fn qwen_status(root: &std::path::Path) -> LocalRuntimeStatus {
 /// One short line through Qwen3-TTS. The first run downloads the model, so this is the download step and the proof.
 fn qwen_prefetch_blocking(root: &std::path::Path) -> Result<LocalRuntimeStatus, String> {
     if !managed_runtime_status(root, "qwen", QWEN_CHECK).installed { return Err("Install the Qwen3-TTS runtime first.".into()); }
-    let audio = qwen_speak(root, "Hello. This is a test of the local voice.", "qwen-warm-narrator")?;
+    let audio = qwen_speak(root, "Hello. This is a test of the local voice.", "qwen-warm-narrator", None)?;
     if audio.len() < 2000 { return Err("Qwen3-TTS returned almost no audio. Try Set up again.".into()); }
     crate::store::atomic_write(&qwen_weights_marker(root), QWEN_MODEL.as_bytes())?;
     Ok(qwen_status(root))
@@ -2476,9 +2485,9 @@ mod qwen_tests {
         assert!(qwen_voice_description("qwen-warm-narrator").is_some());
         for bad in ["", "../evil", "qwen-", "af_heart", "qwen-warm-narrator.pt"] { assert!(qwen_voice_description(bad).is_none(), "{bad}"); }
         let tmp = std::env::temp_dir();
-        assert!(qwen_speak(&tmp, "hi", "../evil").unwrap_err().contains("not available"));
-        assert!(qwen_speak(&tmp, "hi", "qwen-warm-narrator").unwrap_err().contains("not installed"));
-        assert!(qwen_speak(&tmp, &"x".repeat(601), "qwen-warm-narrator").unwrap_err().contains("600"));
+        assert!(qwen_speak(&tmp, "hi", "../evil", None).unwrap_err().contains("not available"));
+        assert!(qwen_speak(&tmp, "hi", "qwen-warm-narrator", None).unwrap_err().contains("not installed"));
+        assert!(qwen_speak(&tmp, &"x".repeat(601), "qwen-warm-narrator", None).unwrap_err().contains("600"));
     }
     /// Real: GPU check, Base model download, reference clips, locked lines. Downloads several GB, so it only runs when asked.
     #[test]
@@ -2514,7 +2523,7 @@ mod qwen_tests {
                 println!("preview {i}: {} {:.1}s locked={}", p.generated_voice_id, p.seconds, qwen_locked(&root, &p.generated_voice_id));
             }
             let first = &previews[0].generated_voice_id;
-            let line = qwen_speak(&root, "Good evening. I do hope you are well.", first).expect("speak with designed voice");
+            let line = qwen_speak(&root, "Good evening. I do hope you are well.", first, None).expect("speak with designed voice");
             std::fs::write(out.join("designed_spoken.wav"), &line).unwrap();
             println!("spoke a new line with the designed voice: {} bytes", line.len());
             qwen_warm::stop();
@@ -2525,7 +2534,7 @@ mod qwen_tests {
             for (name, v) in [("warm", "qwen-warm-narrator"), ("gravel", "qwen-gravel-man")] {
                 for (i, t) in texts.iter().enumerate() {
                     let t0 = std::time::Instant::now();
-                    let wav = qwen_speak(&root, t, v).expect(v);
+                    let wav = qwen_speak(&root, t, v, None).expect(v);
                     std::fs::write(out.join(format!("qwen{tag}_{name}_{i}.wav")), &wav).unwrap();
                     println!("{v} line {i}: {:?} (locked: {})", t0.elapsed(), qwen_locked(&root, v));
                 }
@@ -2542,12 +2551,12 @@ mod qwen_tests {
         std::fs::create_dir_all(&qd).unwrap();
         let id = "qwen-design-0a1b2c3d";
         // Not made yet: not a voice.
-        assert!(qwen_speak(&tmp, "hi", id).unwrap_err().contains("not available"));
+        assert!(qwen_speak(&tmp, "hi", id, None).unwrap_err().contains("not available"));
         assert!(!qwen_locked(&tmp, id));
         let meta = qwen_design::Designed { description: "A 500 year old robot with a calm, slow voice".into(), seed: 5, text: "Good evening, I am glad that you could come.".into(), saved: true };
         qwen_design::write(&qd, id, &meta, b"RIFF").unwrap();
         // Made, but no runtime yet: it gets as far as the runtime check.
-        assert!(qwen_speak(&tmp, "hi", id).unwrap_err().contains("not installed"));
+        assert!(qwen_speak(&tmp, "hi", id, None).unwrap_err().contains("not installed"));
         // Locked to its own clip once the Base model is on this PC.
         assert!(!qwen_locked(&tmp, id));
         std::fs::write(qwen_base_marker(&tmp), b"x").unwrap();
@@ -2590,10 +2599,10 @@ mod qwen_tests {
     fn real_qwen_warm_second_line_is_faster() {
         let root = PathBuf::from(std::env::var("GREENROOM_REAL_ROOT").expect("GREENROOM_REAL_ROOT"));
         let t1 = std::time::Instant::now();
-        let a = qwen_speak(&root, "Good evening. I do hope you are well.", "qwen-gravel-man").expect("first");
+        let a = qwen_speak(&root, "Good evening. I do hope you are well.", "qwen-gravel-man", None).expect("first");
         let first = t1.elapsed();
         let t2 = std::time::Instant::now();
-        let b = qwen_speak(&root, "Good evening. I do hope you are well.", "qwen-gravel-man").expect("second");
+        let b = qwen_speak(&root, "Good evening. I do hope you are well.", "qwen-gravel-man", None).expect("second");
         let second = t2.elapsed();
         println!("first {first:?}, second {second:?}, same bytes with the same seed: {}", a == b);
         assert!(qwen_warm::running());
@@ -2625,7 +2634,7 @@ mod qwen_tests {
         assert!(s.model_ready);
         for v in ["qwen-warm-narrator", "qwen-gravel-man"] {
             let t1 = std::time::Instant::now();
-            let wav = qwen_speak(&root, "Good evening. I do hope you are well. Your soul is overdue.", v).expect(v);
+            let wav = qwen_speak(&root, "Good evening. I do hope you are well. Your soul is overdue.", v, None).expect(v);
             assert!(wav.starts_with(b"RIFF"));
             std::fs::write(out.join(format!("{v}.wav")), &wav).unwrap();
             println!("{v}: {} bytes in {:?}", wav.len(), t1.elapsed());

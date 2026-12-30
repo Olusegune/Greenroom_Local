@@ -1,3 +1,5 @@
+import { t as tr } from "../i18n";
+import { t } from "../i18n";
 import { AGE_CHOICES, HERITAGE_CHOICES } from "../avatarLibrary";
 import type { Character } from "../types";
 
@@ -13,34 +15,34 @@ export function CharacterLooks({ name, about, look, onChange }: { name: string; 
   return (
     <div className="stack" style={{ gap: 6 }}>
       <label className="field">
-        About {name}
-        <textarea rows={2} maxLength={300} value={about ?? ""} placeholder="For example: a stern grandmother in her sixties" onChange={(e) => onChange({ about: e.target.value || undefined })} />
+        {t("About")}{" "}{name}
+        <textarea rows={2} maxLength={300} value={about ?? ""} placeholder={t("For example: a stern grandmother in her sixties")} onChange={(e) => onChange({ about: e.target.value || undefined })} />
       </label>
       <div className="row wrap" style={{ gap: 8 }}>
         <label className="field" style={{ minWidth: 120 }}>
-          Gender
-          <select aria-label={`Gender of ${name}`} value={look?.gender ?? ""} onChange={(e) => set("gender", e.target.value)}>
-            <option value="">Not stated</option>
-            <option value="f">Woman or girl</option>
-            <option value="m">Man or boy</option>
+          {t("Gender")}
+          <select aria-label={t("Gender of {name}", { name: name })} value={look?.gender ?? ""} onChange={(e) => set("gender", e.target.value)}>
+            <option value="">{t("Not stated")}</option>
+            <option value="f">{t("Woman or girl")}</option>
+            <option value="m">{t("Man or boy")}</option>
           </select>
         </label>
         <label className="field" style={{ minWidth: 150 }}>
-          Age
-          <select aria-label={`Age of ${name}`} value={look?.age ?? ""} onChange={(e) => set("age", e.target.value)}>
+          {t("Age")}
+          <select aria-label={t("Age of {name}", { name: name })} value={look?.age ?? ""} onChange={(e) => set("age", e.target.value)}>
             {AGE_CHOICES.map((c) => (
               <option key={c.value} value={c.value}>
-                {c.label}
+                {tr(c.label)}
               </option>
             ))}
           </select>
         </label>
         <label className="field" style={{ minWidth: 190 }}>
-          Heritage
-          <select aria-label={`Heritage of ${name}`} value={look?.heritage ?? ""} onChange={(e) => set("heritage", e.target.value)}>
+          {t("Heritage")}
+          <select aria-label={t("Heritage of {name}", { name: name })} value={look?.heritage ?? ""} onChange={(e) => set("heritage", e.target.value)}>
             {HERITAGE_CHOICES.map((c) => (
               <option key={c.value} value={c.value}>
-                {c.label}
+                {tr(c.label)}
               </option>
             ))}
           </select>

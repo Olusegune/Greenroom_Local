@@ -1,3 +1,4 @@
+import { t as tr } from "./i18n";
 import { autoAvatar, customFaces, faceFor, readVoice, type VoiceMeta } from "./avatarLibrary";
 import { useAvatars } from "./avatarState";
 import { assignedFace, hintFor, metaFor, portraitFor } from "./portrait";
@@ -149,7 +150,7 @@ export function Avatar({ seed, gender, size = 64, label, hint, meta, own }: { se
   );
   const dark = "#2b1c18";
   return (
-    <svg className="avatar" width={size} height={size} viewBox="0 0 96 96" role={label ? "img" : undefined} aria-label={label} aria-hidden={label ? undefined : true}>
+    <svg className="avatar" width={size} height={size} viewBox="0 0 96 96" role={label ? "img" : undefined} aria-label={tr(label)} aria-hidden={label ? undefined : true}>
       <defs>
         <radialGradient id={id} cx="0.3" cy="0.2" r="1">
           <stop offset="0" stopColor={bgHi} />

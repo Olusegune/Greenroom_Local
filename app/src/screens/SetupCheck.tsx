@@ -1,3 +1,6 @@
+import { t as tr } from "../i18n";
+import { pluralS } from "../i18n";
+import { t } from "../i18n";
 import { useState } from "react";
 import { api, type SetupCheckItem } from "../api";
 import { useApp } from "../ctx";
@@ -36,21 +39,21 @@ export default function SetupCheck({ engine = "all", label = "Check my setup" }:
     <div className="stack setup-check" style={{ gap: 8 }}>
       <div className="row wrap" style={{ gap: 8 }}>
         <button className="sm" disabled={busy} onClick={() => void run()}>
-          {busy ? "Checking…" : label}
+          {busy ? t("Checking…") : t(label)}
         </button>
-        <button className="sm ghost" onClick={() => void copy()} title="Copies the checks and the end of the setup log. It never contains a key.">
-          Copy a report
+        <button className="sm ghost" onClick={() => void copy()} title={t("Copies the checks and the end of the setup log. It never contains a key.")}>
+          {t("Copy a report")}
         </button>
       </div>
       {items && (
         <div role="status" aria-live="polite">
           <p className={bad.length ? "small warn-text" : "small muted"} style={{ margin: "0 0 4px" }}>
-            {bad.length ? `${bad.length} thing${bad.length === 1 ? "" : "s"} could stop an install:` : "Everything the installers need looks fine."}
+            {bad.length ? t("{n} thing{n2} could stop an install:", { n: bad.length, n2: bad.length === 1 ? "" : pluralS }) : t("Everything the installers need looks fine.")}
           </p>
           <ul className="small" style={{ margin: 0, paddingLeft: 18 }}>
             {items.map((i) => (
               <li key={i.name} style={{ color: i.ok ? undefined : "var(--warn, #ffd28a)" }}>
-                <strong>{i.ok ? "✓" : "✗"} {i.name}</strong>: {i.detail}
+                <strong>{i.ok ? "✓" : "✗"} {i.name}</strong>: {tr(i.detail)}
                 {i.fix ? <> <span className="muted">{i.fix}</span></> : null}
               </li>
             ))}

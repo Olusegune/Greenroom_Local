@@ -1,3 +1,5 @@
+import { pluralS } from "../i18n";
+import { t as tr } from "../i18n";
 import { VoiceFace } from "../voiceMark";
 import { documentedGender } from "../castcall";
 import { pipergender } from "../avatarLibrary";
@@ -35,10 +37,10 @@ export default function Voices() {
   return (
     <section>
       <div>
-        <h1>Voices</h1>
-        <p className="lede">Your library of voices from every engine. Every character in any project picks from here.</p>
+        <h1>{tr("Voices")}</h1>
+        <p className="lede">{tr("Your library of voices from every engine. Every character in any project picks from here.")}</p>
       </div>
-      <Tabs<TabId> value={tab} onChange={setTab} items={[["mine", "My library"], ["cast", "Casting call"], ["find", "Find a voice"], ["design", "Design a voice"], ["clone", "Clone a voice"], ["accents", "Accent test"]]} />
+      <Tabs<TabId> value={tab} onChange={setTab} items={[["mine", tr("My library")], ["cast", tr("Casting call")], ["find", tr("Find a voice")], ["design", tr("Design a voice")], ["clone", tr("Clone a voice")], ["accents", tr("Accent test")]]} />
       {tab === "mine" && <Mine goFind={() => setTab("find")} />}
       {tab === "find" && <Find />}
       {tab === "cast" && <CastingCall onDesign={(description, line) => { setSeed({ description, line, n: Date.now() }); setTab("design"); }} />}
@@ -128,23 +130,23 @@ function Mine({ goFind }: { goFind: () => void }) {
   return (
     <>
       <div className="row wrap">
-        {chatterboxReady && <button onClick={() => add({ id: "chatterbox-default", name: "Chatterbox", provider: "chatterbox", source: "library", language: "English", accent: "", gender: "", notes: "Default local voice. Plain English speech; acting and cloning controls are not connected." })}>Add Chatterbox voice</button>}
+        {chatterboxReady && <button onClick={() => add({ id: "chatterbox-default", name: "Chatterbox", provider: "chatterbox", source: "library", language: "English", accent: "", gender: "", notes: "Default local voice. Plain English speech; acting and cloning controls are not connected." })}>{tr("Add Chatterbox voice")}</button>}
         <button className="primary" onClick={goFind}>
-          <Plus size={16} /> Find a voice
+          <Plus size={16} />{" "}{tr("Find a voice")}
         </button>
         <button onClick={() => void importAccount()} disabled={busy || !keys.elevenlabs}>
-          {busy ? "Importing…" : "Import from my ElevenLabs account"}
+          {busy ? tr("Importing…") : tr("Import from my ElevenLabs account")}
         </button>
-        <span className="muted small">{library.length} voice{library.length === 1 ? "" : "s"}</span>
-        {favs.length > 0 && <button className="chip" aria-pressed={onlyFavs} onClick={() => setOnlyFavs(!onlyFavs)}><Star size={14} /> Favorites</button>}
+        <span className="muted small">{library.length}{" "}{tr("voice")}{library.length === 1 ? "" : pluralS}</span>
+        {favs.length > 0 && <button className="chip" aria-pressed={onlyFavs} onClick={() => setOnlyFavs(!onlyFavs)}><Star size={14} />{" "}{tr("Favorites")}</button>}
         {present.length > 1 && (
-          <span className="chips" role="group" aria-label="Show engine">
+          <span className="chips" role="group" aria-label={tr("Show engine")}>
             <button className="chip" aria-pressed={only === "all"} onClick={() => setOnly("all")}>
-              All
+              {tr("All")}
             </button>
             {present.map((e) => (
               <button key={e} className="chip" aria-pressed={only === e} onClick={() => setOnly(e)}>
-                {ENGINES[e].label}
+                {tr(ENGINES[e].label)}
               </button>
             ))}
           </span>
@@ -152,21 +154,21 @@ function Mine({ goFind }: { goFind: () => void }) {
       </div>
       {library.length > 0 && !(project && speakers.length > 0) && (
         <p className="muted small row wrap">
-          {project ? "Write a script to give these voices to characters." : "Open a project to give these voices to characters."}
-          <button className="sm" onClick={() => go(project ? "write" : "home")}>{project ? <>Write the script</> : <><Folder size={15} /> Open a project</>}</button>
+          {project ? tr("Write a script to give these voices to characters.") : tr("Open a project to give these voices to characters.")}
+          <button className="sm" onClick={() => go(project ? "write" : "home")}>{project ? <>{tr("Write the script")}</> : <><Folder size={15} />{" "}{tr("Open a project")}</>}</button>
         </p>
       )}
       {library.length > 0 && (
         <div className="grid">
           {shown.map((v) => (
             <div key={v.provider + v.id} className={usedBy(v).length ? "card voice-card vc lit" : "card voice-card vc"}>
-              <button type="button" className="vc-star" aria-pressed={favs.includes(favKey(v))} aria-label={`${favs.includes(favKey(v)) ? "Remove from" : "Add to"} favorites: ${shortName(v.name)}`} title={favs.includes(favKey(v)) ? "Remove from favorites" : "Add to favorites"} onClick={() => toggleFav(v)}>
+              <button type="button" className="vc-star" aria-pressed={favs.includes(favKey(v))} aria-label={`${favs.includes(favKey(v)) ? "Remove from" : "Add to"} favorites: ${shortName(v.name)}`} title={favs.includes(favKey(v)) ? tr("Remove from favorites") : tr("Add to favorites")} onClick={() => toggleFav(v)}>
                 <Star size={18} />
               </button>
               <div className="vc-top">
                 <span className="vc-face">
                   <AvatarButton voice={v} seed={v.id + v.name} size={72} />
-                  <PlayButton round label={`Hear ${shortName(v.name)}`} get={() => sample(v)} />
+                  <PlayButton round label={tr("Hear {n}", { n: shortName(v.name) })} get={() => sample(v)} />
                 </span>
                 <div className="vc-id">
                   <h2 title={v.name}>{shortName(v.name)}</h2>
@@ -175,29 +177,29 @@ function Mine({ goFind }: { goFind: () => void }) {
                 <WaveMark seed={v.id + v.name} className="vc-wave" />
               </div>
               <p className="vc-meta">
-                <span className="vc-engine">{ENGINES[v.provider].label}</span>
-                <span className="vc-line">{voiceChipsChecked(v, voiceLine(v)).map((c, i) => <span key={c.kind + c.text} title={c.title}>{i > 0 ? " · " : ""}{c.text}</span>)}</span>
+                <span className="vc-engine">{tr(ENGINES[v.provider].label)}</span>
+                <span className="vc-line">{voiceChipsChecked(v, voiceLine(v)).map((c, i) => <span key={c.kind + c.text} title={tr(c.title)}>{i > 0 ? " · " : ""}{c.text}</span>)}</span>
               </p>
               {usedBy(v).length > 0 && (
-                <div className="vc-used">{usedBy(v).map((n) => <span key={n} className="badge ok">Voice of {n}</span>)}</div>
+                <div className="vc-used">{usedBy(v).map((n) => <span key={n} className="badge ok">{tr("Voice of {n}", { n: n })}</span>)}</div>
               )}
               {project && speakers.length > 0 && (
-                <select className="vc-use" aria-label={`Use ${v.name} for a character`} value="" onChange={(e) => e.target.value && useFor(v, e.target.value)}>
-                  <option value="">Use this voice for…</option>
+                <select className="vc-use" aria-label={tr("Use {name} for a character", { name: v.name })} value="" onChange={(e) => e.target.value && useFor(v, e.target.value)}>
+                  <option value="">{tr("Use this voice for…")}</option>
                   {speakers.map((c) => (
                     <option key={c.id} value={c.id}>
                       {c.name}
-                      {c.voiceId === v.id ? " (already)" : ""}
+                      {c.voiceId === v.id ? tr(" (already)") : ""}
                     </option>
                   ))}
                 </select>
               )}
               <details className="vc-more">
                 <summary>
-                  More {rightsFor(v, []).level !== "clear" && <span className="badge warn" title="Rights to review">Review rights</span>}
+                  {tr("More")}{" "}{rightsFor(v, []).level !== "clear" && <span className="badge warn" title={tr("Rights to review")}>{tr("Review rights")}</span>}
                 </summary>
                 <div className="stack">
-                  <input type="text" aria-label={`Notes for ${v.name}`} placeholder="Notes, for example: good for Ada's older sister" value={v.notes} onChange={(e) => patch(v.id, v.provider, { notes: e.target.value })} />
+                  <input type="text" aria-label={tr("Notes for {name}", { name: v.name })} placeholder={tr("Notes, for example: good for Ada's older sister")} value={v.notes} onChange={(e) => patch(v.id, v.provider, { notes: e.target.value })} />
                   <VoiceLooks v={v} onChange={(p) => patch(v.id, v.provider, p)} />
                   <RightsEditor v={v} onChange={(p) => patch(v.id, v.provider, p)} />
                   <div className="row wrap">
@@ -205,21 +207,21 @@ function Mine({ goFind }: { goFind: () => void }) {
                     {sure === v.provider + v.id ? (
                       <>
                         <button className="sm danger" onClick={() => void deleteRemote(v)}>
-                          Really delete
+                          {tr("Really delete")}
                         </button>
                         <button className="sm ghost" onClick={() => setSure("")}>
-                          Keep
+                          {tr("Keep")}
                         </button>
                       </>
                     ) : (
                       <>
                         {v.provider === "elevenlabs" && (v.source === "designed" || v.source === "cloned") && (
-                          <button className="sm ghost" onClick={() => setSure(v.provider + v.id)} title="Also deletes it from your ElevenLabs account">
-                            Delete from ElevenLabs
+                          <button className="sm ghost" onClick={() => setSure(v.provider + v.id)} title={tr("Also deletes it from your ElevenLabs account")}>
+                            {tr("Delete from ElevenLabs")}
                           </button>
                         )}
-                        <button className="sm ghost" aria-label={`Remove ${v.name} from the library`} onClick={() => remove(v)}>
-                          <Trash size={15} /> Remove from library
+                        <button className="sm ghost" aria-label={tr("Remove {name} from the library", { name: v.name })} onClick={() => remove(v)}>
+                          <Trash size={15} />{" "}{tr("Remove from library")}
                         </button>
                       </>
                     )}
@@ -271,7 +273,7 @@ function LocalVoiceShelf() {
   }, []);
   const shown = voices.filter((v) => (!onlyFavorites || favorites.includes(v.key)) && `${v.name} ${v.language} ${v.country} ${v.code}`.toLowerCase().includes(query.toLowerCase().trim())).slice(0, 24);
   const download = async (v: PiperVoice) => {
-    const ok = await confirmSpend({ title: `Download ${v.name}?`, lines: [`Voice download: approximately ${v.sizeMb} MB`, "If needed, Greenroom will also download the Piper speech engine.", "The voice runs on this computer after setup. Review its model licence before commercial use."], download: true });
+    const ok = await confirmSpend({ title: tr("Download {name}?", { name: v.name }), lines: [`Voice download: approximately ${v.sizeMb} MB`, "If needed, Greenroom will also download the Piper speech engine.", "The voice runs on this computer after setup. Review its model licence before commercial use."], download: true });
     if (!ok) return;
     setBusy(v.key);
     try {
@@ -283,16 +285,16 @@ function LocalVoiceShelf() {
     finally { setBusy(""); }
   };
   return <div className="local-shelf">
-    <div className="shelf-heading"><div><span className="eyebrow">THE LOCAL COLLECTION</span><h2>Explore voices</h2><p className="muted">Preview a voice, save it to favorites, then add it for local use. The pictures are only a default look and say nothing about the voice.</p></div><div className="row wrap"><button aria-pressed={onlyFavorites} onClick={() => setOnlyFavorites(!onlyFavorites)}>{onlyFavorites ? "★ Favorites" : "☆ Favorites"}</button><input type="search" aria-label="Search local voices" placeholder="Search language, region or name" value={query} onChange={(e) => setQuery(e.target.value)} /></div></div>
-    {loading && <p className="muted">Loading local voice catalogue…</p>}
-    {error && <Note>Could not load the voice catalogue: {error}. Check your connection or try Find a voice.</Note>}
-    {!loading && !error && shown.length === 0 && <p className="muted">No voices match your search.</p>}
+    <div className="shelf-heading"><div><span className="eyebrow">{tr("THE LOCAL COLLECTION")}</span><h2>{tr("Explore voices")}</h2><p className="muted">{tr("Preview a voice, save it to favorites, then add it for local use. The pictures are only a default look and say nothing about the voice.")}</p></div><div className="row wrap"><button aria-pressed={onlyFavorites} onClick={() => setOnlyFavorites(!onlyFavorites)}>{onlyFavorites ? tr("★ Favorites") : tr("☆ Favorites")}</button><input type="search" aria-label={tr("Search local voices")} placeholder={tr("Search language, region or name")} value={query} onChange={(e) => setQuery(e.target.value)} /></div></div>
+    {loading && <p className="muted">{tr("Loading local voice catalogue…")}</p>}
+    {error && <Note>{tr("Could not load the voice catalogue: {error}. Check your connection or try Find a voice.", { error: error })}</Note>}
+    {!loading && !error && shown.length === 0 && <p className="muted">{tr("No voices match your search.")}</p>}
     <div className="shelf-grid">{shown.map((v) => <article className={selected === v.key ? "shelf-voice selected" : "shelf-voice"} key={v.key}>
       <VoiceFace voice={{ id: v.key, provider: "piper", gender: pipergender(v.key) === "f" ? "female" : pipergender(v.key) === "m" ? "male" : "", accent: v.country, language: v.language }} size={54} />
-      <div className="shelf-info"><strong>{v.name}</strong><span>{v.language} · {v.country}</span><small>{v.quality} quality · {v.sizeMb} MB</small>{project && library.some((x) => x.provider === "piper" && x.id === v.key) && <select aria-label={`Select character for ${v.name}`} value="" onChange={(e) => { const id = e.target.value; if (id) { edit((p) => ({ ...p, characters: p.characters.map((c) => c.id === id ? { ...c, voiceId: v.key } : c) })); toast(`${v.name} assigned.`); } }}><option value="">Assign to character…</option>{project.characters.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select>}</div>
-      <div className="shelf-actions"><div className="shelf-mini-actions"><button className="shelf-icon" aria-label={`${favorites.includes(v.key) ? "Remove from" : "Add to"} favorites: ${v.name}`} title={favorites.includes(v.key) ? "Remove from favorites" : "Add to favorites"} aria-pressed={favorites.includes(v.key)} onClick={() => favorite(v.key)}>{favorites.includes(v.key) ? "★" : "☆"}</button><button className="shelf-icon play" disabled={!!busy} aria-label={`${playing === v.key ? "Pause" : "Play"} ${v.name}`} title="Play voice sample" onClick={() => void play(v)}>{playing === v.key ? "Ⅱ" : "▶"}</button></div>{library.some((x) => x.provider === "piper" && x.id === v.key) ? !project && <button className="sm shelf-add" onClick={() => go("home")}>Use voice</button> : <button className="sm shelf-add" disabled={!!busy} onClick={() => void download(v)}>{busy === v.key ? "Adding…" : "Add voice"}</button>}</div>
+      <div className="shelf-info"><strong>{v.name}</strong><span>{v.language} · {v.country}</span><small>{tr("{quality} quality · {sizeMb} MB", { quality: v.quality, sizeMb: v.sizeMb })}</small>{project && library.some((x) => x.provider === "piper" && x.id === v.key) && <select aria-label={tr("Select character for {name}", { name: v.name })} value="" onChange={(e) => { const id = e.target.value; if (id) { edit((p) => ({ ...p, characters: p.characters.map((c) => c.id === id ? { ...c, voiceId: v.key } : c) })); toast(`${v.name} assigned.`); } }}><option value="">{tr("Assign to character…")}</option>{project.characters.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select>}</div>
+      <div className="shelf-actions"><div className="shelf-mini-actions"><button className="shelf-icon" aria-label={`${favorites.includes(v.key) ? "Remove from" : "Add to"} favorites: ${v.name}`} title={favorites.includes(v.key) ? tr("Remove from favorites") : tr("Add to favorites")} aria-pressed={favorites.includes(v.key)} onClick={() => favorite(v.key)}>{favorites.includes(v.key) ? "★" : "☆"}</button><button className="shelf-icon play" disabled={!!busy} aria-label={`${playing === v.key ? "Pause" : "Play"} ${v.name}`} title={tr("Play voice sample")} onClick={() => void play(v)}>{playing === v.key ? "Ⅱ" : "▶"}</button></div>{library.some((x) => x.provider === "piper" && x.id === v.key) ? !project && <button className="sm shelf-add" onClick={() => go("home")}>{tr("Use voice")}</button> : <button className="sm shelf-add" disabled={!!busy} onClick={() => void download(v)}>{busy === v.key ? tr("Adding…") : tr("Add voice")}</button>}</div>
     </article>)}</div>
-    {voices.length > 24 && <p className="muted small">Showing up to 24 matches. Search for a language or region to explore more.</p>}
+    {voices.length > 24 && <p className="muted small">{tr("Showing up to 24 matches. Search for a language or region to explore more.")}</p>}
   </div>;
 }
 
@@ -386,7 +388,7 @@ function Find() {
       } else if (f.engine === "piper") {
         const have = (await api.piperStatus()).voices.includes(f.id);
         if (!have) {
-          const ok = await confirmSpend({ title: "Download this voice?", lines: [`${f.sizeMb} MB from the public Piper voice catalogue`, "The first time, the Piper program (22 MB) is downloaded too", "Then it works offline and is free to use"], download: true });
+          const ok = await confirmSpend({ title: tr("Download this voice?"), lines: [`${f.sizeMb} MB from the public Piper voice catalogue`, "The first time, the Piper program (22 MB) is downloaded too", "Then it works offline and is free to use"], download: true });
           if (!ok) return;
           const st = await api.piperStatus();
           if (!st.installed) await api.piperInstall();
@@ -407,35 +409,35 @@ function Find() {
   const engineList = ENGINE_ORDER.filter((e) => e !== "local" && e !== "chatterbox" && e !== "kokoro" && e !== "qwen" && e !== "wazobia");
   return (
     <>
-      <p className="muted">Pick a language to see voices for it from every engine you have set up. No need to know a voice by name.</p>
+      <p className="muted">{tr("Pick a language to see voices for it from every engine you have set up. No need to know a voice by name.")}</p>
 
       <div className="card stack">
         <div className="row wrap">
-          <span className="muted small">Show voices from</span>
-          <span className="chips" role="group" aria-label="Engines">
+          <span className="muted small">{tr("Show voices from")}</span>
+          <span className="chips" role="group" aria-label={tr("Engines")}>
             {engineList.map((e) => (
-              <button key={e} className="chip" aria-pressed={on[e] && ready[e]} disabled={!ready[e]} title={ready[e] ? "" : "Add its key in Settings first"} onClick={() => setOn({ ...on, [e]: !on[e] })}>
-                {ENGINES[e].label}
+              <button key={e} className="chip" aria-pressed={on[e] && ready[e]} disabled={!ready[e]} title={ready[e] ? "" : tr("Add its key in Settings first")} onClick={() => setOn({ ...on, [e]: !on[e] })}>
+                {tr(ENGINES[e].label)}
               </button>
             ))}
           </span>
         </div>
         <div className="row wrap">
-          <input type="search" aria-label="Find a language" placeholder="Find a language, for example Yoruba" value={filter} onChange={(e) => setFilter(e.target.value)} style={{ flex: 1, minWidth: 200 }} />
-          <select aria-label="Gender" value={gender} onChange={(e) => setGender(e.target.value)}>
-            <option value="">Any gender</option>
-            <option value="female">Female</option>
-            <option value="male">Male</option>
+          <input type="search" aria-label={tr("Find a language")} placeholder={tr("Find a language, for example Yoruba")} value={filter} onChange={(e) => setFilter(e.target.value)} style={{ flex: 1, minWidth: 200 }} />
+          <select aria-label={tr("Gender")} value={gender} onChange={(e) => setGender(e.target.value)}>
+            <option value="">{tr("Any gender")}</option>
+            <option value="female">{tr("Female")}</option>
+            <option value="male">{tr("Male")}</option>
           </select>
-          <select aria-label="Accent" value={accent} onChange={(e) => setAccent(e.target.value)}>
-            <option value="">Any accent</option>
+          <select aria-label={tr("Accent")} value={accent} onChange={(e) => setAccent(e.target.value)}>
+            <option value="">{tr("Any accent")}</option>
             {ACCENTS.map((a) => (
               <option key={a} value={a}>
                 {a}
               </option>
             ))}
           </select>
-          <input type="search" aria-label="Describe or name a voice (optional)" placeholder="Describe it (optional): warm, deep…" value={text} onChange={(e) => setText(e.target.value)} />
+          <input type="search" aria-label={tr("Describe or name a voice (optional)")} placeholder={tr("Describe it (optional): warm, deep…")} value={text} onChange={(e) => setText(e.target.value)} />
         </div>
       </div>
 
@@ -446,17 +448,17 @@ function Find() {
             <strong>{tile.name}</strong>
           </span>
           <button className="sm" onClick={() => setChanging(true)}>
-            Change language
+            {tr("Change language")}
           </button>
           <button className="sm ghost" onClick={() => setTile(null)}>
-            Show popular instead
+            {tr("Show popular instead")}
           </button>
         </div>
       )}
-      <div className="tiles" role="group" aria-label="Languages" hidden={!!tile && !changing}>
+      <div className="tiles" role="group" aria-label={tr("Languages")} hidden={!!tile && !changing}>
         <button className="tile" aria-pressed={tile === null} onClick={() => (setTile(null), setChanging(false))}>
           <span className="flag-ph" style={{ width: 22, height: 16 }} aria-hidden="true" />
-          Popular
+          {tr("Popular")}
         </button>
         {tiles.map((t) => (
           <button key={t.id} className="tile" aria-pressed={tile?.id === t.id} onClick={() => (setTile(t), setChanging(false))}>
@@ -464,12 +466,12 @@ function Find() {
             {t.name}
           </button>
         ))}
-        {tiles.length === 0 && <span className="muted">No language matches that.</span>}
+        {tiles.length === 0 && <span className="muted">{tr("No language matches that.")}</span>}
       </div>
 
-      <h3>{tile ? `Voices for ${tile.name}` : "Popular voices on ElevenLabs"}</h3>
-      {!tile && <p className="muted small">{keys.inworld ? "Your Inworld voices are listed below. " : ""}Choose a language above to also see VoiceKiller, Kie and offline Piper voices.</p>}
-      {tile?.mixed && <Note>{tile.name} has no language of its own. Write the lines the way they are spoken and pick a voice with a matching accent. Piper and Kie are not offered for it.</Note>}
+      <h3>{tile ? tr("Voices for {name}", { name: tile.name }) : tr("Popular voices on ElevenLabs")}</h3>
+      {!tile && <p className="muted small">{keys.inworld ? tr("Your Inworld voices are listed below. ") : ""}{tr("Choose a language above to also see VoiceKiller, Kie and offline Piper voices.")}</p>}
+      {tile?.mixed && <Note>{tr("{name} has no language of its own. Write the lines the way they are spoken and pick a voice with a matching accent. Piper and Kie are not offered for it.", { name: tile.name })}</Note>}
 
       {engineList.map((e) => {
         const s = slots[e];
@@ -477,35 +479,35 @@ function Find() {
         return (
           <div key={e} className="stack">
             <div className="row">
-              <h2>{ENGINES[e].label}</h2>
-              {ENGINES[e].local && <span className="badge ok">Offline, free</span>}
-              {s.state === "done" && <span className="muted small">{s.items.length}{s.more ? "+" : ""} voices</span>}
+              <h2>{tr(ENGINES[e].label)}</h2>
+              {ENGINES[e].local && <span className="badge ok">{tr("Offline, free")}</span>}
+              {s.state === "done" && <span className="muted small">{s.items.length}{s.more ? "+" : ""}{" "}{tr("voices")}</span>}
             </div>
-            {s.state === "loading" && <p className="muted">Looking…</p>}
+            {s.state === "loading" && <p className="muted">{tr("Looking…")}</p>}
             {s.state === "error" && <Note kind="err">{s.error}</Note>}
-            {s.state === "done" && s.items.length === 0 && <p className="muted">No voices matched here. Try fewer filters.</p>}
+            {s.state === "done" && s.items.length === 0 && <p className="muted">{tr("No voices matched here. Try fewer filters.")}</p>}
             <div className="grid">
               {s.items.slice(0, expanded[e] ? s.items.length : 24).map((f) => (
                 <div key={f.engine + f.id} className="card voice-card vc">
                   <div className="vc-top">
                     <span className="vc-face">
                       <VoiceFace voice={{ id: f.id + f.name, provider: f.engine, gender: f.gender, accent: f.accent, language: f.language, notes: f.description }} size={72} />
-                      {f.engine !== "piper" && <PlayButton round label={`Hear ${shortName(f.name)}`} get={hear(f)} disabled={!f.previewUrl && f.engine === "elevenlabs"} />}
+                      {f.engine !== "piper" && <PlayButton round label={tr("Hear {n}", { n: shortName(f.name) })} get={hear(f)} disabled={!f.previewUrl && f.engine === "elevenlabs"} />}
                     </span>
                     <div className="vc-id">
                       <h2 title={f.name}>{shortName(f.name)}</h2>
-                      <p className="vc-tag">{f.name.split(/\s+[-–—:|]\s+/).slice(1).join(" · ").trim() || f.description || "No description"}</p>
+                      <p className="vc-tag">{f.name.split(/\s+[-–—:|]\s+/).slice(1).join(" · ").trim() || f.description || tr("No description")}</p>
                     </div>
                   </div>
                   <div className="vc-chips">
                     <span className="badge">{[languageName(f.language.split(/[-_]/)[0] ?? f.language), f.accent, f.gender].filter(Boolean).join(" · ") || f.language}</span>
-                    {f.sizeMb ? <span className="badge">{f.sizeMb} MB</span> : null}
-                    {f.engine === "piper" && <span className="badge">Hear it after adding</span>}
+                    {f.sizeMb ? <span className="badge">{tr("{sizeMb} MB", { sizeMb: f.sizeMb })}</span> : null}
+                    {f.engine === "piper" && <span className="badge">{tr("Hear it after adding")}</span>}
                   </div>
                   <div className="row">
                     <span className="spacer" />
                     <button className="sm primary" disabled={inLib(f) || busyKey === f.engine + f.id} onClick={() => void take(f)}>
-                      {inLib(f) ? "In library" : busyKey === f.engine + f.id ? "Adding…" : (<><Plus size={14} /> {f.engine === "piper" ? "Download" : "Add"}</>)}
+                      {inLib(f) ? tr("In library") : busyKey === f.engine + f.id ? tr("Adding…") : (<><Plus size={14} /> {f.engine === "piper" ? tr("Download") : tr("Add")}</>)}
                     </button>
                   </div>
                 </div>
@@ -513,12 +515,12 @@ function Find() {
             </div>
             {s.items.length > 24 && !expanded[e] && (
               <div>
-                <button onClick={() => setExpanded({ ...expanded, [e]: true })}>Show all {s.items.length}</button>
+                <button onClick={() => setExpanded({ ...expanded, [e]: true })}>{tr("Show all {n}", { n: s.items.length })}</button>
               </div>
             )}
             {e === "elevenlabs" && s.more && (
               <div>
-                <button onClick={() => void more("elevenlabs")}>Show more</button>
+                <button onClick={() => void more("elevenlabs")}>{tr("Show more")}</button>
               </div>
             )}
           </div>
@@ -569,7 +571,7 @@ function Design({ seed }: { seed?: { description: string; line: string; n: numbe
     setProblem(null);
     if (engine === "elevenlabs") {
       const price = priceLines([{ kind: "design", count: 3 }]);
-      const go = await confirmSpend({ title: "Design a voice?", lines: ["Makes up to 3 preview voices from your description", "Uses ElevenLabs credits for each preview. Saving a voice to your account needs a plan that allows it.", ...price.lines], warn: price.warn });
+      const go = await confirmSpend({ title: tr("Design a voice?"), lines: ["Makes up to 3 preview voices from your description", "Uses ElevenLabs credits for each preview. Saving a voice to your account needs a plan that allows it.", ...price.lines], warn: price.warn });
       if (!go) return;
     }
     await run(async () => {
@@ -597,35 +599,35 @@ function Design({ seed }: { seed?: { description: string; line: string; n: numbe
 
   return (
     <>
-      <p className="muted">Describe the voice you imagine, including age, accent, tone and pace. You get three previews to choose from. Keeping one in your account may need a paid ElevenLabs plan; if it does, the app will say so.</p>
+      <p className="muted">{tr("Describe the voice you imagine, including age, accent, tone and pace. You get three previews to choose from. Keeping one in your account may need a paid ElevenLabs plan; if it does, the app will say so.")}</p>
       <DesignEnginePicker engine={engine} onChange={(e) => { setEngine(e); setProblem(null); }} qwenReady={qwenReady} />
       {problem && (
         <Note kind="err">
           {problem.text}
           <span className="row wrap" style={{ marginTop: 8 }}>
-            {problem.offerLocal && engine === "elevenlabs" && <button className="sm primary" onClick={() => { setEngine("qwen"); setProblem(null); }}>Design it on this PC instead</button>}
-            <button className="sm ghost" onClick={() => setProblem(null)}>Dismiss</button>
+            {problem.offerLocal && engine === "elevenlabs" && <button className="sm primary" onClick={() => { setEngine("qwen"); setProblem(null); }}>{tr("Design it on this PC instead")}</button>}
+            <button className="sm ghost" onClick={() => setProblem(null)}>{tr("Dismiss")}</button>
           </span>
         </Note>
       )}
       <div className="card stack">
         <label className="field">
-          Describe the voice (20 to 1000 characters)
+          {tr("Describe the voice (20 to 1000 characters)")}
           <textarea rows={3} value={desc} onChange={(e) => setDesc(e.target.value)} placeholder={EXAMPLES[0]} />
         </label>
         <label className="field">
-          Accent (adds a sentence to the description, which you can edit)
+          {tr("Accent (adds a sentence to the description, which you can edit)")}
           <select value={accent} onChange={(e) => pick(e.target.value)}>
-            <option value="">No particular accent</option>
+            <option value="">{tr("No particular accent")}</option>
             {DESIGN_ACCENTS.map((a) => (
               <option key={a.label} value={a.label}>
-                {a.label}
+                {tr(a.label)}
               </option>
             ))}
           </select>
         </label>
-        {accent && <p className="muted small">Whether the voice really sounds {accent} is not guaranteed: listen to all three previews before saving. For an exact accent, a cloned voice from a real speaker who gave permission is usually closer.</p>}
-        <div className="chips" aria-label="Examples">
+        {accent && <p className="muted small">{tr("Whether the voice really sounds {accent} is not guaranteed: listen to all three previews before saving. For an exact accent, a cloned voice from a real speaker who gave permission is usually closer.", { accent: accent })}</p>}
+        <div className="chips" aria-label={tr("Examples")}>
           {EXAMPLES.map((e) => (
             <button key={e} className="chip" aria-pressed={desc === e} onClick={() => setDesc(e)}>
               {e.slice(0, 38)}…
@@ -633,26 +635,26 @@ function Design({ seed }: { seed?: { description: string; line: string; n: numbe
           ))}
         </div>
         <label className="field">
-          What it should say (optional, 100 to 1000 characters; leave empty for an automatic line)
+          {tr("What it should say (optional, 100 to 1000 characters; leave empty for an automatic line)")}
           <textarea rows={2} value={sample} onChange={(e) => setSample(e.target.value)} />
         </label>
         <div className="row">
           <button className="primary" disabled={!ok || busy || !available} onClick={() => void make()}>
-            {busy ? "Designing…" : "Make 3 previews"}
+            {busy ? tr("Designing…") : tr("Make 3 previews")}
           </button>
-          {!ok && desc.length > 0 && <span className="muted small">A little more detail, please.</span>}
+          {!ok && desc.length > 0 && <span className="muted small">{tr("A little more detail, please.")}</span>}
         </div>
       </div>
       {previews.map((it, i) => (
         <div key={it.p.generatedVoiceId} className="card row wrap lit">
           <audio controls src={it.url} />
-          <input type="text" aria-label={`Name for preview ${i + 1}`} value={it.name} onChange={(e) => setPreviews(previews.map((x, j) => (j === i ? { ...x, name: e.target.value } : x)))} style={{ flex: 1, minWidth: 160 }} />
+          <input type="text" aria-label={tr("Name for preview {n}", { n: i + 1 })} value={it.name} onChange={(e) => setPreviews(previews.map((x, j) => (j === i ? { ...x, name: e.target.value } : x)))} style={{ flex: 1, minWidth: 160 }} />
           <button className="primary" onClick={() => void save(i)}>
-            Save this voice
+            {tr("Save this voice")}
           </button>
         </div>
       ))}
-      {vault.length > 0 && <div className="card stack"><h2>Local Design Vault</h2><p className="muted small">Every generated preview is kept on this computer, even when ElevenLabs refuses to save it. These are audition records; they do not create an ElevenLabs voice slot.</p>{vault.slice().reverse().map((v) => <div className="row wrap" key={v.id}><audio controls src={`data:audio/mpeg;base64,${v.audioB64}`} /><span style={{ flex: 1 }}><strong>{v.name}</strong><br /><span className="muted small">{v.description.slice(0, 120)}</span></span><button className="sm" onClick={() => persistVault(vault.filter((x) => x.id !== v.id))}>Remove</button></div>)}</div>}
+      {vault.length > 0 && <div className="card stack"><h2>{tr("Local Design Vault")}</h2><p className="muted small">{tr("Every generated preview is kept on this computer, even when ElevenLabs refuses to save it. These are audition records; they do not create an ElevenLabs voice slot.")}</p>{vault.slice().reverse().map((v) => <div className="row wrap" key={v.id}><audio controls src={`data:audio/mpeg;base64,${v.audioB64}`} /><span style={{ flex: 1 }}><strong>{v.name}</strong><br /><span className="muted small">{v.description.slice(0, 120)}</span></span><button className="sm" onClick={() => persistVault(vault.filter((x) => x.id !== v.id))}>{tr("Remove")}</button></div>)}</div>}
     </>
   );
 }
@@ -689,7 +691,7 @@ function Clone() {
         let s = "";
         for (let i = 0; i < buf.length; i += 0x8000) s += String.fromCharCode(...buf.subarray(i, i + 0x8000));
         if (isIw) {
-          const ok = await confirmSpend({ title: "Clone this voice with Inworld?", lines: [`Sends "${file.name}" (${(file.size / 1048576).toFixed(1)} MB) to Inworld to create the voice "${name.trim()}"`, `Voice of: ${who.trim()}`, "Greenroom does not know what Inworld charges for cloning. Check your Inworld account.", "Instant cloning uses about the first 30 seconds of the recording."] });
+          const ok = await confirmSpend({ title: tr("Clone this voice with Inworld?"), lines: [`Sends "${file.name}" (${(file.size / 1048576).toFixed(1)} MB) to Inworld to create the voice "${name.trim()}"`, `Voice of: ${who.trim()}`, "Greenroom does not know what Inworld charges for cloning. Check your Inworld account.", "Instant cloning uses about the first 30 seconds of the recording."] });
           if (!ok) return;
           const r = await api.inworldClone({ name: name.trim(), language: lang.trim() || undefined, description: about.trim(), audioB64: btoa(s), transcription: words.trim() || undefined, removeNoise: denoise, permission: perm, speaker: who.trim() });
           const entry: VoiceEntry = { id: r.voice.voiceId, name: name.trim(), provider: "inworld", source: "cloned", language: r.voice.language || lang.trim(), accent: "", gender: r.voice.gender.toLowerCase(), notes: `Cloned with Inworld. ${about.trim()}`.trim(), createdAt: new Date().toISOString(), consent };
@@ -725,93 +727,93 @@ function Clone() {
 
   return (
     <>
-      <p className="muted">Make a voice from a recording. A clean minute or more of one person speaking, with no music or other voices, works best.</p>
+      <p className="muted">{tr("Make a voice from a recording. A clean minute or more of one person speaking, with no music or other voices, works best.")}</p>
       <div className="card stack">
-        <div className="row wrap" role="group" aria-label="Clone with">
-          <span className="muted small">Clone with</span>
+        <div className="row wrap" role="group" aria-label={tr("Clone with")}>
+          <span className="muted small">{tr("Clone with")}</span>
           <span className="chips">
             {(["elevenlabs", "inworld"] as const).map((e) => (
               <button key={e} className="chip" aria-pressed={via === e} onClick={() => setVia(e)}>
-                {ENGINES[e].label}
+                {tr(ENGINES[e].label)}
               </button>
             ))}
           </span>
         </div>
-        {!keys[via] && <Note>Add your {ENGINES[via].label} key in Settings first.</Note>}
+        {!keys[via] && <Note>{tr("Add your")}{" "}{tr(ENGINES[via].label)}{" "}{tr("key in Settings first.")}</Note>}
         <label className="field">
-          Name for this voice
-          <input type="text" value={name} onChange={(e) => setName(e.target.value)} placeholder="For example: Mum" />
+          {tr("Name for this voice")}
+          <input type="text" value={name} onChange={(e) => setName(e.target.value)} placeholder={tr("For example: Mum")} />
         </label>
         <label className="field">
-          {isIw ? "Recording (WAV or MP3, up to 12 MB; about 10 to 30 seconds is enough)" : "Recording (WAV, MP3, M4A, up to 30 MB)"}
+          {isIw ? tr("Recording (WAV or MP3, up to 12 MB; about 10 to 30 seconds is enough)") : tr("Recording (WAV, MP3, M4A, up to 30 MB)")}
           <input type="file" accept={isIw ? ".wav,.mp3,audio/wav,audio/mpeg" : "audio/*"} onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
         </label>
-        {tooBig && <p className="warn small">Inworld takes recordings up to 12 MB.</p>}
-        {wrongType && <p className="warn small">Inworld cloning takes a WAV or MP3 recording.</p>}
+        {tooBig && <p className="warn small">{tr("Inworld takes recordings up to 12 MB.")}</p>}
+        {wrongType && <p className="warn small">{tr("Inworld cloning takes a WAV or MP3 recording.")}</p>}
         {isIw && (
           <>
             <div className="row wrap">
               <label className="field" style={{ flex: 1, minWidth: 160 }}>
-                Language (optional)
-                <input type="text" value={lang} onChange={(e) => setLang(e.target.value)} placeholder="en-US, or leave blank to detect" />
+                {tr("Language (optional)")}
+                <input type="text" value={lang} onChange={(e) => setLang(e.target.value)} placeholder={tr("en-US, or leave blank to detect")} />
               </label>
               <label className="field" style={{ flex: 2, minWidth: 220 }}>
-                Short description (optional)
-                <input type="text" value={about} onChange={(e) => setAbout(e.target.value)} placeholder="Warm, a little husky" />
+                {tr("Short description (optional)")}
+                <input type="text" value={about} onChange={(e) => setAbout(e.target.value)} placeholder={tr("Warm, a little husky")} />
               </label>
             </div>
             <label className="field">
-              What is said in the recording (optional; Inworld writes it if left blank)
+              {tr("What is said in the recording (optional; Inworld writes it if left blank)")}
               <input type="text" value={words} onChange={(e) => setWords(e.target.value)} />
             </label>
             <label className="row">
               <input type="checkbox" checked={denoise} onChange={(e) => setDenoise(e.target.checked)} />
-              <span>Remove background noise from the recording</span>
+              <span>{tr("Remove background noise from the recording")}</span>
             </label>
           </>
         )}
         <div className="card stack" style={{ background: "var(--surface-1)" }}>
-          <h3>Consent record</h3>
-          <p className="muted small">Kept with the voice and written into your production report. Studios and platforms ask for this.</p>
+          <h3>{tr("Consent record")}</h3>
+          <p className="muted small">{tr("Kept with the voice and written into your production report. Studios and platforms ask for this.")}</p>
           <div className="row wrap">
             <label className="field" style={{ flex: 1, minWidth: 180 }}>
-              Whose voice is it?
-              <input type="text" value={who} onChange={(e) => setWho(e.target.value)} placeholder="Full name of the speaker" />
+              {tr("Whose voice is it?")}
+              <input type="text" value={who} onChange={(e) => setWho(e.target.value)} placeholder={tr("Full name of the speaker")} />
             </label>
             <label className="field" style={{ flex: 1, minWidth: 220 }}>
-              On what basis?
+              {tr("On what basis?")}
               <select value={basis} onChange={(e) => setBasis(e.target.value as ConsentBasis)}>
-                <option value="">Choose…</option>
+                <option value="">{tr("Choose…")}</option>
                 {(["self", "permission", "licence", "other"] as ConsentBasis[]).map((b) => (
                   <option key={b} value={b}>
-                    {BASIS_LABEL[b]}
+                    {tr(BASIS_LABEL[b])}
                   </option>
                 ))}
               </select>
             </label>
           </div>
           <label className="field">
-            Reference (optional): a contract, release or email
-            <input type="text" value={ref} onChange={(e) => setRef(e.target.value)} placeholder="Voice release signed 12 Oct 2026" />
+            {tr("Reference (optional): a contract, release or email")}
+            <input type="text" value={ref} onChange={(e) => setRef(e.target.value)} placeholder={tr("Voice release signed 12 Oct 2026")} />
           </label>
         </div>
         <label className="row">
           <input type="checkbox" checked={perm} onChange={(e) => setPerm(e.target.checked)} />
-          <span>I have permission from the person whose voice this is to clone it.</span>
+          <span>{tr("I have permission from the person whose voice this is to clone it.")}</span>
         </label>
-        <p className="muted small">The recording is sent to {ENGINES[via].label} to create the voice. {isIw ? "Inworld asks you to confirm you hold the rights to the voice." : "Cloning needs a plan that includes it."}</p>
+        <p className="muted small">{tr("The recording is sent to")}{" "}{tr(ENGINES[via].label)}{" "}{tr("to create the voice.")}{" "}{isIw ? tr("Inworld asks you to confirm you hold the rights to the voice.") : tr("Cloning needs a plan that includes it.")}</p>
         <div>
           <button className="primary" disabled={!ready || busy} onClick={() => void go()}>
-            {busy ? "Creating…" : "Create clone"}
+            {busy ? tr("Creating…") : tr("Create clone")}
           </button>
         </div>
       </div>
       {made && (
         <div className="card stack">
-          <strong>{made.name} is in your library.</strong>
-          <p className="muted small">Hearing it makes a short Inworld line, so it asks first. The voice is saved with its consent record.</p>
+          <strong>{tr("{name} is in your library.", { name: made.name })}</strong>
+          <p className="muted small">{tr("Hearing it makes a short Inworld line, so it asks first. The voice is saved with its consent record.")}</p>
           <div className="row">
-            <button onClick={() => void hear()}>Hear {made.name}</button>
+            <button onClick={() => void hear()}>{tr("Hear {name}", { name: made.name })}</button>
             {heard && <audio controls src={heard} />}
           </div>
         </div>
@@ -833,9 +835,9 @@ function RightsEditor({ v, onChange }: { v: VoiceEntry; onChange: (p: Partial<Vo
   return (
     <details className="small">
       <summary>
-        Rights and consent{" "}
+        {tr("Rights and consent")}{" "}
         <span className={r.level === "clear" ? "badge ok" : r.level === "missing" ? "badge warn" : "badge"}>
-          {r.level === "clear" ? "clear" : r.level === "missing" ? "consent needed" : "to review"}
+          {r.level === "clear" ? tr("clear") : r.level === "missing" ? tr("consent needed") : tr("to review")}
         </span>
       </summary>
       <div className="stack" style={{ marginTop: 8 }}>
@@ -846,39 +848,39 @@ function RightsEditor({ v, onChange }: { v: VoiceEntry; onChange: (p: Partial<Vo
         ))}
         <div className="row wrap">
           <label className="field" style={{ flex: 1, minWidth: 140 }}>
-            Commercial use
+            {tr("Commercial use")}
             <select value={v.licence ?? "unknown"} onChange={(e) => onChange({ licence: e.target.value as LicenceUse, licenceChecked: today })}>
               {(Object.keys(LICENCE_LABEL) as LicenceUse[]).map((k) => (
                 <option key={k} value={k}>
-                  {LICENCE_LABEL[k]}
+                  {tr(LICENCE_LABEL[k])}
                 </option>
               ))}
             </select>
           </label>
           <label className="field" style={{ flex: 2, minWidth: 160 }}>
-            Licence note
-            <input type="text" value={v.licenceNote ?? ""} placeholder="Where you checked, and when" onChange={(e) => onChange({ licenceNote: e.target.value })} />
+            {tr("Licence note")}
+            <input type="text" value={v.licenceNote ?? ""} placeholder={tr("Where you checked, and when")} onChange={(e) => onChange({ licenceNote: e.target.value })} />
           </label>
         </div>
         <div className="row wrap">
           <label className="field" style={{ flex: 1, minWidth: 140 }}>
-            Speaker
-            <input type="text" value={c.speaker} onChange={(e) => setConsent({ speaker: e.target.value })} placeholder="Whose voice it is" />
+            {tr("Speaker")}
+            <input type="text" value={c.speaker} onChange={(e) => setConsent({ speaker: e.target.value })} placeholder={tr("Whose voice it is")} />
           </label>
           <label className="field" style={{ flex: 1, minWidth: 160 }}>
-            Basis
+            {tr("Basis")}
             <select value={c.basis} onChange={(e) => setConsent({ basis: e.target.value as ConsentBasis })}>
               {(Object.keys(BASIS_LABEL) as ConsentBasis[]).map((k) => (
                 <option key={k} value={k}>
-                  {BASIS_LABEL[k]}
+                  {tr(BASIS_LABEL[k])}
                 </option>
               ))}
             </select>
           </label>
         </div>
         <label className="field">
-          Reference
-          <input type="text" value={c.reference} onChange={(e) => setConsent({ reference: e.target.value })} placeholder="Contract, release or email" />
+          {tr("Reference")}
+          <input type="text" value={c.reference} onChange={(e) => setConsent({ reference: e.target.value })} placeholder={tr("Contract, release or email")} />
         </label>
       </div>
     </details>

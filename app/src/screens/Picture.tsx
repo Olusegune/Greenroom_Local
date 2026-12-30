@@ -1,3 +1,4 @@
+import { t as tr } from "../i18n";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { api, videoUrl } from "../api";
 import { encodeWav, planTimeline, renderPlan } from "../audio";
@@ -185,16 +186,16 @@ export default function PictureScreen() {
   if (!pic) {
     return (
       <section>
-        <h1>Picture</h1>
+        <h1>{tr("Picture")}</h1>
         <Empty
-          title="Add a video to work to"
+          title={tr("Add a video to work to")}
           action={
             <button className="primary" onClick={() => void choose()} disabled={busy}>
-              <Upload size={16} /> Choose a video
+              <Upload size={16} />{" "}{tr("Choose a video")}
             </button>
           }
         >
-          Place each line at an exact timecode against the picture, listen to the sound with the video, and export audio that stays in sync. The video file stays where it is: Greenroom only remembers where it is.
+          {tr("Place each line at an exact timecode against the picture, listen to the sound with the video, and export audio that stays in sync. The video file stays where it is: Greenroom only remembers where it is.")}
         </Empty>
       </section>
     );
@@ -210,8 +211,8 @@ export default function PictureScreen() {
     <section>
       <div className="row between top wrap">
         <div>
-          <h1>Picture</h1>
-          <p className="lede">Scrub to a moment, then set a line to start there. Drag lines on the strip to move them. Lines without a cue follow the line before them.</p>
+          <h1>{tr("Picture")}</h1>
+          <p className="lede">{tr("Scrub to a moment, then set a line to start there. Drag lines on the strip to move them. Lines without a cue follow the line before them.")}</p>
         </div>
       </div>
 
@@ -221,32 +222,32 @@ export default function PictureScreen() {
             <strong>{pic.name}</strong>{" "}
             <span className="muted small num">
               {pic.width && pic.height ? `${pic.width}×${pic.height} · ` : ""}
-              {duration ? `${duration.toFixed(3)} s` : "length unknown"}
+              {duration ? `${duration.toFixed(3)} s` : tr("length unknown")}
             </span>
           </span>
           <button className="sm" onClick={() => void choose()} disabled={busy}>
-            Change video
+            {tr("Change video")}
           </button>
         </div>
         <div className="row wrap">
           <label className="field">
-            Frame rate {pic.fpsKnown ? "(read from the file)" : "(choose: this file type does not say)"}
+            {tr("Frame rate")}{" "}{pic.fpsKnown ? tr("(read from the file)") : tr("(choose: this file type does not say)")}
             <select value={FPS_PRESETS.find((p) => p.fps.num * pic.fpsDen === pic.fpsNum * p.fps.den)?.id ?? "custom"} disabled={pic.fpsKnown} onChange={(e) => { const p = FPS_PRESETS.find((x) => x.id === e.target.value); if (p) patchPic({ fpsNum: p.fps.num, fpsDen: p.fps.den }); }}>
               {pic.fpsKnown && !FPS_PRESETS.some((p) => p.fps.num * pic.fpsDen === pic.fpsNum * p.fps.den) && <option value="custom">{fpsLabel(f)}</option>}
               {FPS_PRESETS.map((p) => (
                 <option key={p.id} value={p.id}>
-                  {p.label}
+                  {tr(p.label)}
                 </option>
               ))}
             </select>
           </label>
           <label className="field">
-            Timecode of the first frame
+            {tr("Timecode of the first frame")}
             <input
               key={pic.startFrame + "-" + pic.fpsNum}
               type="text"
               defaultValue={frameToTc(pic.startFrame, f)}
-              aria-label="Start timecode"
+              aria-label={tr("Start timecode")}
               onBlur={(e) => {
                 const fr = tcToFrame(e.target.value, f);
                 if (fr === null) {
@@ -259,18 +260,18 @@ export default function PictureScreen() {
             />
           </label>
         </div>
-        {!pic.fpsKnown && <p className="muted small">Greenroom reads the frame rate itself from MP4, MOV and M4V files. For other types, choose it here: a wrong rate puts timecodes and the exported timeline out of step.</p>}
+        {!pic.fpsKnown && <p className="muted small">{tr("Greenroom reads the frame rate itself from MP4, MOV and M4V files. For other types, choose it here: a wrong rate puts timecodes and the exported timeline out of step.")}</p>}
       </div>
 
       {duration > 0 && plan.total > duration + 0.02 && (
         <Note kind="warn">
-          {plan.spans.filter((s) => s.end > duration + 0.02).length} line{plan.spans.filter((s) => s.end > duration + 0.02).length === 1 ? " runs" : "s run"} past the end of the picture ({duration.toFixed(2)} s). Sound after the end is cut off in the export when &quot;match picture length&quot; is on. Move those lines earlier on the strip.
+          {plan.spans.filter((s) => s.end > duration + 0.02).length === 1 ? tr("{n} line runs past the end of the picture ({seconds} s). Sound after the end is cut off in the export when \"match picture length\" is on. Move those lines earlier on the strip.", { n: plan.spans.filter((s) => s.end > duration + 0.02).length, seconds: duration.toFixed(2) }) : tr("{n} lines run past the end of the picture ({seconds} s). Sound after the end is cut off in the export when \"match picture length\" is on. Move those lines earlier on the strip.", { n: plan.spans.filter((s) => s.end > duration + 0.02).length, seconds: duration.toFixed(2) })}
         </Note>
       )}
 
-      {(missing || !src) && <Note kind="warn">Greenroom cannot play this video: {missing ? "the file may have been moved or deleted." : "no preview is available here."} Choose it again to reconnect it. Cues and exports still work from the saved frame rate and length.</Note>}
+      {(missing || !src) && <Note kind="warn">{tr("Greenroom cannot play this video:")}{" "}{missing ? tr("the file may have been moved or deleted.") : tr("no preview is available here.")}{" "}{tr("Choose it again to reconnect it. Cues and exports still work from the saved frame rate and length.")}</Note>}
 
-      <div className="card stack" tabIndex={0} aria-label="Player. Left and right arrows step one frame, Shift moves a second, Space plays." onKeyDown={(e) => {
+      <div className="card stack" tabIndex={0} aria-label={tr("Player. Left and right arrows step one frame, Shift moves a second, Space plays.")} onKeyDown={(e) => {
         if ((e.target as HTMLElement).tagName === "INPUT") return;
         if (e.key === "ArrowRight") { e.preventDefault(); e.shiftKey ? seek(t + 1) : stepFrames(1); }
         else if (e.key === "ArrowLeft") { e.preventDefault(); e.shiftKey ? seek(t - 1) : stepFrames(-1); }
@@ -312,13 +313,13 @@ export default function PictureScreen() {
         </div>
         <div className="row wrap">
           <button className="primary" onClick={() => (playing ? pause() : void play())} disabled={busy || !src}>
-            {playing ? <Stop size={14} /> : <Play size={14} />} {playing ? "Pause" : busy ? "Preparing…" : "Play"}
+            {playing ? <Stop size={14} /> : <Play size={14} />} {playing ? tr("Pause") : busy ? tr("Preparing…") : tr("Play")}
           </button>
-          <button className="sm" onClick={() => stepFrames(-1)} aria-label="Back one frame" disabled={!src}>
-            <ChevronLeft size={14} /> 1 frame
+          <button className="sm" onClick={() => stepFrames(-1)} aria-label={tr("Back one frame")} disabled={!src}>
+            <ChevronLeft size={14} />{" "}{tr("1 frame")}
           </button>
-          <button className="sm" onClick={() => stepFrames(1)} aria-label="Forward one frame" disabled={!src}>
-            1 frame <ChevronRight size={14} />
+          <button className="sm" onClick={() => stepFrames(1)} aria-label={tr("Forward one frame")} disabled={!src}>
+            {tr("1 frame")}{" "}<ChevronRight size={14} />
           </button>
           <button className="sm ghost" onClick={() => seek(t - 1)} disabled={!src}>
             −1 s
@@ -327,28 +328,28 @@ export default function PictureScreen() {
             +1 s
           </button>
           <span className="spacer" />
-          <code className="pic-tc" aria-live="off" title="Timecode at the playhead">
+          <code className="pic-tc" aria-live="off" title={tr("Timecode at the playhead")}>
             {tcAt(t, pic)}
           </code>
           <label className="row small muted">
-            <input type="checkbox" checked={sound} onChange={(e) => { setSound(e.target.checked); if (!e.target.checked) aref.current?.pause(); }} /> Play Greenroom&apos;s sound
+            <input type="checkbox" checked={sound} onChange={(e) => { setSound(e.target.checked); if (!e.target.checked) aref.current?.pause(); }} />{" "}{tr("Play Greenroom's sound")}
           </label>
         </div>
-        <input type="range" min={0} max={Math.max(duration, 0.001)} step={1 / fps} value={Math.min(t, Math.max(duration, 0.001))} aria-label="Position in the picture" onChange={(e) => { pause(); seek(Number(e.target.value)); }} style={{ width: "100%" }} disabled={!src} />
-        <p className="muted small">The preview keeps sound and picture together to within about a twentieth of a second. Exports are sample-accurate.</p>
+        <input type="range" min={0} max={Math.max(duration, 0.001)} step={1 / fps} value={Math.min(t, Math.max(duration, 0.001))} aria-label={tr("Position in the picture")} onChange={(e) => { pause(); seek(Number(e.target.value)); }} style={{ width: "100%" }} disabled={!src} />
+        <p className="muted small">{tr("The preview keeps sound and picture together to within about a twentieth of a second. Exports are sample-accurate.")}</p>
       </div>
 
       <div className="card stack">
         <div className="row between wrap">
-          <h2>Where the lines sit</h2>
+          <h2>{tr("Where the lines sit")}</h2>
           <span className="row wrap small">
-            <span className="badge">{cued} of {nLines} placed</span>
-            <button className="sm" onClick={lineUp} disabled={project.lines.every((l) => l.takes.length === 0)} title="Place every line one after another, starting at the playhead">
-              Line them up from the playhead
+            <span className="badge">{tr("{cued} of {nLines} placed", { cued: cued, nLines: nLines })}</span>
+            <button className="sm" onClick={lineUp} disabled={project.lines.every((l) => l.takes.length === 0)} title={tr("Place every line one after another, starting at the playhead")}>
+              {tr("Line them up from the playhead")}
             </button>
           </span>
         </div>
-        <div ref={stripRef} className="pic-strip" role="group" aria-label="Timeline of lines against the picture" onClick={(e) => {
+        <div ref={stripRef} className="pic-strip" role="group" aria-label={tr("Timeline of lines against the picture")} onClick={(e) => {
           if ((e.target as HTMLElement).closest(".pic-block")) return;
           const r = e.currentTarget.getBoundingClientRect();
           pause();
@@ -412,7 +413,7 @@ export default function PictureScreen() {
                   <input
                     key={l.id + "-" + startSec.toFixed(4) + "-" + (typeof l.cue)}
                     type="text"
-                    aria-label={`Start timecode for line ${i + 1}`}
+                    aria-label={tr("Start timecode for line {n}", { n: i + 1 })}
                     defaultValue={tcAt(startSec, pic)}
                     style={{ width: 118, fontFamily: "var(--font-mono)", opacity: typeof l.cue === "number" ? 1 : 0.6 }}
                     onBlur={(e) => {
@@ -425,19 +426,19 @@ export default function PictureScreen() {
                     onKeyDown={(e) => e.key === "Enter" && (e.target as HTMLInputElement).blur()}
                   />
                 ) : (
-                  <span className="badge">no take yet</span>
+                  <span className="badge">{tr("no take yet")}</span>
                 )}
-                <button className="sm" disabled={!has} onClick={() => setCue(l.id, vref.current?.currentTime ?? t)} title="Start this line at the playhead">
-                  Set to playhead
+                <button className="sm" disabled={!has} onClick={() => setCue(l.id, vref.current?.currentTime ?? t)} title={tr("Start this line at the playhead")}>
+                  {tr("Set to playhead")}
                 </button>
-                <button className="sm ghost" disabled={!has} onClick={() => setCue(l.id, startSec - 1 / fps)} aria-label={`Move line ${i + 1} one frame earlier`}>
+                <button className="sm ghost" disabled={!has} onClick={() => setCue(l.id, startSec - 1 / fps)} aria-label={tr("Move line {n} one frame earlier", { n: i + 1 })}>
                   −1f
                 </button>
-                <button className="sm ghost" disabled={!has} onClick={() => setCue(l.id, startSec + 1 / fps)} aria-label={`Move line ${i + 1} one frame later`}>
+                <button className="sm ghost" disabled={!has} onClick={() => setCue(l.id, startSec + 1 / fps)} aria-label={tr("Move line {n} one frame later", { n: i + 1 })}>
                   +1f
                 </button>
-                <button className="sm ghost" disabled={typeof l.cue !== "number"} onClick={() => setCue(l.id, undefined)} title="Let this line follow the one before it">
-                  Follow previous
+                <button className="sm ghost" disabled={typeof l.cue !== "number"} onClick={() => setCue(l.id, undefined)} title={tr("Let this line follow the one before it")}>
+                  {tr("Follow previous")}
                 </button>
                 <button
                   className="sm"
@@ -448,7 +449,7 @@ export default function PictureScreen() {
                     void play();
                   }}
                 >
-                  <Play size={12} /> Hear
+                  <Play size={12} />{" "}{tr("Hear")}
                 </button>
               </div>
             );

@@ -1,3 +1,5 @@
+import { pluralS } from "../i18n";
+import { t } from "../i18n";
 import { useCallback, useEffect, useState } from "react";
 import { revealItemInDir } from "@tauri-apps/plugin-opener";
 import { api, inApp, type BackupInfo, type VersionInfo } from "../api";
@@ -88,22 +90,22 @@ export default function History() {
   return (
     <section>
       <div>
-        <h1>History</h1>
-        <p className="lede">Greenroom keeps earlier versions of this project and makes a backup of everything once a day. Going back never deletes a take you made.</p>
+        <h1>{t("History")}</h1>
+        <p className="lede">{t("Greenroom keeps earlier versions of this project and makes a backup of everything once a day. Going back never deletes a take you made.")}</p>
       </div>
 
       <div className="card stack">
         <div className="row between wrap">
-          <h2>Versions</h2>
+          <h2>{t("Versions")}</h2>
           <button onClick={() => void saveNow()} disabled={busy}>
-            Keep this version now
+            {t("Keep this version now")}
           </button>
         </div>
-        <p className="muted small">A version is saved when you open or close the project and about every ten minutes while you work, keeping the newest 60. Restoring one puts the script, directions, timeline and notes back as they were; takes you made since are kept.</p>
+        <p className="muted small">{t("A version is saved when you open or close the project and about every ten minutes while you work, keeping the newest 60. Restoring one puts the script, directions, timeline and notes back as they were; takes you made since are kept.")}</p>
         {versions === null ? (
-          <p className="muted">Loading…</p>
+          <p className="muted">{t("Loading…")}</p>
         ) : versions.length === 0 ? (
-          <p className="muted">No versions yet. They appear as you work.</p>
+          <p className="muted">{t("No versions yet. They appear as you work.")}</p>
         ) : (
           versions.map((v, i) => (
             <div key={v.id} className="row between wrap hist-row">
@@ -111,8 +113,8 @@ export default function History() {
                 <strong>{when(v.at)}</strong>
                 <span className="muted small"> · {labelOf(v.label)} · {size(v.bytes)}</span>
               </span>
-              <button className="sm" onClick={() => void restore(v)} disabled={busy} aria-label={`Go back to ${when(v.at)}`}>
-                {i === 0 ? "Go back to this" : "Restore"}
+              <button className="sm" onClick={() => void restore(v)} disabled={busy} aria-label={t("Go back to {n}", { n: when(v.at) })}>
+                {i === 0 ? t("Go back to this") : t("Restore")}
               </button>
             </div>
           ))
@@ -121,24 +123,24 @@ export default function History() {
 
       <div className="card stack">
         <div className="row between wrap">
-          <h2>Backups</h2>
+          <h2>{t("Backups")}</h2>
           <button className="primary" onClick={() => void backupNow()} disabled={busy}>
-            Back up now
+            {t("Back up now")}
           </button>
         </div>
-        <p className="muted small">A backup is one file holding the whole project and all its takes, checked with fingerprints when it is opened. One is made automatically each day you open a project, and the newest five of each project are kept. They are saved in Documents\Greenroom\backups, so you can copy them to a drive or cloud folder.</p>
+        <p className="muted small">{t("A backup is one file holding the whole project and all its takes, checked with fingerprints when it is opened. One is made automatically each day you open a project, and the newest five of each project are kept. They are saved in Documents\\Greenroom\\backups, so you can copy them to a drive or cloud folder.")}</p>
         {last && (
           <p className="small" aria-live="polite">
-            Saved <code>{last.split(/[\\/]/).pop()}</code>{" "}
+            {t("Saved")}{" "}<code>{last.split(/[\\/]/).pop()}</code>{" "}
             <button className="sm" onClick={() => void reveal(last)}>
-              Show in folder
+              {t("Show in folder")}
             </button>
           </p>
         )}
         {backups === null ? (
-          <p className="muted">Loading…</p>
+          <p className="muted">{t("Loading…")}</p>
         ) : backups.length === 0 ? (
-          <Note>No backups yet.</Note>
+          <Note>{t("No backups yet.")}</Note>
         ) : (
           backups.map((b) => (
             <div key={b.file} className="row between wrap hist-row">
@@ -146,12 +148,12 @@ export default function History() {
                 <strong>{b.name}</strong>
                 <span className="muted small">
                   {" "}
-                  · {when(b.at)} · {b.takes} take{b.takes === 1 ? "" : "s"} · {size(b.bytes)}
-                  {b.projectId === id ? " · this project" : ""}
+                  · {when(b.at)} · {b.takes}{" "}{t("take")}{b.takes === 1 ? "" : pluralS} · {size(b.bytes)}
+                  {b.projectId === id ? t(" · this project") : ""}
                 </span>
               </span>
               <button className="sm" onClick={() => void openBackup(b)} disabled={busy}>
-                Open as a new project
+                {t("Open as a new project")}
               </button>
             </div>
           ))

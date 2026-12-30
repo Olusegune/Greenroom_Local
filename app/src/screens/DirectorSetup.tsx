@@ -1,3 +1,5 @@
+import { t as tr } from "../i18n";
+import { t } from "../i18n";
 import { useEffect, useState } from "react";
 import { api, type LocalRuntimeStatus } from "../api";
 import { useApp } from "../ctx";
@@ -14,7 +16,7 @@ export default function DirectorSetup({ percent, onState }: { percent: number; o
 
   const install = async () => {
     setError("");
-    const ok = await confirmSpend({ title: "Install the local AI Director?", lines: [
+    const ok = await confirmSpend({ title: t("Install the local AI Director?"), lines: [
       "Downloads a 38 MB engine (llama.cpp, MIT) and the 2.5 GB Qwen3 4B model (Apache-2.0). Every file is checked.",
       "The Director then runs on this computer: your script never leaves it, and there are no credits. It uses your graphics card when it is working and lets go after a few idle minutes.",
       "It only suggests. You review everything before anything changes.",
@@ -30,13 +32,13 @@ export default function DirectorSetup({ percent, onState }: { percent: number; o
     finally { setBusy(false); }
   };
 
-  if (ready) return <div className="stack"><p className="muted small">Ready. It is selected as your Director in Engines. Use it on the Perform screen.</p><div className="row wrap"><button className="primary" onClick={() => go("perform")}>Open Perform</button></div></div>;
+  if (ready) return <div className="stack"><p className="muted small">{t("Ready. It is selected as your Director in Engines. Use it on the Perform screen.")}</p><div className="row wrap"><button className="primary" onClick={() => go("perform")}>{t("Open Perform")}</button></div></div>;
   return (
     <div className="stack">
-      {status && <p className="muted small">{status.detail}</p>}
+      {status && <p className="muted small">{tr(status.detail)}</p>}
       <div className="row wrap">
-        {busy ? <div className="download-progress" role="progressbar" aria-valuenow={percent} aria-valuemin={0} aria-valuemax={100}><span style={{ width: `${percent}%` }} /><small>{percent}% file</small></div> :
-          <button className="primary" onClick={() => void install()}>Install local Director</button>}
+        {busy ? <div className="download-progress" role="progressbar" aria-valuenow={percent} aria-valuemin={0} aria-valuemax={100}><span style={{ width: `${percent}%` }} /><small>{t("{percent}% file", { percent: percent })}</small></div> :
+          <button className="primary" onClick={() => void install()}>{t("Install local Director")}</button>}
       </div>
       {error && <p role="alert" className="error small">{error}</p>}
     </div>

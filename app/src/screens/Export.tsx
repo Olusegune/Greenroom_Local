@@ -1,3 +1,5 @@
+import { pluralS } from "../i18n";
+import { t as tr } from "../i18n";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { revealItemInDir } from "@tauri-apps/plugin-opener";
 import { api, inApp, type FfmpegStatus } from "../api";
@@ -59,16 +61,16 @@ export default function Export() {
   if (project.lines.length === 0) {
     return (
       <section>
-        <h1>Export</h1>
+        <h1>{tr("Export")}</h1>
         <Empty
-          title="Nothing to export yet"
+          title={tr("Nothing to export yet")}
           action={
             <button className="primary" onClick={() => go("write")}>
-              Write the script
+              {tr("Write the script")}
             </button>
           }
         >
-          Write a script and make some takes first.
+          {tr("Write a script and make some takes first.")}
         </Empty>
       </section>
     );
@@ -79,7 +81,7 @@ export default function Export() {
     const free = !!soundEngineOf(engines).free;
     const price = free ? { lines: [] as string[], warn: undefined } : priceLines([{ kind: "sound", count: 1 }]);
     if (!free) {
-      const ok = await confirmSpend({ title: "Make the atmosphere?", lines: [`"${project.bed.prompt.trim()}", ${bedSecs} seconds, looped under the scene`, `Uses ${soundEngineOf(engines).label} credits`, ...price.lines], warn: price.warn });
+      const ok = await confirmSpend({ title: tr("Make the atmosphere?"), lines: [`"${project.bed.prompt.trim()}", ${bedSecs} seconds, looped under the scene`, `Uses ${soundEngineOf(engines).label} credits`, ...price.lines], warn: price.warn });
       if (!ok) return;
     }
     await run(async () => {
@@ -208,7 +210,7 @@ export default function Export() {
               ? `Brought from ${fmtLufs(m.lufs)} to ${fmtLufs(np.finalLufs)} (${np.gainDb >= 0 ? "+" : ""}${np.gainDb.toFixed(1)} dB). True peak ${fmtDb(np.finalTpDb)} (estimate).`
               : `Could not reach ${target.lufs} LUFS without passing the ${cfg.ceiling} dBTP ceiling. Mixed at ${fmtLufs(np.finalLufs)} instead (${np.gainDb >= 0 ? "+" : ""}${np.gainDb.toFixed(1)} dB), true peak ${fmtDb(np.finalTpDb)} (estimate).`,
         );
-        toast(`Exported ${out.length} file${out.length === 1 ? "" : "s"}.`);
+        toast(`Exported ${out.length} file${out.length === 1 ? "" : pluralS}.`);
       } catch (e) {
         toast((e as Error).message, true);
       }
@@ -266,8 +268,8 @@ export default function Export() {
     <label key={k}>
       <input type="checkbox" checked={!!cfg[k]} onChange={(e) => set({ [k]: e.target.checked } as Partial<ExportCfg>)} />
       <span className="check-text">
-        <span>{label}</span>
-        {hint && <small>{hint}</small>}
+        <span>{tr(label)}</span>
+        {hint && <small>{tr(hint)}</small>}
       </span>
     </label>
   );
@@ -275,52 +277,50 @@ export default function Export() {
   return (
     <section>
       <div>
-        <h1>Export</h1>
-        <p className="lede">Mixes your chosen takes in order, with the levels, pauses and sound clips you set, and saves them in Documents\Greenroom. Choose the format, loudness and handoff files below.</p>
+        <h1>{tr("Export")}</h1>
+        <p className="lede">{tr("Mixes your chosen takes in order, with the levels, pauses and sound clips you set, and saves them in Documents\\Greenroom. Choose the format, loudness and handoff files below.")}</p>
       </div>
       {rightsSummary(projectRights(project, library)).missing > 0 && (
         <Note kind="warn">
-          {rightsSummary(projectRights(project, library)).missing} cloned voice{rightsSummary(projectRights(project, library)).missing === 1 ? " has" : "s have"} no consent record. You can still export; the production report will list it.{" "}
+          {rightsSummary(projectRights(project, library)).missing === 1 ? tr("{n} cloned voice has no consent record. You can still export; the production report will list it.", { n: rightsSummary(projectRights(project, library)).missing }) : tr("{n} cloned voices have no consent record. You can still export; the production report will list them.", { n: rightsSummary(projectRights(project, library)).missing })}{" "}
           <button className="sm" onClick={() => go("voices")}>
-            Add it in Voices
+            {tr("Add it in Voices")}
           </button>
         </Note>
       )}
       {missing.length > 0 && (
         <Note kind="warn">
-          {missing.length} line{missing.length === 1 ? " has" : "s have"} no take and will be left out.{" "}
+          {missing.length === 1 ? tr("{n} line has no take and will be left out.", { n: missing.length }) : tr("{n} lines have no take and will be left out.", { n: missing.length })}{" "}
           <button className="sm" onClick={() => go("perform")}>
-            Back to Perform
+            {tr("Back to Perform")}
           </button>
         </Note>
       )}
 
       <div className="card stack">
-        <h2>Atmosphere (optional)</h2>
-        <p className="muted small">A quiet sound under the whole scene, such as rain, a busy market or a kitchen. It loops and fades out at the end.</p>
+        <h2>{tr("Atmosphere (optional)")}</h2>
+        <p className="muted small">{tr("A quiet sound under the whole scene, such as rain, a busy market or a kitchen. It loops and fades out at the end.")}</p>
         <div className="row wrap">
-          <input type="text" aria-label="Describe the atmosphere" placeholder="Soft rain on a window, distant thunder" value={project.bed.prompt} onChange={(e) => edit((p) => ({ ...p, bed: { ...p.bed, prompt: e.target.value } }))} style={{ flex: 1, minWidth: 220 }} />
-          <select aria-label="Length of the loop" value={bedSecs} onChange={(e) => setBedSecs(Number(e.target.value))}>
+          <input type="text" aria-label={tr("Describe the atmosphere")} placeholder={tr("Soft rain on a window, distant thunder")} value={project.bed.prompt} onChange={(e) => edit((p) => ({ ...p, bed: { ...p.bed, prompt: e.target.value } }))} style={{ flex: 1, minWidth: 220 }} />
+          <select aria-label={tr("Length of the loop")} value={bedSecs} onChange={(e) => setBedSecs(Number(e.target.value))}>
             {[6, 12, 22].map((s) => (
-              <option key={s} value={s}>
-                {s}s loop
-              </option>
+              <option key={s} value={s}>{tr("{s}s loop", { s: s })}</option>
             ))}
           </select>
           <button onClick={() => void makeBed()} disabled={busy || !project.bed.prompt.trim() || !soundReady(soundEngineOf(engines), keys, localSfx)}>
-            {project.bed.take ? "Make another" : "Make atmosphere"}
+            {project.bed.take ? tr("Make another") : tr("Make atmosphere")}
           </button>
         </div>
         {project.bed.take && (
           <div className="row wrap">
-            <PlayButton label="Hear it" get={() => takeUrl(project.id, project.bed.take!.id)} />
+            <PlayButton label={tr("Hear it")} get={() => takeUrl(project.id, project.bed.take!.id)} />
             <label className="row small muted">
-              Volume
-              <input type="range" min={0} max={1} step={0.05} value={project.bed.volume} aria-label="Atmosphere volume" onChange={(e) => edit((p) => ({ ...p, bed: { ...p.bed, volume: Number(e.target.value) } }))} />
+              {tr("Volume")}
+              <input type="range" min={0} max={1} step={0.05} value={project.bed.volume} aria-label={tr("Atmosphere volume")} onChange={(e) => edit((p) => ({ ...p, bed: { ...p.bed, volume: Number(e.target.value) } }))} />
               <span className="num">{Math.round(project.bed.volume * 100)}%</span>
             </label>
             <button className="sm ghost" onClick={() => edit((p) => ({ ...p, bed: { ...p.bed, take: undefined } }))}>
-              Remove
+              {tr("Remove")}
             </button>
           </div>
         )}
@@ -328,116 +328,112 @@ export default function Export() {
 
       {pic && (
         <div className="card stack">
-          <h2>Picture</h2>
+          <h2>{tr("Picture")}</h2>
           <p className="muted small">
-            {pic.name} · {fpsLabel(fpsOf(pic))} · starts at {tcAt(0, pic)} · {pic.duration.toFixed(3)} s. Lines you placed on the Picture screen keep their exact times in every file, and the cue sheet and editor timeline use this frame rate and start timecode.
+            {pic.name} · {fpsLabel(fpsOf(pic))}{" "}{tr("· starts at")}{" "}{tcAt(0, pic)} · {pic.duration.toFixed(3)}{" "}{tr("s. Lines you placed on the Picture screen keep their exact times in every file, and the cue sheet and editor timeline use this frame rate and start timecode.")}
           </p>
           {check("matchPicture", "Make the mix exactly as long as the picture", "So the file drops onto the video from its first frame to its last. Anything placed after the picture ends is cut off.")}
-          <h3 style={{ marginTop: 8 }}>A video with the new sound</h3>
-          <p className="muted small">Writes a copy of your video with the Greenroom mix as its sound, so you can watch or send it as one file. The picture is copied without re-encoding and your original is never changed. The mix is made as long as the picture, at the loudness target above. The result goes in the project&apos;s exports folder, under Video.</p>
+          <h3 style={{ marginTop: 8 }}>{tr("A video with the new sound")}</h3>
+          <p className="muted small">{tr("Writes a copy of your video with the Greenroom mix as its sound, so you can watch or send it as one file. The picture is copied without re-encoding and your original is never changed. The mix is made as long as the picture, at the loudness target above. The result goes in the project's exports folder, under Video.")}</p>
           {ff && !ff.installed ? (
             <Note>
-              This needs ffmpeg, a free video tool. Greenroom can download it once (about 115 MB) from its public release and checks it against a fixed fingerprint before using it.{" "}
+              {tr("This needs ffmpeg, a free video tool. Greenroom can download it once (about 115 MB) from its public release and checks it against a fixed fingerprint before using it.")}{" "}
               <button className="sm" onClick={() => void getFfmpeg()} disabled={busy}>
-                Download ffmpeg
+                {tr("Download ffmpeg")}
               </button>
             </Note>
           ) : (
             <div className="row wrap">
               <label className="row small">
-                <input type="checkbox" checked={keepOriginal} onChange={(e) => setKeepOriginal(e.target.checked)} /> Keep the video&apos;s own sound as a second track
+                <input type="checkbox" checked={keepOriginal} onChange={(e) => setKeepOriginal(e.target.checked)} />{" "}{tr("Keep the video's own sound as a second track")}
               </label>
               <span className="spacer" />
               <button className="primary" onClick={() => void writeVideo()} disabled={busy || !ff || plan.items.length === 0}>
-                Write the video
+                {tr("Write the video")}
               </button>
             </div>
           )}
-          {ff?.source === "system" && <p className="muted small">Using the copy of ffmpeg already on this computer.</p>}
+          {ff?.source === "system" && <p className="muted small">{tr("Using the copy of ffmpeg already on this computer.")}</p>}
           {videoOut && (
             <p className="small" aria-live="polite">
-              Saved with {videoOut.codec} sound.{" "}
+              {tr("Saved with")}{" "}{videoOut.codec}{" "}{tr("sound.")}{" "}
               <button className="sm" onClick={() => void reveal(videoOut.path)}>
-                Show in folder
+                {tr("Show in folder")}
               </button>
             </p>
           )}
-          <p className="muted small">The sound is stored as AAC for MP4, 24-bit PCM for MOV, and lossless FLAC for other types. The start timecode of the original video is not carried into the new file.</p>
+          <p className="muted small">{tr("The sound is stored as AAC for MP4, 24-bit PCM for MOV, and lossless FLAC for other types. The start timecode of the original video is not carried into the new file.")}</p>
         </div>
       )}
 
       <div className="card stack">
-        <h2>Format and loudness</h2>
-        <div role="group" aria-label="Export presets">
-          <p className="muted small">Quick presets: one click sets the format, loudness and handoff files for a destination.</p>
+        <h2>{tr("Format and loudness")}</h2>
+        <div role="group" aria-label={tr("Export presets")}>
+          <p className="muted small">{tr("Quick presets: one click sets the format, loudness and handoff files for a destination.")}</p>
           <div className="chips">
             {EXPORT_PRESETS.map((pr) => (
-              <button key={pr.id} className="chip" aria-pressed={matchingPreset(cfg)?.id === pr.id} title={pr.note} onClick={() => set(applyPreset(cfg, pr))}>
-                {pr.label}
+              <button key={pr.id} className="chip" aria-pressed={matchingPreset(cfg)?.id === pr.id} title={tr(pr.note)} onClick={() => set(applyPreset(cfg, pr))}>
+                {tr(pr.label)}
               </button>
             ))}
           </div>
-          {matchingPreset(cfg) && <p className="muted small">{matchingPreset(cfg)!.note}</p>}
+          {matchingPreset(cfg) && <p className="muted small">{tr(matchingPreset(cfg)!.note)}</p>}
         </div>
         <div className="row wrap">
           <label className="field">
-            Sample rate
+            {tr("Sample rate")}
             <select value={cfg.rate} onChange={(e) => set({ rate: Number(e.target.value) as ExportCfg["rate"] })}>
               {RATES.map((r) => (
                 <option key={r} value={r}>
-                  {r / 1000} kHz{r === 48000 ? " (film and video standard)" : ""}
+                  {r / 1000}{" "}{tr("kHz")}{r === 48000 ? tr(" (film and video standard)") : ""}
                 </option>
               ))}
             </select>
           </label>
           <label className="field">
-            Bit depth
+            {tr("Bit depth")}
             <select value={cfg.bits} onChange={(e) => set({ bits: Number(e.target.value) as ExportCfg["bits"] })}>
-              <option value={24}>24-bit (recommended)</option>
-              <option value={32}>32-bit float</option>
-              <option value={16}>16-bit (with dither)</option>
+              <option value={24}>{tr("24-bit (recommended)")}</option>
+              <option value={32}>{tr("32-bit float")}</option>
+              <option value={16}>{tr("16-bit (with dither)")}</option>
             </select>
           </label>
           <label className="field" style={{ flex: 1, minWidth: 260 }}>
-            Loudness target
+            {tr("Loudness target")}
             <select value={cfg.target} onChange={(e) => set({ target: e.target.value })}>
               {TARGETS.map((t) => (
                 <option key={t.id} value={t.id}>
-                  {t.label}
+                  {tr(t.label)}
                 </option>
               ))}
             </select>
           </label>
           <label className="field">
-            Peak ceiling
+            {tr("Peak ceiling")}
             <select value={cfg.ceiling} onChange={(e) => set({ ceiling: Number(e.target.value) })} disabled={target.lufs === null}>
               {[-1, -2, -3].map((c) => (
-                <option key={c} value={c}>
-                  {c} dBTP
-                </option>
+                <option key={c} value={c}>{tr("{c} dBTP", { c: c })}</option>
               ))}
             </select>
           </label>
         </div>
         {lossy > 0 && (
-          <p className="muted small">
-            {lossy} of {chosen.length} takes are MP3, a lossy format. The mix is still written cleanly at the chosen rate and depth, but it cannot add detail the source never had. For pro work set Audio quality to a lossless WAV on the Engines page (ElevenLabs Pro plan) and make new takes.
-          </p>
+          <p className="muted small">{tr("{lossy} of {n} takes are MP3, a lossy format. The mix is still written cleanly at the chosen rate and depth, but it cannot add detail the source never had. For pro work set Audio quality to a lossless WAV on the Engines page (ElevenLabs Pro plan) and make new takes.", { lossy: lossy, n: chosen.length })}</p>
         )}
-        <p className="muted small">Loudness uses the ITU-R BS.1770 method. One steady gain is applied to the mix and to every stem, so they still add up. There is no limiter: if the peak ceiling stops the gain, the result says so. The true-peak figure is an estimate, not a certified meter.</p>
+        <p className="muted small">{tr("Loudness uses the ITU-R BS.1770 method. One steady gain is applied to the mix and to every stem, so they still add up. There is no limiter: if the peak ceiling stops the gain, the result says so. The true-peak figure is an estimate, not a certified meter.")}</p>
         <div className="row wrap">
           <button onClick={() => void analyze()} disabled={busy || plan.items.length === 0}>
-            Measure the mix
+            {tr("Measure the mix")}
           </button>
           {stat && (
             <span className="row wrap small" aria-live="polite">
-              <span className="badge">{fmtTime(stat.seconds)} long</span>
+              <span className="badge">{fmtTime(stat.seconds)}{" "}{tr("long")}</span>
               <span className="badge accent">{fmtLufs(stat.m.lufs)}</span>
-              <span className="badge">true peak {fmtDb(stat.m.tpDb)}</span>
-              <span className="badge">peak {fmtDb(stat.m.peakDb)}</span>
+              <span className="badge">{tr("true peak")}{" "}{fmtDb(stat.m.tpDb)}</span>
+              <span className="badge">{tr("peak")}{" "}{fmtDb(stat.m.peakDb)}</span>
               {np && target.lufs !== null && Number.isFinite(stat.m.lufs) && (
                 <span className={np.reached ? "badge ok" : "badge warn"}>
-                  {np.reached ? `will become ${fmtLufs(np.finalLufs)}` : `limited to ${fmtLufs(np.finalLufs)} by the peak ceiling`}
+                  {np.reached ? tr("will become {n}", { n: fmtLufs(np.finalLufs) }) : tr("limited to {n} by the peak ceiling", { n: fmtLufs(np.finalLufs) })}
                 </span>
               )}
             </span>
@@ -446,14 +442,14 @@ export default function Export() {
       </div>
 
       <div className="card stack">
-        <h2>What to save</h2>
+        <h2>{tr("What to save")}</h2>
         {check("whole", "One file with the whole scene mixed")}
         {check("scenes", "One file for each scene")}
         {check("stems", "Stems: a track for each character, sound clips and atmosphere", "All the same length, so they line up and add back to the mix.")}
         {check("lines", "Every line as its own original file, in a folder for each character", "Untouched takes, without level or loudness changes.")}
         <details className="fold">
           <summary>
-            <strong>For other software</strong> <span className="muted small">markers, label track, cue sheet, editor timeline</span>
+            <strong>{tr("For other software")}</strong> <span className="muted small">{tr("markers, label track, cue sheet, editor timeline")}</span>
           </summary>
           <div className="stack" style={{ marginTop: 10 }}>
         {check("markersInWav", "Markers inside the WAV files", "One at the start of each line. Shown by Audition, Reaper, Pro Tools and most editors.")}
@@ -466,7 +462,7 @@ export default function Export() {
         </details>
         <details className="fold">
           <summary>
-            <strong>For producers and legal</strong> <span className="muted small">report, rights register, integrity manifest</span>
+            <strong>{tr("For producers and legal")}</strong> <span className="muted small">{tr("report, rights register, integrity manifest")}</span>
           </summary>
           <div className="stack" style={{ marginTop: 10 }}>
         {check("qa", "Technical QA report (.md)", "Level, clipping, silence, length and sample rate of every file in the mix. Measurements only, not a judgement of how it sounds.")}
@@ -476,30 +472,28 @@ export default function Export() {
         </details>
         {cfg.otio || cfg.edl || cfg.cueSheet ? (
           <label className="field" style={{ maxWidth: 220 }}>
-            Frame rate for timecode
+            {tr("Frame rate for timecode")}
             <select value={cfg.fps} onChange={(e) => set({ fps: Number(e.target.value) })}>
               {[24, 25, 30].map((f) => (
-                <option key={f} value={f}>
-                  {f} fps
-                </option>
+                <option key={f} value={f}>{tr("{f} fps", { f: f })}</option>
               ))}
             </select>
           </label>
         ) : null}
         <p className="muted small num">
-          {plan.items.filter((i) => i.kind === "speech").length} lines, about {fmtTime(plan.total)} long.
+          {plan.items.filter((i) => i.kind === "speech").length}{" "}{tr("lines, about")}{" "}{fmtTime(plan.total)}{" "}{tr("long.")}
         </p>
         <div className="row wrap">
           <button className="primary" disabled={busy || plan.items.length === 0 || !(cfg.whole || cfg.scenes || cfg.stems || cfg.lines || cfg.labels || cfg.cueSheet || cfg.performance || cfg.qa || cfg.otio || cfg.edl || cfg.report)} onClick={() => void doExport()}>
-            {busy ? "Exporting…" : "Export"}
+            {busy ? tr("Exporting…") : tr("Export")}
           </button>
           {listening ? (
             <>
-              <button onClick={() => (listenPaused ? resumePlayback() : pausePlayback())} aria-label={listenPaused ? "Resume listening" : "Pause listening"}>
-                {listenPaused ? "Resume" : "Pause"}
+              <button onClick={() => (listenPaused ? resumePlayback() : pausePlayback())} aria-label={listenPaused ? tr("Resume listening") : tr("Pause listening")}>
+                {listenPaused ? tr("Resume") : tr("Pause")}
               </button>
               <button className="ghost" onClick={() => stopPlayback()}>
-                Stop
+                {tr("Stop")}
               </button>
             </>
           ) : (
@@ -510,7 +504,7 @@ export default function Export() {
               }}
               disabled={plan.items.length === 0}
             >
-              Listen first
+              {tr("Listen first")}
             </button>
           )}
           {step && (
@@ -523,7 +517,7 @@ export default function Export() {
 
       {made.length > 0 && (
         <div className="card stack lit" aria-live="polite">
-          <h2>Saved</h2>
+          <h2>{tr("Saved")}</h2>
           {report && <p className="small">{report}</p>}
           {sync && <p className="small">{sync}</p>}
           {(() => {
@@ -532,18 +526,18 @@ export default function Export() {
               <>
                 {stemsHint(groups) && (
                   <p className="muted small">
-                    Each character&apos;s lines are saved one by one below. For one <strong>full-length track per character</strong>, tick &ldquo;Stems&rdquo; in the export options above and export again.
+                    {tr("Each character's lines are saved one by one below. For one")}{" "}<strong>{tr("full-length track per character")}</strong>{tr(", tick &ldquo;Stems&rdquo; in the export options above and export again.")}
                   </p>
                 )}
                 {groups.map((g) => (
-                  <div key={g.id} className="stack" role="group" aria-label={g.title}>
-                    <h3>{g.title}</h3>
-                    {g.note && <p className="muted small">{g.note}</p>}
+                  <div key={g.id} className="stack" role="group" aria-label={tr(g.title)}>
+                    <h3>{tr(g.title)}</h3>
+                    {g.note && <p className="muted small">{tr(g.note)}</p>}
                     {g.files.map((f) => (
                       <div key={f.path} className="row between small">
-                        <span title={f.path} style={{ wordBreak: "break-all" }}>{f.label}</span>
+                        <span title={f.path} style={{ wordBreak: "break-all" }}>{tr(f.label)}</span>
                         <button className="sm" onClick={() => void reveal(f.path)}>
-                          Show in folder
+                          {tr("Show in folder")}
                         </button>
                       </div>
                     ))}
