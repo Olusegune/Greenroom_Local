@@ -9,6 +9,7 @@ import { inworldCache } from "../finder";
 import { ageBand } from "../avatarLibrary";
 import type { VoiceEntry } from "../types";
 import { useApp } from "../ctx";
+import { lightChoice, lightOn, setLightChoice, type LightChoice } from "../lightmode";
 import { checkForUpdates, installUpdate, useUpdates } from "../updates";
 import { APP_VERSION } from "../version";
 
@@ -22,6 +23,7 @@ export default function Settings() {
         <p className="lede">{t("Your keys are saved in the Windows Credential Manager. Greenroom can use them but never shows them again, and never writes them to a file.")}</p>
       </div>
       <AppearanceSettings />
+      <LightModeSettings />
       <div className="card appearance-card"><h2>{t("Language")}</h2><LanguagePicker /></div>
       <ColourSettings />
       <KeyCard mark="E" tone="e1" title={t("ElevenLabs")} hint={t("From elevenlabs.io, Developers, API keys. Used for speech, sound effects, voice design and cloning.")} fields={[["elevenlabs", "API key"]]} has={keys.elevenlabs} changed={refreshKeys} />
@@ -101,6 +103,13 @@ export default function Settings() {
       </div>
     </section>
   );
+}
+
+function LightModeSettings() {
+  const [choice, setChoice] = useState<LightChoice>(lightChoice);
+  const pick = (c: LightChoice) => { setLightChoice(c); setChoice(c); };
+  const names: [LightChoice, string][] = [["auto", t("Automatic")], ["on", t("On")], ["off", t("Off")]];
+  return <div className="card appearance-card"><div><h2>{t("Light mode")}</h2><p className="muted small">{t("Calmer screens for laptops and older computers. Automatic turns it on when the computer has little memory or few processor cores.")}</p><p className="muted small">{lightOn() ? t("Light mode is on.") : t("Light mode is off.")}</p></div><div className="appearance-options" role="group" aria-label={t("Light mode")}>{names.map(([id, name]) => <button key={id} className={choice === id ? "selected" : ""} aria-pressed={choice === id} onClick={() => pick(id)}>{name}</button>)}</div></div>;
 }
 
 function AppearanceSettings() {

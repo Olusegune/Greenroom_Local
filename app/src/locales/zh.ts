@@ -2596,6 +2596,11 @@ const table: Record<string, string> = {
   "adult": "成年",
   "elderly": "高龄",
   "ageless": "无年龄",
+  "Light mode": "轻量模式",
+  "Calmer screens for laptops and older computers. Automatic turns it on when the computer has little memory or few processor cores.": "适合笔记本和较旧电脑的简洁界面。“自动”会在电脑内存较小或处理器核心较少时开启。",
+  "Light mode is on.": "轻量模式已开启。",
+  "Light mode is off.": "轻量模式已关闭。",
+  "Automatic": "自动",
 };
 
 export default table;

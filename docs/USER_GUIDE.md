@@ -74,6 +74,10 @@ Click a heading in the left sidebar to move between screens. With a project open
 
 ![Help and guide inside the app](screenshots/21-help.webp)
 
+## Light mode
+
+In **Settings, Light mode**, Greenroom can drop blur and movement so it runs more smoothly on laptops and older computers. **Automatic** (the default) turns it on when the computer has less than 12 GB of memory or four or fewer processor threads. Progress spinners keep moving. It changes only how the screens look, not the audio.
+
 ## Updates
 
 Greenroom looks for a newer version when it opens (switch this off in **Settings, Updates**) and when you press **Check for updates**. It never installs by itself: press **Download, install and restart**. A download that was not signed with Greenroom's update key is refused. Copies older than 0.21.1 need installing by hand once.

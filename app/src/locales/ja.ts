@@ -2584,6 +2584,11 @@ const table: Record<string, string> = {
   "adult": "成人",
   "elderly": "年配",
   "ageless": "年齢なし",
+  "Light mode": "ライトモード",
+  "Calmer screens for laptops and older computers. Automatic turns it on when the computer has little memory or few processor cores.": "ノートPCや古いコンピューター向けの軽い画面です。「自動」は、メモリやプロセッサーのコアが少ないコンピューターでオンになります。",
+  "Light mode is on.": "ライトモードはオンです。",
+  "Light mode is off.": "ライトモードはオフです。",
+  "Automatic": "自動",
 };
 
 export default table;
