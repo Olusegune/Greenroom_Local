@@ -1,3 +1,4 @@
+import { SPACELESS } from "./lang";
 import type { Direction, Line } from "./types";
 
 // Delivery and body sounds are written into the text as [tags], which is how Eleven v3 and v4 take direction.
@@ -81,7 +82,7 @@ export function noteTags(n: string | undefined): string[] {
 }
 
 /** Words the voice will actually say: tags and punctuation do not count. */
-export const spokenWords = (text: string): number => text.replace(/\[[^\]]*\]/g, " ").split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w)).length;
+export const spokenWords = (text: string): number => text.replace(/\[[^\]]*\]/g, " ").split(/\s+/).flatMap((run) => splitRun(run)).filter((w) => /[\p{L}\p{N}]/u.test(w)).length;
 
 /**
  * How much direction a line can carry. A long direction in front of a few words makes tag-reading voices read the
@@ -192,7 +193,11 @@ export function vkInstructions(emotion: string, speed: number, note = ""): strin
 
 /** The words only: VoiceKiller would read a [tag] aloud. */
 export function stripTags(text: string): string {
-  return text.replace(/\[[^\]]*\]/g, " ").replace(/\s+/g, " ").trim();
+  const out = text.replace(/\s*\[[^\]]*\]\s*/g, (tag: string, at: number) => {
+    const around = [text[at - 1] ?? "", text[at + tag.length] ?? ""];
+    return around.every((c) => SPACELESS.test(c) || /[\u3000-\u303f\uff00-\uffef]/.test(c)) ? "" : " ";
+  });
+  return out.replace(/\s+/g, " ").trim();
 }
 
 /** Sounds this line asks for that VoiceKiller cannot make, so the owner is told before paying. */
@@ -267,7 +272,7 @@ export function applyPronunciations(text: string, dict: { from: string; to: stri
       for (const r of rules) {
         const from = r.from.trim();
         const esc = from.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-        const wordy = /^[\p{L}\p{N}]/u.test(from) && /[\p{L}\p{N}]$/u.test(from);
+        const wordy = /^[\p{L}\p{N}]/u.test(from) && /[\p{L}\p{N}]$/u.test(from) && !SPACELESS.test(from);
         const to = r.to.trim();
         out = out.replace(new RegExp(wordy ? `(?<![\\p{L}\\p{N}])${esc}(?![\\p{L}\\p{N}])` : esc, "giu"), () => to);
       }
@@ -281,23 +286,48 @@ export function applyPronunciations(text: string, dict: { from: string; to: stri
 export interface Tok {
   kind: "word" | "tag";
   text: string;
+  /** No space before this token: words in Chinese, Japanese or Thai writing. */
+  glued?: boolean;
 }
 
-/** Split a line into words and [tags]. Whitespace is not kept: tokens are joined with single spaces. */
+/** The words of a run with no spaces in it. Punctuation stays with its word. */
+function splitRun(run: string): string[] {
+  if (!SPACELESS.test(run)) return [run];
+  const words: string[] = [];
+  let opening = "";
+  for (const s of new Intl.Segmenter(undefined, { granularity: "word" }).segment(run)) {
+    if (s.isWordLike) {
+      words.push(opening + s.segment);
+      opening = "";
+    } else if (/^[\p{Ps}\p{Pi}¿¡]+$/u.test(s.segment) || words.length === 0) opening += s.segment;
+    else words[words.length - 1] += s.segment;
+  }
+  if (opening) words.push(opening);
+  return words;
+}
+
+/** Split a line into words and [tags]. Spaces are joined as single spaces; writing without spaces stays without. */
 export function tokenize(text: string): Tok[] {
   const out: Tok[] = [];
+  let end = 0;
   for (const m of text.matchAll(/\[[^\][]*\]|[^\s[]+|\[/g)) {
     const s = m[0];
+    const touching = m.index === end && end > 0;
+    end = m.index + s.length;
+    const glue = touching && SPACELESS.test((text[m.index - 1] ?? "") + s + (text[end] ?? ""));
     if (s.length > 1 && s.startsWith("[") && s.endsWith("]")) {
       const inner = s.slice(1, -1).trim();
-      if (inner) out.push({ kind: "tag", text: inner });
-    } else out.push({ kind: "word", text: s });
+      if (inner) out.push({ kind: "tag", text: inner, ...(glue || (end < text.length && SPACELESS.test(text[end]!)) ? { glued: true } : {}) });
+    } else {
+      const before = text[m.index - 1] === "]" && SPACELESS.test(s);
+      splitRun(s).forEach((w, i) => out.push({ kind: "word", text: w, ...(i > 0 || glue || before ? { glued: true } : {}) }));
+    }
   }
   return out;
 }
 
 export function joinTokens(t: Tok[]): string {
-  return t.map((x) => (x.kind === "tag" ? `[${x.text}]` : x.text)).join(" ");
+  return t.map((x, i) => (i === 0 || x.glued ? "" : " ") + (x.kind === "tag" ? `[${x.text}]` : x.text)).join("");
 }
 
 /** `gap` is a position between tokens: 0 is before the first, t.length is after the last. */
@@ -305,7 +335,8 @@ export function insertTok(t: Tok[], gap: number, tagText: string): Tok[] {
   const g = Math.max(0, Math.min(gap, t.length));
   const clean = tagText.replace(/[[\]\r\n]+/g, " ").trim();
   if (!clean) return t;
-  return [...t.slice(0, g), { kind: "tag", text: clean }, ...t.slice(g)];
+  const glued = !!t[g]?.glued; // between two words written without a space, the sound goes in without one too
+  return [...t.slice(0, g), { kind: "tag", text: clean, ...(glued ? { glued } : {}) }, ...t.slice(g)];
 }
 
 export function removeTok(t: Tok[], i: number): Tok[] {

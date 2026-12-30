@@ -116,7 +116,7 @@ export default function Perform() {
       return false;
     }
     const runs: (VariationId | undefined)[] = variations ?? Array.from({ length: count }, () => undefined);
-    const planned = runs.flatMap((v) => requestsFor(line, voice, model, dictOf(line), { inworldModel: engines.inworldModel, variation: v }));
+    const planned = runs.flatMap((v) => requestsFor(line, voice, model, dictOf(line), { inworldModel: engines.inworldModel, language: project.characters.find((c) => c.id === line.characterId)?.language, variation: v }));
     const requests = planned.length;
     const chars = planned.reduce((n, r) => n + r.text.length, 0);
     const e = ENGINES[voice.provider];
@@ -130,7 +130,7 @@ export default function Perform() {
     }
     try {
       for (let i = 0; i < runs.length; i++) {
-        const t = await (assembledFor(line, voice, { inworldModel: engines.inworldModel }) ? makeBeatTake : makeTake)(project.id, line, voice, model, dictOf(line), qualityFormat(engines.quality), { inworldModel: engines.inworldModel, variation: runs[i], casting: castingFor(line), neighbours: neighboursOf(live.current.project?.lines ?? project.lines, line) });
+        const t = await (assembledFor(line, voice, { inworldModel: engines.inworldModel }) ? makeBeatTake : makeTake)(project.id, line, voice, model, dictOf(line), qualityFormat(engines.quality), { inworldModel: engines.inworldModel, language: project.characters.find((c) => c.id === line.characterId)?.language, variation: runs[i], casting: castingFor(line), neighbours: neighboursOf(live.current.project?.lines ?? project.lines, line) });
         // A set of interpretations never replaces a take you already chose.
         patchLine(line.id, (l) => ({ ...l, takes: [...l.takes, t], chosen: variations ? l.chosen ?? t.id : t.id }), "~take");
         const sent = t.provenance?.chars ?? chars;
@@ -163,7 +163,7 @@ export default function Perform() {
         // Read the voice again NOW: the owner may have changed it since this run began.
         const nowChar = live.current.project?.characters.find((c) => c.id === line.characterId);
         const nowVoice = live.current.library.find((x) => x.id === nowChar?.voiceId) ?? v;
-        const t = await (assembledFor(line, nowVoice, { inworldModel: engines.inworldModel }) ? makeBeatTake : makeTake)(project.id, line, nowVoice, model, dictOf(line), qualityFormat(engines.quality), { inworldModel: engines.inworldModel, casting: castingFor(line), neighbours: neighboursOf(live.current.project?.lines ?? project.lines, line) });
+        const t = await (assembledFor(line, nowVoice, { inworldModel: engines.inworldModel }) ? makeBeatTake : makeTake)(project.id, line, nowVoice, model, dictOf(line), qualityFormat(engines.quality), { inworldModel: engines.inworldModel, language: project.characters.find((c) => c.id === line.characterId)?.language, casting: castingFor(line), neighbours: neighboursOf(live.current.project?.lines ?? project.lines, line) });
         patchLine(line.id, (l) => ({ ...l, takes: [...l.takes, t], chosen: t.id }), "~take");
         const sent = t.provenance?.chars ?? 0;
         addLedger({ kind: "speech", engine: ENGINES[v.provider].label, chars: sent, items: [{ kind: "speech", engine: v.provider, chars: sent }] });
@@ -729,7 +729,7 @@ function LineCard({ line, index, character, voice, model, dict, patch, make, vie
       if (!ok) return;
     }
     try {
-      const nt = await remakeBeat(project!.id, line, t, index, voice, model, dict, qualityFormat(engines.quality), { inworldModel: engines.inworldModel, casting: { character: character, library, context: { commercial: project?.commercial === true } } });
+      const nt = await remakeBeat(project!.id, line, t, index, voice, model, dict, qualityFormat(engines.quality), { inworldModel: engines.inworldModel, language: project?.characters.find((c) => c.id === line.characterId)?.language, casting: { character: character, library, context: { commercial: project?.commercial === true } } });
       patch((l) => ({ ...l, takes: [...l.takes, nt] }));
       addLedger({ kind: "speech", engine: ENGINES[voice.provider].label, chars: ph.text.length, items: [{ kind: "speech", engine: voice.provider, chars: ph.text.length }] });
       toast(`Remade phrase ${index + 1} as a new take. The old one is kept.`);

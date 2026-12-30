@@ -185,7 +185,7 @@ fn make_clip(root: &std::path::Path, models: &std::path::Path, req: ClipReq) -> 
         "local-sfx" => sfx_bytes(root, models, text, req.seconds.unwrap_or(3.0).round().clamp(1.0, 11.0) as u32, None),
         "piper" => local::piper_speak(root, &voice, text, req.speed.unwrap_or(1.0), &local::RealRunner),
         "local" => local::server_speak(&server_cfg(root), text, &voice, req.speed.unwrap_or(1.0)),
-        "chatterbox" => chatterbox_speak(root, models, text, &voice),
+        "chatterbox" => chatterbox_speak(root, models, text, &voice, req.language.as_deref().unwrap_or("en")),
         "kokoro" => kokoro_speak(root, text, &voice, req.speed.unwrap_or(1.0)),
         "qwen" => qwen_speak(root, text, &voice),
         "wazobia" => wazobia_speak(root, models, text, &voice, req.language.as_deref().unwrap_or("en")),
@@ -447,10 +447,14 @@ fn wazobia_speak(root: &std::path::Path, models: &std::path::Path, text: &str, v
     chatterbox_run(root, text, &dir, serde_json::json!({"t3_model": "v2", "language": language, "prompt": prompt}))
 }
 
-fn chatterbox_speak(root: &std::path::Path, models: &std::path::Path, text: &str, voice: &str) -> Result<Vec<u8>, String> {
+/// The same list as runtime/chatterbox_server.py and src/lang.ts.
+const CHATTERBOX_LANGUAGES: [&str; 23] = ["ar", "da", "de", "el", "en", "es", "fi", "fr", "he", "hi", "it", "ja", "ko", "ms", "nl", "no", "pl", "pt", "ru", "sv", "sw", "tr", "zh"];
+
+fn chatterbox_speak(root: &std::path::Path, models: &std::path::Path, text: &str, voice: &str, language: &str) -> Result<Vec<u8>, String> {
     if voice != "chatterbox-default" { return Err("That Chatterbox voice is not available.".into()); }
+    if !CHATTERBOX_LANGUAGES.contains(&language) { return Err("Chatterbox cannot speak that language.".into()); }
     let (_, model) = chatterbox_paths(root, models)?;
-    chatterbox_run(root, text, &model, serde_json::json!({}))
+    chatterbox_run(root, text, &model, serde_json::json!({"language": language}))
 }
 
 fn chatterbox_run(root: &std::path::Path, text: &str, model: &std::path::Path, extra: serde_json::Value) -> Result<Vec<u8>, String> {

@@ -1,5 +1,6 @@
 import { applyCharacterSheet, readCharacterSheet } from "./casting/sheet";
 import { directionFrom } from "./directionTags";
+import { detectLanguage, nameForCode } from "./lang";
 import { DEFAULT_DIRECTION, type Character, type Line, type SoundEvent } from "./types";
 
 export const SAMPLE_SCRIPT = `# Scene 1: The Late Delivery
@@ -26,22 +27,22 @@ export const NARRATOR = "Narrator";
 
 export const uid: IdGen = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-3);
 
-const SCENE = /^\s*(?:#+\s*(.+?)|((?:INT|EXT|INT\/EXT)\.\s*.+))\s*$/i;
+const SCENE = /^\s*(?:[#＃]+\s*(.+?)|((?:INT|EXT|INT\/EXT)\.\s*.+))\s*$/i;
 // NAME: text, or NAME (direction): text. The colon must not be the start of "://".
-const SPEAKER = /^\s*([^\s:()[\]#][^:()[\]]{0,38}?)\s*(?:\(([^)]{1,60})\))?\s*:(?!\/\/)\s*(.*)$/u;
+const SPEAKER = /^\s*([^\s:：()（）[\]【】#＃][^:：()（）[\]【】]{0,38}?)\s*(?:[(（]([^)）]{1,60})[)）])?\s*[:：](?!\/\/)\s*(.*)$/u;
 
 // ---- the common "markdown screenplay" shape written by people and by AI tools --------------------------------------------------
 //   **NAME:** (direction) words       **NAME** (direction): words       **SCENE 2 - TITLE**       ---       *italic stage line*
 //   [PAUSE: 2 seconds]                [SFX: a door creaks open. Distant thunder.]
 // They are read into the app's own shape: NAME (direction): words, # scene headings, a pause after the line before, and sound events.
 
-const MD_SPEAKER = /^\s*(?:\*\*|__)\s*([^*_:()[\]#\s][^*_:()[\]]{0,38}?)\s*(?::\s*(?:\*\*|__)|(?:\*\*|__)\s*:)\s*(.*)$/u;
+const MD_SPEAKER = /^\s*(?:\*\*|__)\s*([^*_:：()（）[\]#\s][^*_:：()（）[\]]{0,38}?)\s*(?:[:：]\s*(?:\*\*|__)|(?:\*\*|__)\s*[:：])\s*(.*)$/u;
 const MD_SCENE = /^\s*(?:\*\*|__)\s*((?:SCENE|ACT|CHAPTER|PART|EPISODE)(?![A-Za-z])[^*_]*?)\s*(?:\*\*|__)\s*$/i;
 const MD_RULE = /^\s*(?:-{3,}|\*{3,}|_{3,})\s*$/;
 const MD_BOLD_ONLY = /^\s*(?:\*\*|__)[^*_]*(?:\*\*|__)\s*$/;
 const MD_ITALIC_ONLY = /^\s*[*_][^*_\s][^*_]*[*_]\s*$/;
 const CUE_TOKEN = /^\s*\[\s*(SFX|SOUND|FX|PAUSE|BEAT)\s*:\s*(.+?)\s*\]\s*$/i;
-const LEADING_DIRECTION = /^\(([^()]{1,120})\)\s*(.*)$/u;
+const LEADING_DIRECTION = /^[(（]([^()（）]{1,120})[)）]\s*(.*)$/u;
 const MAX_PAUSE_SECONDS = 10;
 
 /** Removes **bold** and *italic* marks from words that will be spoken. */
@@ -158,7 +159,11 @@ export function parseScript(text: string, prevChars: Character[], prevLines: Lin
     let cid = `c-${slug(name)}`;
     for (let n = 2; used.has(cid); n++) cid = `c-${slug(name)}-${n}`;
     used.add(cid);
-    const c: Character = { id: cid, name: name.trim(), language: "English" };
+    const said = raw.filter((r) => key(r.speaker) === key(name)).map((r) => r.text).join(" ");
+    const code = detectLanguage(said);
+    // kana anywhere makes a Japanese script, so a character whose lines are all kanji is Japanese too, not Chinese
+    const lang = code === "zh" && detectLanguage(text) === "ja" ? "ja" : code;
+    const c: Character = { id: cid, name: name.trim(), language: (lang && nameForCode(lang)) || "English" };
     characters.push(c);
     return c;
   };
