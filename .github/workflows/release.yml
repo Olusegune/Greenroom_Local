@@ -61,6 +61,18 @@ jobs:
           New-Item -ItemType Directory -Force out | Out-Null
           Copy-Item "$rel/bundle/nsis/*.exe" out
           Copy-Item "$rel/bundle/msi/*.msi" out
+          # Installed copies update from latest.json, which only exists when the installer was signed with the update key.
+          $setup = Get-ChildItem "$rel/bundle/nsis/*.exe" | Select-Object -First 1
+          if (Test-Path "$($setup.FullName).sig") {
+            # GitHub turns spaces in asset names into dots, so the file is named that way before its address is written.
+            $asset = $setup.Name -replace ' ', '.'
+            Rename-Item "out/$($setup.Name)" $asset
+            Copy-Item "$($setup.FullName).sig" "out/$asset.sig"
+            $version = (Get-Content app/src-tauri/tauri.conf.json -Raw | ConvertFrom-Json).version
+            $latest = [ordered]@{ version = $version; notes = "See the release page."; pub_date = (Get-Date).ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ssZ")
+              platforms = @{ "windows-x86_64" = @{ signature = (Get-Content "$($setup.FullName).sig" -Raw).Trim(); url = "https://github.com/$env:GITHUB_REPOSITORY/releases/download/v$version/$asset" } } }
+            [IO.File]::WriteAllText("$PWD/out/latest.json", ($latest | ConvertTo-Json -Depth 6), (New-Object Text.UTF8Encoding $false))
+          }
           Copy-Item "$rel/greenroom-local.exe" "out/Greenroom Local.exe"
           Compress-Archive -Path "out/Greenroom Local.exe" -DestinationPath "out/Greenroom-Local-portable.zip"
           Remove-Item "out/Greenroom Local.exe"
