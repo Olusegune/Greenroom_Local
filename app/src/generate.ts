@@ -13,6 +13,7 @@ import { withActing } from "./performanceCompiler";
 import { encodeWav, fromBase64, toBase64 } from "./audio";
 import { decode, remember, takeBuffer } from "./media";
 import { analyzeSamples, takeFlags } from "./analysis";
+import { engineLanguage } from "./lang";
 import { uid } from "./script";
 import { sha256Hex } from "./trust";
 import { APP_VERSION } from "./version";
@@ -38,9 +39,10 @@ export class CastingError extends Error {
 }
 
 /** The request that goes to the engine for one piece of text. The voice id carries the speaker (file@7, ife@yo) unchanged. */
-export function clipRequest(p: Plan, voice: Pick<VoiceEntry, "id">, speed: number, quality?: string, around?: Neighbours): Parameters<typeof api.runClip>[0] {
+export function clipRequest(p: Plan, voice: Pick<VoiceEntry, "id"> & Partial<Pick<VoiceEntry, "provider" | "language">>, speed: number, quality?: string, around?: Neighbours, characterLanguage?: string): Parameters<typeof api.runClip>[0] {
+  const language = engineLanguage(voice.provider ?? "", characterLanguage || voice.language || "", p.text);
   const eleven = p.provider === "eleven-v4" || p.provider === "eleven-tts";
-  return { provider: p.provider, text: p.text, voice: voice.id, speed, instructions: p.instructions, quality, model: p.modelId, ...(eleven && around?.previous ? { previousText: around.previous } : {}), ...(eleven && around?.next ? { nextText: around.next } : {}) };
+  return { provider: p.provider, text: p.text, voice: voice.id, speed, instructions: p.instructions, quality, model: p.modelId, ...(language ? { language } : {}), ...(eleven && around?.previous ? { previousText: around.previous } : {}), ...(eleven && around?.next ? { nextText: around.next } : {}) };
 }
 
 /** The words spoken just before and just after a line in the same scene, without tags, so a voice can carry the scene's flow into the line. */
@@ -71,6 +73,8 @@ export interface PlanOptions {
   /** The lines either side of this one (see neighboursOf). Sent to ElevenLabs as context so a separately made line follows on naturally. */
   neighbours?: Neighbours;
   inworldModel?: InworldModel;
+  /** The character's language label, for the offline engines that must be told the language. */
+  language?: string;
   /** Make the line as one of four interpretations. The saved line is not changed. */
   variation?: VariationId;
 }
@@ -135,7 +139,7 @@ export async function makeTake(projectId: string, original: Line, voice: VoiceEn
   const saved = acted(original, voice, opts).line;
   const line = effectiveLine(opts.variation ? applyVariation(saved, opts.variation) : saved, { emphasis: voice.provider === "inworld" });
   const p = plan(original, voice, model, dict, opts);
-  const out = await api.runClip(clipRequest(p, voice, line.direction.speed, quality, opts.neighbours));
+  const out = await api.runClip(clipRequest(p, voice, line.direction.speed, quality, opts.neighbours, opts.language));
   const id = "t-" + uid();
   const ext = out.mime === "audio/wav" ? "wav" : "mp3";
   await api.takeWrite(projectId, id, ext, out.audioB64);
@@ -215,7 +219,7 @@ export async function makeBeatTake(projectId: string, original: Line, voice: Voi
     const sub: Line = { ...line, text: voice.provider === "inworld" && st.emphasis ? emphasise(st.line.text) : st.line.text, direction: st.line.direction, beats: undefined, performance: undefined };
     const p = planOne(sub, voice, model, dict, { ...opts, variation: undefined });
     first ??= p;
-    const out = await api.runClip(clipRequest(p, voice, sub.direction.speed, quality));
+    const out = await api.runClip(clipRequest(p, voice, sub.direction.speed, quality, undefined, opts.language));
     const buf = await decode(out);
     if (rate && buf.sampleRate !== rate) throw new Error("The phrases came back at different sample rates, so they cannot be joined. Make this line as one take.");
     rate = buf.sampleRate;
@@ -284,7 +288,7 @@ export async function remakeBeat(projectId: string, original: Line, from: Take, 
   if (!st || st.line.text !== parts[index]!.text) throw new Error("The line has been edited since this take was made, so its phrases no longer match. Make the line again.");
   const sub: Line = { ...line, text: voice.provider === "inworld" && st.emphasis ? emphasise(st.line.text) : st.line.text, direction: st.line.direction, beats: undefined, performance: undefined };
   const p = planOne(sub, voice, model, dict, { ...opts, variation: undefined });
-  const out = await api.runClip(clipRequest(p, voice, sub.direction.speed, quality));
+  const out = await api.runClip(clipRequest(p, voice, sub.direction.speed, quality, undefined, opts.language));
   const [old, fresh] = [await takeBuffer(projectId, from.id), await decode(out)];
   if (old.sampleRate !== fresh.sampleRate) throw new Error("The new phrase came back at a different sample rate, so it cannot be joined. Make the line again.");
   const joined = spliceBeat(Float32Array.from(old.getChannelData(0)), old.sampleRate, parts, index, Float32Array.from(fresh.getChannelData(0)));

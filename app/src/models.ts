@@ -198,7 +198,7 @@ export function totalDownload(ids: string[], models = MODEL_CATALOG): number {
 
 /** The one-sentence version of a description, for the card. The full text stays under Details. */
 export function shortDescription(text: string, max = 120): string {
-  const first = text.split(/(?<=[.!?])\s+/)[0] ?? text;
+  const first = text.split(/(?<=[.!?؟।])\s+|(?<=[。！？])/)[0] ?? text;
   if (first.length <= max) return first;
   return first.slice(0, max).replace(/\s+\S*$/, "") + "…";
 }

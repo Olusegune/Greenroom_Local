@@ -4,7 +4,8 @@ import { ENGINES } from "../engines";
 import { playUrl, stopPlayback } from "../media";
 import { KEYS, NO_PICK, applyPick, hasPick, sessionQueue, type AgePick, type GenderPick, type Pick } from "../casting/session";
 import { profileOf } from "../casting/voiceProfile";
-import { SAMPLE_LINE, useSample } from "../useSample";
+import { sampleLine } from "../lang";
+import { useSample } from "../useSample";
 import { VoiceFace } from "../voiceMark";
 
 const GENDERS: { id: GenderPick; label: string; key: string }[] = [{ id: "masculine", label: "Masculine", key: "M" }, { id: "feminine", label: "Feminine", key: "F" }, { id: "androgynous", label: "Androgynous", key: "A" }, { id: "unsure", label: "Unsure", key: "U" }];
@@ -28,7 +29,7 @@ export default function ListeningSession({ engine, onClose }: { engine: string; 
   const play = async () => {
     if (!v) return;
     const token = ++playing.current;
-    try { const url = await sample(v, SAMPLE_LINE); if (token === playing.current) await playUrl(url, undefined, v.name); } catch { /* the hook already said why */ }
+    try { const url = await sample(v); if (token === playing.current) await playUrl(url, undefined, v.name); } catch { /* the hook already said why */ }
   };
   useEffect(() => { setPick(NO_PICK); if (auto && v) void play(); return () => { playing.current++; stopPlayback(); }; }, [i]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -62,7 +63,7 @@ export default function ListeningSession({ engine, onClose }: { engine: string; 
     <section className="card stack listening-session" aria-label="Listening session">
       <div className="row between wrap"><strong>Voice {i + 1} of {queue.length}</strong><span className="muted small">{saved} confirmed so far</span><button className="sm ghost" onClick={onClose}>End session</button></div>
       <div className="row"><VoiceFace voice={v} size={56} /><span className="stack tight"><strong>{v.name}</strong><span className="muted small">{ENGINES[v.provider].label}{v.provider !== "piper" && v.previewUrl ? " · free provider sample" : ""}</span></span></div>
-      <p className="muted small">Plays: “{SAMPLE_LINE}”. Currently recorded: presentation {p.gender.value ?? "unknown"} ({p.gender.status}), sounds like {p.age.value ?? "unknown"} ({p.age.status}).</p>
+      <p className="muted small">Plays: “{sampleLine(v.language)}”. Currently recorded: presentation {p.gender.value ?? "unknown"} ({p.gender.status}), sounds like {p.age.value ?? "unknown"} ({p.age.status}).</p>
       <div className="row wrap"><button className="primary" onClick={() => void play()}>▶ Hear again (R)</button><label className="row small"><input type="checkbox" checked={auto} onChange={(e) => setAuto(e.target.checked)} /> Play each voice automatically</label></div>
       <fieldset className="ls-group"><legend>It sounds…</legend>
         <div className="row wrap" role="group" aria-label="Vocal presentation">{GENDERS.map((g) => <button key={g.id} className="sm" aria-pressed={pick.gender === g.id} onClick={() => setPick({ ...pick, gender: g.id })}>{g.label} <kbd>{g.key}</kbd></button>)}</div>

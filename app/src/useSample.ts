@@ -1,17 +1,17 @@
 import { api, toUrl } from "./api";
+import { engineLanguage, sampleLine } from "./lang";
 import { useApp } from "./ctx";
 import { stripTags } from "./direct";
 import { ENGINES, providerFor } from "./engines";
 import type { VoiceEntry } from "./types";
 
-export const SAMPLE_LINE = "Good morning. This is how I sound.";
-
 /** Hear a voice. A provider-hosted preview and any offline engine are free; anything else asks first, because it uses credits. */
 export function useSample() {
   const { confirmSpend, toast, engines, priceLines, addLedger } = useApp();
-  return async (v: VoiceEntry, text = SAMPLE_LINE): Promise<string> => {
+  return async (v: VoiceEntry, line?: string): Promise<string> => {
+    const text = line ?? sampleLine(v.language);
     try {
-      if (v.previewUrl && text === SAMPLE_LINE) return toUrl(await api.previewFetch(v.previewUrl));
+      if (v.previewUrl && line === undefined) return toUrl(await api.previewFetch(v.previewUrl));
       const e = ENGINES[v.provider];
       if (!e.local) {
         const price = priceLines([{ kind: "speech", engine: v.provider, chars: text.length }]);
@@ -24,7 +24,7 @@ export function useSample() {
         addLedger({ kind: "sample", engine: e.label, chars: text.length, items: [{ kind: "speech", engine: v.provider, chars: text.length }] });
         return toUrl(heard);
       }
-      const out = await api.runClip({ provider: providerFor(v.provider, engines.elevenModel, v.vkClone), text: e.tags ? text : stripTags(text), voice: v.id });
+      const out = await api.runClip({ provider: providerFor(v.provider, engines.elevenModel, v.vkClone), text: e.tags ? text : stripTags(text), voice: v.id, language: engineLanguage(v.provider, v.language, text) });
       if (!e.local) addLedger({ kind: "sample", engine: e.label, chars: text.length, items: [{ kind: "speech", engine: v.provider, chars: text.length }] });
       return toUrl(out);
     } catch (err) {
