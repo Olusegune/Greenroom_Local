@@ -1,3 +1,4 @@
+import { pluralS } from "../i18n";
 import { t as tr } from "../i18n";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { revealItemInDir } from "@tauri-apps/plugin-opener";
@@ -209,7 +210,7 @@ export default function Export() {
               ? `Brought from ${fmtLufs(m.lufs)} to ${fmtLufs(np.finalLufs)} (${np.gainDb >= 0 ? "+" : ""}${np.gainDb.toFixed(1)} dB). True peak ${fmtDb(np.finalTpDb)} (estimate).`
               : `Could not reach ${target.lufs} LUFS without passing the ${cfg.ceiling} dBTP ceiling. Mixed at ${fmtLufs(np.finalLufs)} instead (${np.gainDb >= 0 ? "+" : ""}${np.gainDb.toFixed(1)} dB), true peak ${fmtDb(np.finalTpDb)} (estimate).`,
         );
-        toast(`Exported ${out.length} file${out.length === 1 ? "" : "s"}.`);
+        toast(`Exported ${out.length} file${out.length === 1 ? "" : pluralS}.`);
       } catch (e) {
         toast((e as Error).message, true);
       }
@@ -281,7 +282,7 @@ export default function Export() {
       </div>
       {rightsSummary(projectRights(project, library)).missing > 0 && (
         <Note kind="warn">
-          {rightsSummary(projectRights(project, library)).missing}{" "}{tr("cloned voice")}{rightsSummary(projectRights(project, library)).missing === 1 ? tr(" has") : tr("s have")}{" "}{tr("no consent record. You can still export; the production report will list it.")}{" "}
+          {rightsSummary(projectRights(project, library)).missing === 1 ? tr("{n} cloned voice has no consent record. You can still export; the production report will list it.", { n: rightsSummary(projectRights(project, library)).missing }) : tr("{n} cloned voices have no consent record. You can still export; the production report will list them.", { n: rightsSummary(projectRights(project, library)).missing })}{" "}
           <button className="sm" onClick={() => go("voices")}>
             {tr("Add it in Voices")}
           </button>
@@ -289,7 +290,7 @@ export default function Export() {
       )}
       {missing.length > 0 && (
         <Note kind="warn">
-          {missing.length}{" "}{tr("line")}{missing.length === 1 ? tr(" has") : tr("s have")}{" "}{tr("no take and will be left out.")}{" "}
+          {missing.length === 1 ? tr("{n} line has no take and will be left out.", { n: missing.length }) : tr("{n} lines have no take and will be left out.", { n: missing.length })}{" "}
           <button className="sm" onClick={() => go("perform")}>
             {tr("Back to Perform")}
           </button>

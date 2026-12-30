@@ -1,3 +1,4 @@
+import { pluralS } from "../i18n";
 import { t } from "../i18n";
 import { useState } from "react";
 import { api, type ScriptFile } from "../api";
@@ -71,7 +72,7 @@ export function ScriptImporter({ onClose }: { onClose: () => void }) {
           return { ...r, about: r.about || f.about, look: look.gender || look.age || look.heritage ? look : undefined };
         }),
       );
-      toast(`The AI described ${found.length} character${found.length === 1 ? "" : "s"}. Check them below.`);
+      toast(`The AI described ${found.length} character${found.length === 1 ? "" : pluralS}. Check them below.`);
     } catch (e) {
       toast((e as Error).message, true);
     } finally {
@@ -91,7 +92,7 @@ export function ScriptImporter({ onClose }: { onClose: () => void }) {
       });
       return { ...p, script, scenes: parsed.scenes, lines: parsed.lines, characters };
     });
-    toast(`Imported ${conv.lines} line${conv.lines === 1 ? "" : "s"} and ${rows.length} character${rows.length === 1 ? "" : "s"}.`);
+    toast(`Imported ${conv.lines} line${conv.lines === 1 ? "" : pluralS} and ${rows.length} character${rows.length === 1 ? "" : pluralS}.`);
     onClose();
   };
 
@@ -109,7 +110,7 @@ export function ScriptImporter({ onClose }: { onClose: () => void }) {
         {file && conv && (
           <div className="stack" style={{ gap: 12 }}>
             <p className="small" style={{ margin: 0 }}>
-              <strong>{file.name}</strong> · {FORMAT[file.format]}{t(", read as")}{" "}{KIND[conv.kind]} · {conv.scenes}{" "}{t("scene")}{conv.scenes === 1 ? "" : "s"}, {conv.lines}{" "}{t("line")}{conv.lines === 1 ? "" : "s"}, {rows.length}{" "}{t("character")}{rows.length === 1 ? "" : "s"}
+              <strong>{file.name}</strong> · {FORMAT[file.format]}{t(", read as")}{" "}{KIND[conv.kind]} · {conv.scenes}{" "}{t("scene")}{conv.scenes === 1 ? "" : pluralS}, {conv.lines}{" "}{t("line")}{conv.lines === 1 ? "" : pluralS}, {rows.length}{" "}{t("character")}{rows.length === 1 ? "" : pluralS}
             </p>
             {file.truncated && <p className="small" role="alert" style={{ margin: 0, color: "var(--warn, #ffd28a)" }}>{t("The file was very long, so only the first part was read.")}</p>}
             {conv.warnings.length > 0 && (
@@ -135,7 +136,7 @@ export function ScriptImporter({ onClose }: { onClose: () => void }) {
                 {rows.map((r) => (
                   <div key={r.name} style={{ padding: 10, border: "1px solid var(--line)", borderRadius: 10 }}>
                     <p className="small" style={{ margin: "0 0 6px" }}>
-                      <strong>{r.name}</strong> · {r.lines}{" "}{t("line")}{r.lines === 1 ? "" : "s"}
+                      <strong>{r.name}</strong> · {r.lines}{" "}{t("line")}{r.lines === 1 ? "" : pluralS}
                     </p>
                     <CharacterLooks name={r.name} about={r.about} look={r.look} onChange={(p) => setRows((cur) => cur.map((x) => (x.name === r.name ? { ...x, ...("about" in p ? { about: p.about } : {}), ...("look" in p ? { look: p.look } : {}) } : x)))} />
                   </div>

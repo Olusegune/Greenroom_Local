@@ -1,3 +1,4 @@
+import { pluralS } from "../i18n";
 import { t as tr } from "../i18n";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { api } from "../api";
@@ -293,7 +294,7 @@ export default function Listen() {
         <div className="stack">
           {complaints.map((c) => (
             <Note kind="warn" key={c.characterId}>
-              <strong>{c.character}</strong>{tr(": wrong voice on")}{" "}{c.lines}{" "}{tr("line")}{c.lines === 1 ? "" : "s"}.{" "}
+              <strong>{c.character}</strong>{tr(": wrong voice on")}{" "}{c.lines}{" "}{tr("line")}{c.lines === 1 ? "" : pluralS}.{" "}
               <button className="sm" onClick={() => go("cast")}>{tr("Choose another voice (Cast)")}</button>
             </Note>
           ))}

@@ -1,3 +1,4 @@
+import { pluralS } from "../i18n";
 import { t } from "../i18n";
 import { useMemo, useRef, useState } from "react";
 import { useApp } from "../ctx";
@@ -186,9 +187,9 @@ export default function AgentStudio() {
           {qc && (
             <div className="card">
               <h2>{t("Audio check")}</h2>
-              <p className="small">{qc.problems}{" "}{t("problem")}{qc.problems === 1 ? "" : "s"}, {qc.listen}{" "}{t("to listen to,")}{" "}{qc.notes}{" "}{t("note")}{qc.notes === 1 ? "" : "s"}{t(". The check measures; whether a performance sounds natural is your call.")}</p>
+              <p className="small">{qc.problems}{" "}{t("problem")}{qc.problems === 1 ? "" : pluralS}, {qc.listen}{" "}{t("to listen to,")}{" "}{qc.notes}{" "}{t("note")}{qc.notes === 1 ? "" : pluralS}{t(". The check measures; whether a performance sounds natural is your call.")}</p>
               <ul className="small">{qc.findings.slice(0, 8).map((f, i) => <li key={i}><span className={f.severity === "problem" ? "badge warn" : "badge"}>{f.severity === "listen" ? t("listen") : f.severity}</span> {f.text}</li>)}</ul>
-              {qc.remake.length > 0 && <button className="sm" onClick={() => save(regenerate(run, qc.remake, now()))}>{t("Remake only the")}{" "}{qc.remake.length}{" "}{t("flagged line")}{qc.remake.length === 1 ? "" : "s"}</button>}
+              {qc.remake.length > 0 && <button className="sm" onClick={() => save(regenerate(run, qc.remake, now()))}>{qc.remake.length === 1 ? t("Remake only the {n} flagged line", { n: qc.remake.length }) : t("Remake only the {n} flagged lines", { n: qc.remake.length })}</button>}
             </div>
           )}
 

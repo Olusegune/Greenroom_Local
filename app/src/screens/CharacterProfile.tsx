@@ -1,3 +1,4 @@
+import { pluralS } from "../i18n";
 import { t as tr } from "../i18n";
 import { useState } from "react";
 import { ACTING_PRESETS } from "../acting";
@@ -166,7 +167,7 @@ export function CharacterProfile({ character, voice, save }: { character: Charac
         {dna.references.map((r) => (
           <div key={r.takeId} className="row between wrap small">
             <span>
-              “{r.text.slice(0, 60)}” · {r.stats.wordsPerSecond ? tr("{wordsPerSecond} words/s", { wordsPerSecond: r.stats.wordsPerSecond }) : tr("pace unknown")} · {r.stats.pausesMs.length}{" "}{tr("pause")}{r.stats.pausesMs.length === 1 ? "" : "s"} · {r.stats.levelDb.toFixed(0)}{" "}{tr("dB")}{r.stats.pitchHz ? tr(" · pitch about {pitchHz} Hz", { pitchHz: r.stats.pitchHz }) : ""}
+              “{r.text.slice(0, 60)}” · {r.stats.wordsPerSecond ? tr("{wordsPerSecond} words/s", { wordsPerSecond: r.stats.wordsPerSecond }) : tr("pace unknown")} · {r.stats.pausesMs.length}{" "}{tr("pause")}{r.stats.pausesMs.length === 1 ? "" : pluralS} · {r.stats.levelDb.toFixed(0)}{" "}{tr("dB")}{r.stats.pitchHz ? tr(" · pitch about {pitchHz} Hz", { pitchHz: r.stats.pitchHz }) : ""}
             </span>
             <button className="sm ghost" onClick={() => set(removeReference(dna, r.takeId))}>
               {tr("Remove")}

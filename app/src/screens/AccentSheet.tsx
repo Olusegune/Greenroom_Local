@@ -1,3 +1,4 @@
+import { pluralS } from "../i18n";
 import { t } from "../i18n";
 import { useEffect, useRef, useState } from "react";
 import { revealItemInDir } from "@tauri-apps/plugin-opener";
@@ -107,7 +108,7 @@ export default function AccentSheet({ add }: { add: AddVoice }) {
         }
       }
       setProgress("");
-      if (done > 0) toast(`Made samples for ${done} accent${done === 1 ? "" : "s"}. Listen and rate them below.`);
+      if (done > 0) toast(`Made samples for ${done} accent${done === 1 ? "" : pluralS}. Listen and rate them below.`);
     });
   };
 

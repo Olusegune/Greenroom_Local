@@ -5,7 +5,7 @@ import { join } from "node:path";
 
 const write = process.argv.includes("--write");
 const SKIP = /(^|\/)(__tests__|docshots|devmock|locales|i18n\.ts)/;
-const ATTRS = new Set(["title", "placeholder", "aria-label", "alt", "label", "ok", "cancel", "hint", "text", "sub", "heading", "name-label", "empty", "why", "note"]);
+const ATTRS = new Set(["title", "placeholder", "aria-label", "alt", "label", "ok", "cancel", "hint", "text", "sub", "heading", "name-label", "empty", "why", "note", "blurb", "short", "status", "subtitle", "description", "summary", "message"]);
 const PROPS = new Set(["label", "title", "blurb", "hint", "text", "tip", "help", "why", "plain", "detail", "sub", "heading", "ok", "cancel", "empty", "note", "say"]);
 const CALLS = new Set(["setErr", "setError", "setBusy", "setMsg", "setSaid", "setToast", "setHint", "say", "ask", "notify", "setNote", "setDone", "setStatus"]);
 const files = (d) => readdirSync(d).flatMap((f) => { const p = join(d, f).replaceAll("\\", "/"); return statSync(p).isDirectory() ? files(p) : /\.tsx$/.test(f) && !/\.test\./.test(f) ? [p] : []; });

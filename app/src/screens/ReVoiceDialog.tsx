@@ -94,7 +94,7 @@ export default function ReVoiceDialog({ line, character, voice, projectId, onClo
     <div className="scrim" role="presentation">
       <div className="dialog" role="dialog" aria-modal="true" aria-labelledby="rv-t" style={{ maxWidth: 560, width: "92vw" }}>
         <h2 id="rv-t">{tr("Re-voice a recording as {name}", { name: voice.name })}</h2>
-        <p className="muted small">{tr("Perform")}{" "}{character ? `${character.name}'s` : tr("the")}{" "}{tr("line yourself, in your own timing and emotion. Greenroom keeps your performance and changes only the voice. It runs on this computer: the recording is not uploaded.")}</p>
+        <p className="muted small">{character ? tr("Perform {name}'s line yourself, in your own timing and emotion. Greenroom keeps your performance and changes only the voice. It runs on this computer: the recording is not uploaded.", { name: character.name }) : tr("Perform the line yourself, in your own timing and emotion. Greenroom keeps your performance and changes only the voice. It runs on this computer: the recording is not uploaded.")}</p>
         <blockquote className="muted small" style={{ margin: "8px 0" }}>{line.text}</blockquote>
         {ready === false && <Note kind="warn">{tr("Voice conversion uses the Chatterbox engine and model, which are not installed yet.")}{" "}<button className="sm" onClick={() => { onClose(); go("models"); }}>{tr("Open Model Center")}</button></Note>}
         <div className="row wrap">

@@ -49,7 +49,7 @@ export default function Engines() {
         <div className="row wrap"><button className="primary" onClick={() => go("voices")}>{t("Find local voices")}</button><button onClick={() => go("settings")}>{t("Manage connections")}</button><button className="sm" onClick={() => go("lab")}>{t("Test voices")}</button></div>
       </div>
 
-      <EngineCard mark="E" tone="e1" title={ENGINES.elevenlabs.label} status={keys.elevenlabs ? "Key saved" : "Needs a key"} ok={keys.elevenlabs} blurb="Speech, sound effects, voice design and cloning">
+      <EngineCard mark="E" tone="e1" title={ENGINES.elevenlabs.label} status={keys.elevenlabs ? t("Key saved") : t("Needs a key")} ok={keys.elevenlabs} blurb={t("Speech, sound effects, voice design and cloning")}>
         <p className="muted small">{ENGINES.elevenlabs.blurb}</p>
         <div className="row wrap">
           <label className="field" style={{ maxWidth: 320, flex: 1 }}>
@@ -78,7 +78,7 @@ export default function Engines() {
         )}
       </EngineCard>
 
-      <EngineCard mark="I" tone="e4" title={ENGINES.inworld.label} status={keys.inworld ? "Connected" : "Needs a key"} ok={keys.inworld} blurb="Cloud voices in 200+ languages, instant cloning, delivery steering">
+      <EngineCard mark="I" tone="e4" title={ENGINES.inworld.label} status={keys.inworld ? t("Connected") : t("Needs a key")} ok={keys.inworld} blurb={t("Cloud voices in 200+ languages, instant cloning, delivery steering")}>
         <p className="muted small">{t("{blurb} Greenroom sends a written direction as an English instruction on Inworld TTS 2, and laughs, sighs, coughs and breaths as the non-verbal tags Inworld documents. Anything else a line asks for is listed before you pay, never dropped silently. Hear a voice by ear before you rely on it.", { blurb: ENGINES.inworld.blurb })}</p>
         <label className="field" style={{ maxWidth: 360 }}>
           {t("Inworld model")}
@@ -97,9 +97,9 @@ export default function Engines() {
           </div>
         )}
       </EngineCard>
-      <Simple mark="V" tone="e2" title={ENGINES.voicekiller.label} ready={keys.voicekiller} short="About two thousand voices; no inline sound tags" blurb={ENGINES.voicekiller.blurb} extra={<VkClone />} />
-      <Simple mark="K" tone="e3" title={ENGINES.kie.label} ready={keys.kie} short="Preset voices, sound effects, the AI Director and Suno music" blurb={ENGINES.kie.blurb} />
-      <EngineCard mark="D" tone="e5" title={t("AI Director")} status={engines.directorEngine === "local" ? "On this PC" : engines.directorEngine === "openai" ? "OpenAI" : engines.directorEngine === "gemini" ? "Gemini" : "Kie"} ok={directorReady(engines, keys, localDirector)} blurb="Suggests emotion, sounds and notes for every line">
+      <Simple mark="V" tone="e2" title={ENGINES.voicekiller.label} ready={keys.voicekiller} short={t("About two thousand voices; no inline sound tags")} blurb={ENGINES.voicekiller.blurb} extra={<VkClone />} />
+      <Simple mark="K" tone="e3" title={ENGINES.kie.label} ready={keys.kie} short={t("Preset voices, sound effects, the AI Director and Suno music")} blurb={ENGINES.kie.blurb} />
+      <EngineCard mark="D" tone="e5" title={t("AI Director")} status={engines.directorEngine === "local" ? t("On this PC") : engines.directorEngine === "openai" ? "OpenAI" : engines.directorEngine === "gemini" ? t("Gemini") : t("Kie")} ok={directorReady(engines, keys, localDirector)} blurb={t("Suggests emotion, sounds and notes for every line")}>
         <p className="muted small">{t("The Director reads your script and suggests how each line should be performed. It only suggests: you review before anything changes. Choose where it runs.")}</p>
         <label className="field" style={{ maxWidth: 360 }}>
           {t("Director engine")}
@@ -128,7 +128,7 @@ export default function Engines() {
           <div>{engines.directorEngine === "local" ? <button onClick={() => go("models")}>{t("Install in Model Center")}</button> : <button onClick={() => go("settings")}>{t("Add the key in Settings")}</button>}</div>
         )}
       </EngineCard>
-      <EngineCard mark="S" tone="e4" title={t("Sound clips and atmosphere")} status={soundEngineOf(engines).label.split(" ")[0] ?? ""} ok={soundReady(soundEngineOf(engines), keys, localSfx)} blurb="Which engine makes sneezes, doors and the background">
+      <EngineCard mark="S" tone="e4" title={t("Sound clips and atmosphere")} status={soundEngineOf(engines).label.split(" ")[0] ?? ""} ok={soundReady(soundEngineOf(engines), keys, localSfx)} blurb={t("Which engine makes sneezes, doors and the background")}>
         <p className="muted small">{t("Which engine makes sneezes, doors, footsteps and the background atmosphere. This is separate from the voices, so a project can speak with one engine and make its sounds with another.")}</p>
         <label className="field" style={{ maxWidth: 360 }}>
           {t("Sound engine")}
@@ -171,7 +171,7 @@ export default function Engines() {
 function Simple({ title, ready, blurb, short, extra, mark, tone }: { title: string; ready: boolean; blurb: string; short: string; extra?: React.ReactNode; mark: string; tone: string }) {
   const { go } = useApp();
   return (
-    <EngineCard mark={mark} tone={tone} title={title} status={ready ? "Key saved" : "Needs a key"} ok={ready} blurb={short}>
+    <EngineCard mark={mark} tone={tone} title={title} status={ready ? t("Key saved") : t("Needs a key")} ok={ready} blurb={short}>
       <p className="muted small">{blurb}</p>
       {!ready && (
         <div>
@@ -253,7 +253,7 @@ function Piper() {
   };
 
   return (
-    <EngineCard mark="P" tone="e5" title={ENGINES.piper.label} status={st?.installed ? "Installed" : "Not installed"} ok={!!st?.installed} blurb="Free, runs on this computer, no internet needed">
+    <EngineCard mark="P" tone="e5" title={ENGINES.piper.label} status={st?.installed ? t("Installed") : t("Not installed")} ok={!!st?.installed} blurb={t("Free, runs on this computer, no internet needed")}>
       <p className="muted small">{t("{blurb} Each voice has its own licence, shown in its model card on the Piper voices page.", { blurb: ENGINES.piper.blurb })}</p>
       <div className="row wrap">
         {!st?.installed && (
@@ -307,7 +307,7 @@ function LocalServer() {
     });
 
   return (
-    <EngineCard mark="L" tone="e6" title={ENGINES.local.label} status="Optional" blurb="Your own speech server on this computer">
+    <EngineCard mark="L" tone="e6" title={ENGINES.local.label} status={t("Optional")} blurb={t("Your own speech server on this computer")}>
       <p className="muted small">{ENGINES.local.blurb}{" "}{t("It must speak the OpenAI-style speech API (")}<code>/v1/audio/speech</code>{t(") and run on this computer. For privacy, only 127.0.0.1 and localhost addresses are accepted.")}</p>
       <div className="row wrap" aria-label={t("Local server presets")}>
         <span className="muted small">{t("Presets:")}</span>
@@ -331,7 +331,7 @@ function LocalServer() {
       </div>
       {voices && (
         <div className="stack">
-          <Note kind="ok">{t("The server answered with")}{" "}{voices.length}{" "}{t("voice")}{voices.length === 1 ? "" : "s"}.</Note>
+          <Note kind="ok">{voices.length === 1 ? t("The server answered with {n} voice.", { n: voices.length }) : t("The server answered with {n} voices.", { n: voices.length })}</Note>
           <div className="chips">
             {voices.slice(0, 60).map((v) => (
               <button key={v} className="chip" aria-pressed="false" onClick={() => add(v)}>

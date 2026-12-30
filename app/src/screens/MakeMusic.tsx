@@ -1,3 +1,4 @@
+import { pluralS } from "../i18n";
 import { t } from "../i18n";
 import { useState } from "react";
 import { api, type MadeMusic, type MusicReq } from "../api";
@@ -55,7 +56,7 @@ export default function MakeMusic({ onUse }: { onUse: (m: Made) => void }) {
           next.push({ ...m, real: real || m.seconds, source: `Made with Suno ${version} through Kie on ${date}. Style prompt: ${style.trim().slice(0, 200)}. Check Kie's and Suno's terms for how you may use it.` });
         }
         setMade((old) => [...next, ...old]);
-        toast(`Made ${next.length} track${next.length === 1 ? "" : "s"}. They are saved in the project.`);
+        toast(`Made ${next.length} track${next.length === 1 ? "" : pluralS}. They are saved in the project.`);
       } catch (e) {
         toast((e as Error).message, true);
       }

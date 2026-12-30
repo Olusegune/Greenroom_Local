@@ -1,3 +1,4 @@
+import { pluralS } from "../i18n";
 import { t as tr } from "../i18n";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useApp } from "../ctx";
@@ -36,7 +37,7 @@ export default function ListeningSession({ engine, onClose }: { engine: string; 
 
   const next = (save: boolean) => {
     if (save && v && hasPick(pick)) { const now = new Date().toISOString(); saveLibrary((l) => l.map((x) => (x.id === v.id && x.provider === v.provider ? applyPick(x, pick, now) : x))); setSaved((n) => n + 1); }
-    if (i + 1 >= queue.length) { toast(`Listening session finished. ${save && v && hasPick(pick) ? saved + 1 : saved} voice${(save && v && hasPick(pick) ? saved + 1 : saved) === 1 ? "" : "s"} confirmed.`); onClose(); return; }
+    if (i + 1 >= queue.length) { toast(`Listening session finished. ${save && v && hasPick(pick) ? saved + 1 : saved} voice${(save && v && hasPick(pick) ? saved + 1 : saved) === 1 ? "" : pluralS} confirmed.`); onClose(); return; }
     setI(i + 1);
   };
 

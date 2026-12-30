@@ -1,3 +1,4 @@
+import { pluralS } from "../i18n";
 import { t as tr } from "../i18n";
 import { VoiceFace } from "../voiceMark";
 import { useState } from "react";
@@ -62,7 +63,7 @@ export default function Studio() {
       }
       setChecked(out);
       const bad = Object.values(out).filter((v) => v !== "ok").length;
-      toast(bad === 0 ? `All ${Object.keys(out).length} fingerprints match.` : `${bad} take${bad === 1 ? "" : "s"} no longer match or are missing.`, bad > 0);
+      toast(bad === 0 ? `All ${Object.keys(out).length} fingerprints match.` : `${bad} take${bad === 1 ? "" : pluralS} no longer match or are missing.`, bad > 0);
     });
 
   const saveReport = () =>
@@ -108,7 +109,7 @@ export default function Studio() {
       <div className="stats" role="group" aria-label={tr("Summary")}>
         <div className={sum.missing ? "stat warn" : "stat"}>
           <span className="stat-n">{rows.length}</span>
-          <span className="stat-l">{tr("voice")}{rows.length === 1 ? "" : "s"}{" "}{tr("used")}</span>
+          <span className="stat-l">{tr("voice")}{rows.length === 1 ? "" : pluralS}{" "}{tr("used")}</span>
           <span className="stat-s">{sum.missing ? tr("{missing} need consent", { missing: sum.missing }) : sum.review ? tr("{review} to review", { review: sum.review }) : tr("all clear")}</span>
         </div>
         <div className={over ? "stat warn" : "stat"}>
@@ -118,7 +119,7 @@ export default function Studio() {
         </div>
         <div className="stat">
           <span className="stat-n">{takes.length}</span>
-          <span className="stat-l">{tr("take")}{takes.length === 1 ? "" : "s"}{" "}{tr("in use")}</span>
+          <span className="stat-l">{tr("take")}{takes.length === 1 ? "" : pluralS}{" "}{tr("in use")}</span>
           <span className="stat-s">{tr("{fingerprinted} fingerprinted", { fingerprinted: fingerprinted })}</span>
         </div>
       </div>
@@ -206,7 +207,7 @@ export default function Studio() {
               <div key={e.engine} className="row between small">
                 <span>{e.engine}</span>
                 <span className="muted num">
-                  {e.count}{" "}{tr("request")}{e.count === 1 ? "" : "s"} · {e.chars}{" "}{tr("characters ·")}{" "}{e.cost > 0 ? money(e.cost, prices.currency) : tr("price not set")}
+                  {e.count}{" "}{tr("request")}{e.count === 1 ? "" : pluralS} · {e.chars}{" "}{tr("characters ·")}{" "}{e.cost > 0 ? money(e.cost, prices.currency) : tr("price not set")}
                 </span>
               </div>
             ))}
@@ -228,7 +229,7 @@ export default function Studio() {
 
       <details className="card stack fold">
         <summary>
-          <strong>{tr("Where each take came from")}</strong> <span className="muted small">{takes.length}{" "}{tr("take")}{takes.length === 1 ? "" : "s"}{tr(", each with a fingerprint")}</span>
+          <strong>{tr("Where each take came from")}</strong> <span className="muted small">{takes.length}{" "}{tr("take")}{takes.length === 1 ? "" : pluralS}{tr(", each with a fingerprint")}</span>
         </summary>
         <div className="row between wrap">
           <p className="muted small" style={{ flex: 1, minWidth: 220, margin: 0 }}>
@@ -274,7 +275,7 @@ export default function Studio() {
             {tr("Save the production report")}
           </button>
         </div>
-        {sum.missing > 0 && <Note kind="warn">{sum.missing}{" "}{tr("cloned voice")}{sum.missing === 1 ? tr(" has") : tr("s have")}{" "}{tr("no consent record. The report will list that clearly.")}</Note>}
+        {sum.missing > 0 && <Note kind="warn">{sum.missing === 1 ? tr("{n} cloned voice has no consent record. The report will list that clearly.", { n: sum.missing }) : tr("{n} cloned voices have no consent record. The report will list that clearly.", { n: sum.missing })}</Note>}
         {saved.map((p) => (
           <div key={p} className="row between small">
             <code style={{ wordBreak: "break-all" }}>{p}</code>

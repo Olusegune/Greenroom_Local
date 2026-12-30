@@ -1,3 +1,4 @@
+import { pluralS } from "../i18n";
 import { t } from "../i18n";
 import { useCasting } from "../casting/useCasting";
 import { CharacterFace } from "./AvatarBrowser";
@@ -69,7 +70,7 @@ export default function Write() {
           ) : (
             <>
               <p className="num">
-                {project.scenes.length}{" "}{t("scene")}{project.scenes.length === 1 ? "" : "s"}, {project.lines.length}{" "}{t("line")}{project.lines.length === 1 ? "" : "s"}
+                {project.scenes.length}{" "}{t("scene")}{project.scenes.length === 1 ? "" : pluralS}, {project.lines.length}{" "}{t("line")}{project.lines.length === 1 ? "" : pluralS}
               </p>
               {onlyNarrator && <p className="muted small">{t("No speaker names found, so this is read by one narrator. Start lines with a name and a colon to add characters.")}</p>}
               {cast.map((c) => (
@@ -79,7 +80,7 @@ export default function Write() {
                       <CharacterFace character={c} voice={library.find((v) => v.id === c.voiceId)} size={34} editable={false} />
                       <span className="speaker">{c.name}</span>
                     </span>
-                    <span className="muted small">{counts.get(c.id)}{" "}{t("line")}{counts.get(c.id) === 1 ? "" : "s"}</span>
+                    <span className="muted small">{counts.get(c.id)}{" "}{t("line")}{counts.get(c.id) === 1 ? "" : pluralS}</span>
                   </span>
                   <select value={library.some((v) => v.id === c.voiceId) ? c.voiceId : ""} onChange={(e) => patch(c.id, e.target.value)} aria-label={t("Voice for {name}", { name: c.name })}>
                     <option value="">{library.length ? t("Choose a voice…") : t("No voices yet")}</option>

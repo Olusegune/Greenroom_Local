@@ -1,3 +1,4 @@
+import { pluralS } from "../i18n";
 import { t } from "../i18n";
 import { useMemo, useState } from "react";
 import { useApp } from "../ctx";
@@ -91,7 +92,7 @@ export default function VoiceReview() {
         <p className="lede">{t("What Greenroom knows about each voice, and where it came from. Nothing is guessed from a voice's name. Listen, then record what you heard: only a fact you confirmed by listening is \"verified\".")}</p>
       </header>
       {session ? <ListeningSession engine="all" onClose={() => setSession(false)} /> : (
-        <div className="card row between wrap"><span><strong>{todo}{" "}{t("voice")}{todo === 1 ? "" : "s"}{" "}{t("to confirm.")}</strong> <span className="muted small">{t("A listening session plays each one and you say what you hear. About 10 seconds per voice.")}</span></span><button className="primary" disabled={todo === 0} onClick={() => setSession(true)}>{t("Start a listening session")}</button></div>
+        <div className="card row between wrap"><span><strong>{todo}{" "}{t("voice")}{todo === 1 ? "" : pluralS}{" "}{t("to confirm.")}</strong> <span className="muted small">{t("A listening session plays each one and you say what you hear. About 10 seconds per voice.")}</span></span><button className="primary" disabled={todo === 0} onClick={() => setSession(true)}>{t("Start a listening session")}</button></div>
       )}
       <div className="row wrap">
         <input type="search" aria-label={t("Search voices")} placeholder={t("Search voices")} value={q} onChange={(e) => setQ(e.target.value)} />

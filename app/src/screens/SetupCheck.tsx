@@ -1,3 +1,4 @@
+import { pluralS } from "../i18n";
 import { t } from "../i18n";
 import { useState } from "react";
 import { api, type SetupCheckItem } from "../api";
@@ -46,7 +47,7 @@ export default function SetupCheck({ engine = "all", label = "Check my setup" }:
       {items && (
         <div role="status" aria-live="polite">
           <p className={bad.length ? "small warn-text" : "small muted"} style={{ margin: "0 0 4px" }}>
-            {bad.length ? t("{n} thing{n2} could stop an install:", { n: bad.length, n2: bad.length === 1 ? "" : "s" }) : t("Everything the installers need looks fine.")}
+            {bad.length ? t("{n} thing{n2} could stop an install:", { n: bad.length, n2: bad.length === 1 ? "" : pluralS }) : t("Everything the installers need looks fine.")}
           </p>
           <ul className="small" style={{ margin: 0, paddingLeft: 18 }}>
             {items.map((i) => (

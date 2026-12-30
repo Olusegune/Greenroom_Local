@@ -1,3 +1,4 @@
+import { pluralS } from "../i18n";
 import { t as tr } from "../i18n";
 import { VoiceFace } from "../voiceMark";
 import { documentedGender } from "../castcall";
@@ -136,7 +137,7 @@ function Mine({ goFind }: { goFind: () => void }) {
         <button onClick={() => void importAccount()} disabled={busy || !keys.elevenlabs}>
           {busy ? tr("Importing…") : tr("Import from my ElevenLabs account")}
         </button>
-        <span className="muted small">{library.length}{" "}{tr("voice")}{library.length === 1 ? "" : "s"}</span>
+        <span className="muted small">{library.length}{" "}{tr("voice")}{library.length === 1 ? "" : pluralS}</span>
         {favs.length > 0 && <button className="chip" aria-pressed={onlyFavs} onClick={() => setOnlyFavs(!onlyFavs)}><Star size={14} />{" "}{tr("Favorites")}</button>}
         {present.length > 1 && (
           <span className="chips" role="group" aria-label={tr("Show engine")}>

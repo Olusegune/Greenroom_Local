@@ -47,13 +47,13 @@ export default function Home() {
       <div className="templates">
         {(["story", "content"] as TemplateGroup[]).map((g) => (
           <div key={g}>
-            <h2>{GROUP_LABEL[g]}</h2>
-            <div className="template-grid" role="list" aria-label={GROUP_LABEL[g]}>
+            <h2>{tr(GROUP_LABEL[g])}</h2>
+            <div className="template-grid" role="list" aria-label={tr(GROUP_LABEL[g])}>
               {TEMPLATES.filter((t) => t.group === g).map((t) => (
-                <button key={t.id} role="listitem" className="card template-card" onClick={() => void createProject(name.trim() || t.title, t.script)}>
+                <button key={t.id} role="listitem" className="card template-card" onClick={() => void createProject(name.trim() || tr(t.title), t.script)}>
                   <TemplateArt id={t.id} group={t.group} />
-                  <strong>{t.title}</strong>
-                  <span className="muted small">{t.tagline}</span>
+                  <strong>{tr(t.title)}</strong>
+                  <span className="muted small">{tr(t.tagline)}</span>
                 </button>
               ))}
             </div>

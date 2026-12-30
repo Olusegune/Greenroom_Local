@@ -1,3 +1,4 @@
+import { pluralS } from "../i18n";
 import { t as tr } from "../i18n";
 import { useMemo, useState } from "react";
 import { AGE_LABEL, type Age } from "../avatarLibrary";
@@ -85,7 +86,7 @@ export default function Presets() {
     if (file.size > 1_000_000) return toast("That file is too large to be a preset file.", true);
     const r = importPresets(await file.text(), new Set(all.map((p) => p.id)));
     if (r.presets.length) update(addCustom(state, r.presets));
-    toast(`${r.presets.length} preset${r.presets.length === 1 ? "" : "s"} imported${r.skipped.length ? `, ${r.skipped.length} skipped (${r.skipped[0]!.reason})` : ""}.`, r.presets.length === 0);
+    toast(`${r.presets.length} preset${r.presets.length === 1 ? "" : pluralS} imported${r.skipped.length ? `, ${r.skipped.length} skipped (${r.skipped[0]!.reason})` : ""}.`, r.presets.length === 0);
   };
 
   const card = (p: VoicePreset) => (
@@ -189,7 +190,7 @@ export default function Presets() {
             onSave={(r) => saveReview(addReview(reviews, r))}
             onClose={() => setTesting(null)}
             onExport={() => { const url = URL.createObjectURL(new Blob([exportReviews(reviews)], { type: "application/json" })); const a = document.createElement("a"); a.href = url; a.download = "accent-reviews.json"; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); }}
-            onImport={(f) => { void f.text().then((txt) => { const r = importReviews(txt); let next = reviews; for (const x of r.reviews) next = addReview(next, x); saveReview(next); toast(`${r.reviews.length} review${r.reviews.length === 1 ? "" : "s"} imported${r.skipped ? `, ${r.skipped} skipped` : ""}. They count as community reviews at most.`, r.reviews.length === 0); }); }}
+            onImport={(f) => { void f.text().then((txt) => { const r = importReviews(txt); let next = reviews; for (const x of r.reviews) next = addReview(next, x); saveReview(next); toast(`${r.reviews.length} review${r.reviews.length === 1 ? "" : pluralS} imported${r.skipped ? `, ${r.skipped} skipped` : ""}. They count as community reviews at most.`, r.reviews.length === 0); }); }}
           />
         );
       })()}
@@ -284,7 +285,7 @@ function PresetCard(props: {
       )}
       {r.state === "ready" && chosen && (p.gender === "male" || p.gender === "female") && !voiceGender(chosen) && (
         <div className="small warn-text" role="group" aria-label={tr("Say whether {name} is a male or female voice", { name: chosen.name })}>
-          {tr("Is")}{" "}{chosen.name}{" "}{tr("a male or female voice?")}{" "}
+          {tr("Is {name} a male or female voice?", { name: chosen.name })}{" "}
           <button className="sm" onClick={() => props.onTag(chosen, "male")}>{tr("Male")}</button>{" "}
           <button className="sm" onClick={() => props.onTag(chosen, "female")}>{tr("Female")}</button>
         </div>

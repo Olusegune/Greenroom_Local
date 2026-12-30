@@ -265,7 +265,7 @@ export default function PictureScreen() {
 
       {duration > 0 && plan.total > duration + 0.02 && (
         <Note kind="warn">
-          {plan.spans.filter((s) => s.end > duration + 0.02).length}{" "}{tr("line")}{plan.spans.filter((s) => s.end > duration + 0.02).length === 1 ? tr(" runs") : tr("s run")}{" "}{tr("past the end of the picture (")}{duration.toFixed(2)}{" "}{tr("s). Sound after the end is cut off in the export when \"match picture length\" is on. Move those lines earlier on the strip.")}
+          {plan.spans.filter((s) => s.end > duration + 0.02).length === 1 ? tr("{n} line runs past the end of the picture ({seconds} s). Sound after the end is cut off in the export when \"match picture length\" is on. Move those lines earlier on the strip.", { n: plan.spans.filter((s) => s.end > duration + 0.02).length, seconds: duration.toFixed(2) }) : tr("{n} lines run past the end of the picture ({seconds} s). Sound after the end is cut off in the export when \"match picture length\" is on. Move those lines earlier on the strip.", { n: plan.spans.filter((s) => s.end > duration + 0.02).length, seconds: duration.toFixed(2) })}
         </Note>
       )}
 

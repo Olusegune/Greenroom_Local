@@ -1,3 +1,4 @@
+import { pluralS } from "../i18n";
 import { t as tr } from "../i18n";
 import { useCasting } from "../casting/useCasting";
 import { mergePronunciations, parsePronunciationCsv, pronunciationsToCsv } from "../pronunciationCsv";
@@ -129,7 +130,7 @@ export default function Cast() {
       <SavedCasts />
       <Pronunciations />
       <div className="row">
-        {missing > 0 ? <span className="muted">{missing}{" "}{tr("character")}{missing === 1 ? "" : "s"}{" "}{tr("still need a voice.")}</span> : <span className="ok-text">{tr("Everyone has a voice.")}</span>}
+        {missing > 0 ? <span className="muted">{missing}{" "}{tr("character")}{missing === 1 ? "" : pluralS}{" "}{tr("still need a voice.")}</span> : <span className="ok-text">{tr("Everyone has a voice.")}</span>}
         <span className="spacer" />
         <button className="primary" onClick={() => go("perform")} disabled={missing > 0}>
           {tr("Direct the performance")}{" "}<ChevronRight size={16} />

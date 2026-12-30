@@ -1,3 +1,4 @@
+import { pluralS } from "../i18n";
 import { t } from "../i18n";
 import { useState } from "react";
 import { useApp } from "../ctx";
@@ -16,7 +17,7 @@ export function PlanReview({ items, onClose }: { items: PlanSuggestion[]; onClos
   const setField = (id: string, f: "objective" | "subtext", v: string) => setPlans((p) => ({ ...p, [id]: { ...p[id]!, [f]: cleanNote(v, 160) } }));
   const apply = () => {
     edit((p) => ({ ...p, lines: p.lines.map((l) => (picked.has(l.id) && plans[l.id] ? { ...l, performance: plans[l.id] } : l)) }));
-    toast(`Planned the performance for ${picked.size} line${picked.size === 1 ? "" : "s"}. Nothing was generated.`);
+    toast(`Planned the performance for ${picked.size} line${picked.size === 1 ? "" : pluralS}. Nothing was generated.`);
     onClose();
   };
   return (
@@ -75,7 +76,7 @@ export function PlanReview({ items, onClose }: { items: PlanSuggestion[]; onClos
         <div className="row end" style={{ marginTop: 16 }}>
           <button onClick={onClose}>{t("Cancel")}</button>
           <button className="primary" disabled={picked.size === 0} onClick={apply}>
-            {t("Apply to")}{" "}{picked.size}{" "}{t("line")}{picked.size === 1 ? "" : "s"}
+            {t("Apply to")}{" "}{picked.size}{" "}{t("line")}{picked.size === 1 ? "" : pluralS}
           </button>
         </div>
       </div>

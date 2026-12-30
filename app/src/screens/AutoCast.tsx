@@ -1,3 +1,4 @@
+import { pluralS } from "../i18n";
 import { t } from "../i18n";
 import { useState } from "react";
 import { api } from "../api";
@@ -37,12 +38,12 @@ export default function AutoCast({ characters }: { characters: Character[] }) {
       return { ...p, characters: chars };
     }, "cast-auto");
     setPlan(null);
-    toast(given ? `${given} voice${given === 1 ? "" : "s"} chosen. Listen to each, then approve it in Casting to lock it. Press Undo to take them back.` : "No voice was changed.");
+    toast(given ? `${given} voice${given === 1 ? "" : pluralS} chosen. Listen to each, then approve it in Casting to lock it. Press Undo to take them back.` : "No voice was changed.");
   };
 
   const addSuggested = async () => {
     if (!plan) return;
-    const ok = await confirmSpend({ title: t("Add {n} voice{n2} from the Casting call?", { n: plan.suggestions.length, n2: plan.suggestions.length === 1 ? "" : "s" }), lines: [...plan.suggestions.map((s) => `${s.role.name} (${s.role.accent}) for ${name(s.characterId)}, about ${s.role.mb} MB`), "These free voices run on this computer.", "They are added WITHOUT a recorded gender or age: listen and record them in Voice metadata before relying on them."], download: true });
+    const ok = await confirmSpend({ title: t("Add {n} voice{n2} from the Casting call?", { n: plan.suggestions.length, n2: plan.suggestions.length === 1 ? "" : pluralS }), lines: [...plan.suggestions.map((s) => `${s.role.name} (${s.role.accent}) for ${name(s.characterId)}, about ${s.role.mb} MB`), "These free voices run on this computer.", "They are added WITHOUT a recorded gender or age: listen and record them in Voice metadata before relying on them."], download: true });
     if (!ok) return;
     setBusy(true);
     try {
@@ -54,7 +55,7 @@ export default function AutoCast({ characters }: { characters: Character[] }) {
         added.push({ id: s.role.key, name: `${s.role.name} (${s.role.accent})`, provider: "piper", source: "library", language: s.role.language, accent: s.role.accent, gender: "", notes: s.role.use, createdAt: new Date().toISOString() });
       }
       saveLibrary((l) => [...l, ...added.filter((a) => !l.some((x) => x.id === a.id && x.provider === a.provider))]);
-      toast(`${added.length} voice${added.length === 1 ? "" : "s"} added. Check them in Cast.`);
+      toast(`${added.length} voice${added.length === 1 ? "" : pluralS} added. Check them in Cast.`);
       setPlan(null);
     } catch (e) { toast((e as Error).message, true); }
     finally { setBusy(false); }
@@ -64,7 +65,7 @@ export default function AutoCast({ characters }: { characters: Character[] }) {
   return (
     <div className="card stack autocast">
       <div className="row between wrap">
-        <div><h2>{t("Suggest voices")}</h2><p className="muted small">{needs.length}{" "}{t("character")}{needs.length === 1 ? "" : "s"}{" "}{t("without a voice. Greenroom shows the voices that fit what you have stated about each one, and says why. Nothing is chosen for you unless it is proven to fit.")}</p></div>
+        <div><h2>{t("Suggest voices")}</h2><p className="muted small">{needs.length}{" "}{t("character")}{needs.length === 1 ? "" : pluralS}{" "}{t("without a voice. Greenroom shows the voices that fit what you have stated about each one, and says why. Nothing is chosen for you unless it is proven to fit.")}</p></div>
         {!plan && <button className="primary" onClick={() => setPlan(planCast(characters, library))}>{t("Find voices for {n}", { n: needs.length })}</button>}
       </div>
       {plan && (
@@ -87,7 +88,7 @@ export default function AutoCast({ characters }: { characters: Character[] }) {
           {plan.suggestions.length > 0 && <p className="muted small">{t("The Casting call has voices that could serve:")}{" "}{plan.suggestions.map((s) => `${s.role.name} (${s.role.accent}) for ${name(s.characterId)}`).join(", ")}.</p>}
           {library.length === 0 && <p className="muted small">{t("Your library is empty. Add voices from the Casting call.")}</p>}
           <div className="row wrap">
-            {proven > 0 && <button className="primary" onClick={() => apply(plan.assign)}>{t("Use the")}{" "}{proven}{" "}{t("proven voice")}{proven === 1 ? "" : "s"}</button>}
+            {proven > 0 && <button className="primary" onClick={() => apply(plan.assign)}>{proven === 1 ? t("Use the {n} proven voice", { n: proven }) : t("Use the {n} proven voices", { n: proven })}</button>}
             {plan.suggestions.length > 0 && <button disabled={busy} onClick={() => void addSuggested()}>{busy ? t("Adding voices…") : t("Add the suggested voices")}</button>}
             <button className="sm ghost" onClick={() => go("voices")}>{t("Browse the Casting call")}</button>
             <button className="sm ghost" onClick={() => go("review")}>{t("Record what I heard")}</button>

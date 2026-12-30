@@ -1,3 +1,4 @@
+import { pluralS } from "../i18n";
 import { LanguagePicker } from "../LanguagePicker";
 import { t } from "../i18n";
 import { useEffect, useState } from "react";
@@ -225,7 +226,7 @@ function InworldConnection({ saved }: { saved: boolean }) {
     setMessage("");
     try {
       const n = await api.inworldCheck();
-      setMessage(`Connected. ${n} voice${n === 1 ? "" : "s"} available to this key. Open Voices to browse them.`);
+      setMessage(`Connected. ${n} voice${n === 1 ? "" : pluralS} available to this key. Open Voices to browse them.`);
     } catch (e) {
       setMessage((e as Error).message);
     } finally {
@@ -246,7 +247,7 @@ function InworldConnection({ saved }: { saved: boolean }) {
         return { id: v.voiceId, name: v.displayName, provider: "inworld", source: v.source === "IVC" || v.source === "PVC" ? "cloned" : v.source === "TVD" ? "designed" : "library", language: v.language, accent: "", gender: v.gender.toLowerCase(), ...(age ? { age } : {}), notes: v.description, createdAt: new Date().toISOString() };
       });
       saveLibrary((l) => [...l, ...fresh.filter((f) => !l.some((x) => x.provider === "inworld" && x.id === f.id))]);
-      setMessage(`Added ${fresh.length} Inworld voice${fresh.length === 1 ? "" : "s"} to your library (${page.voices.length - fresh.length} were already there). Find them in Voices, Presets and the voice pickers.`);
+      setMessage(`Added ${fresh.length} Inworld voice${fresh.length === 1 ? "" : pluralS} to your library (${page.voices.length - fresh.length} were already there). Find them in Voices, Presets and the voice pickers.`);
     } catch (e) {
       setMessage((e as Error).message);
     } finally {
@@ -259,7 +260,7 @@ function InworldConnection({ saved }: { saved: boolean }) {
     try {
       const page = await api.voicesInworld();
       inworldCache.list = page.voices;
-      setMessage(`Loaded ${page.voices.length} voice${page.voices.length === 1 ? "" : "s"}${page.truncated ? " (the list was cut at a safe limit; narrow it in Voices)" : ""}.`);
+      setMessage(`Loaded ${page.voices.length} voice${page.voices.length === 1 ? "" : pluralS}${page.truncated ? " (the list was cut at a safe limit; narrow it in Voices)" : ""}.`);
     } catch (e) {
       setMessage((e as Error).message);
     } finally {

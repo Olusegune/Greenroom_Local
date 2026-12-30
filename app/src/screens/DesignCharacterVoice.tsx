@@ -1,3 +1,4 @@
+import { pluralS } from "../i18n";
 import { t as tr } from "../i18n";
 import { useEffect, useRef, useState } from "react";
 import type { DesignPreview } from "../api";
@@ -76,7 +77,7 @@ export default function DesignCharacterVoice({ character, lines, onClose, onUse 
           <h2 id="dcv-t">{tr("Design a voice for {name}", { name: character.name })}</h2>
           <button className="sm ghost" aria-label={tr("Close")} title={tr("Close (Esc)")} onClick={onClose}>✕</button>
         </div>
-        <p className="muted small">{tr("Started from what your script says about")}{" "}{character.name} ({lines.length}{" "}{tr("line")}{lines.length === 1 ? "" : "s"}{tr("). Edit anything. The voice you keep goes into your library for future projects.")}</p>
+        <p className="muted small">{tr("Started from what your script says about")}{" "}{character.name} ({lines.length}{" "}{tr("line")}{lines.length === 1 ? "" : pluralS}{tr("). Edit anything. The voice you keep goes into your library for future projects.")}</p>
         <DesignEnginePicker engine={engine} onChange={switchTo} qwenReady={qwenReady} onClose={onClose} />
         {problem && (
           <Note kind="err">

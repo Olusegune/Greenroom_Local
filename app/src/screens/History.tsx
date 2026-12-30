@@ -1,3 +1,4 @@
+import { pluralS } from "../i18n";
 import { t } from "../i18n";
 import { useCallback, useEffect, useState } from "react";
 import { revealItemInDir } from "@tauri-apps/plugin-opener";
@@ -147,7 +148,7 @@ export default function History() {
                 <strong>{b.name}</strong>
                 <span className="muted small">
                   {" "}
-                  · {when(b.at)} · {b.takes}{" "}{t("take")}{b.takes === 1 ? "" : "s"} · {size(b.bytes)}
+                  · {when(b.at)} · {b.takes}{" "}{t("take")}{b.takes === 1 ? "" : pluralS} · {size(b.bytes)}
                   {b.projectId === id ? t(" · this project") : ""}
                 </span>
               </span>

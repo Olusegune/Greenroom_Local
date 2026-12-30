@@ -1,3 +1,4 @@
+import { t as tr } from "./i18n";
 import type { Provider } from "./api";
 
 /** The places a voice can come from. A voice belongs to one engine, so choosing a voice chooses the engine. */
@@ -13,16 +14,16 @@ export interface EngineInfo {
 }
 
 export const ENGINES: Record<Engine, EngineInfo> = {
-  elevenlabs: { label: "ElevenLabs", local: false, tags: true, blurb: "The most expressive. Laughs, sighs and whispers from tags. Voice design and cloning." },
-  voicekiller: { label: "VoiceKiller", local: false, tags: false, blurb: "About two thousand voices in many languages. Delivery is requested in words; no laugh or cough sounds." },
-  inworld: { label: "Inworld", local: false, tags: false, blurb: "Cloud voices in 200+ languages with instant cloning. Delivery steering on Inworld TTS 2; laughs, sighs and breaths from non-verbal tags." },
-  kie: { label: "Kie", local: false, tags: false, blurb: "ElevenLabs Turbo through Kie, with 67 preset voices. Sound tags are not used." },
-  piper: { label: "Piper (offline)", local: true, tags: false, blurb: "Runs on this PC with no internet and no cost. Many languages. Plain speech only." },
-  local: { label: "My local server", local: true, tags: false, blurb: "A speech program you run on this PC, such as a Kokoro or Chatterbox server." },
-  chatterbox: { label: "Chatterbox (offline)", local: true, tags: false, blurb: "Local English speech using the Chatterbox default voice. Acting controls and cloning are not connected yet." },
-  kokoro: { label: "Kokoro (offline)", local: true, tags: false, blurb: "Small, fast local English speech with a set of ready-made voices. Plain delivery: no acting tags, no cloning." },
-  qwen: { label: "Qwen3-TTS (offline)", local: true, tags: false, blurb: "Experimental local English speech: each voice is made from a written description, so it can differ a little between lines. Slow on a CPU." },
-  wazobia: { label: "WazobiaVoice (offline)", local: true, tags: false, blurb: "Nigerian English, Yoruba, Hausa and Igbo on this PC, with 13 built-in voices. Research licence: not for commercial use." },
+  elevenlabs: { label: "ElevenLabs", local: false, tags: true, blurb: tr("The most expressive. Laughs, sighs and whispers from tags. Voice design and cloning.") },
+  voicekiller: { label: "VoiceKiller", local: false, tags: false, blurb: tr("About two thousand voices in many languages. Delivery is requested in words; no laugh or cough sounds.") },
+  inworld: { label: "Inworld", local: false, tags: false, blurb: tr("Cloud voices in 200+ languages with instant cloning. Delivery steering on Inworld TTS 2; laughs, sighs and breaths from non-verbal tags.") },
+  kie: { label: "Kie", local: false, tags: false, blurb: tr("ElevenLabs Turbo through Kie, with 67 preset voices. Sound tags are not used.") },
+  piper: { label: "Piper (offline)", local: true, tags: false, blurb: tr("Runs on this PC with no internet and no cost. Many languages. Plain speech only.") },
+  local: { label: "My local server", local: true, tags: false, blurb: tr("A speech program you run on this PC, such as a Kokoro or Chatterbox server.") },
+  chatterbox: { label: "Chatterbox (offline)", local: true, tags: false, blurb: tr("Local English speech using the Chatterbox default voice. Acting controls and cloning are not connected yet.") },
+  kokoro: { label: "Kokoro (offline)", local: true, tags: false, blurb: tr("Small, fast local English speech with a set of ready-made voices. Plain delivery: no acting tags, no cloning.") },
+  qwen: { label: "Qwen3-TTS (offline)", local: true, tags: false, blurb: tr("Experimental local English speech: each voice is made from a written description, so it can differ a little between lines. Slow on a CPU.") },
+  wazobia: { label: "WazobiaVoice (offline)", local: true, tags: false, blurb: tr("Nigerian English, Yoruba, Hausa and Igbo on this PC, with 13 built-in voices. Research licence: not for commercial use.") },
 };
 
 export const ENGINE_ORDER: Engine[] = ["elevenlabs", "inworld", "voicekiller", "kie", "piper", "kokoro", "qwen", "wazobia", "chatterbox", "local"];

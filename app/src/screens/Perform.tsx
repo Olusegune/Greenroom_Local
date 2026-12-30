@@ -1,3 +1,4 @@
+import { pluralS } from "../i18n";
 import { t as tr } from "../i18n";
 import { useCasting } from "../casting/useCasting";
 import { useRef, useState, useSyncExternalStore } from "react";
@@ -126,7 +127,7 @@ export default function Perform() {
     const extra: string[] = voice.provider === "inworld" ? [`Character: ${charOf(line)?.name ?? "?"}`, `Model: ${pl.modelId}`, ...(pl.notSent ?? []).map((n) => `Not sent: ${n}`)] : !e.tags && vkUnsupported(effectiveLine(line)).length ? [`${e.label} cannot make: ${vkUnsupported(effectiveLine(line)).join(", ")}. Those will be left out.`] : [];
     if (!e.local) {
       const price = priceLines([{ kind: "speech", engine: voice.provider, chars }]);
-      const ok = await confirmSpend({ title: runs.length > 1 ? (variations ? tr("Make {n} interpretations?", { n: runs.length }) : tr("Make {n} takes?", { n: runs.length })) : tr("Make a take?"), lines: [`${chars} characters (${runs.length} take${runs.length > 1 ? "s" : ""}${variations ? `: ${variations.join(", ")}` : ""})`, ...(requests > runs.length ? [`${requests} requests: each phrase is made separately and joined`] : []), `Voice: ${voice.name}`, ...extra, ...beatNotSent, ...price.lines], warn: price.warn, skipKey: runs.length > 1 ? undefined : "take" });
+      const ok = await confirmSpend({ title: runs.length > 1 ? (variations ? tr("Make {n} interpretations?", { n: runs.length }) : tr("Make {n} takes?", { n: runs.length })) : tr("Make a take?"), lines: [`${chars} characters (${runs.length} take${runs.length > 1 ? pluralS : ""}${variations ? `: ${variations.join(", ")}` : ""})`, ...(requests > runs.length ? [`${requests} requests: each phrase is made separately and joined`] : []), `Voice: ${voice.name}`, ...extra, ...beatNotSent, ...price.lines], warn: price.warn, skipKey: runs.length > 1 ? undefined : "take" });
       if (!ok) return false;
     }
     try {
@@ -247,7 +248,7 @@ export default function Perform() {
     const chars = groups.reduce((n, g) => n + userPrompt({ ...project, lines: g }).length + sys.length, 0);
     if (!local) {
       const price = priceLines(groups.map(() => ({ kind: "director" as const })));
-      const ok = await confirmSpend({ title: tr("Direct the whole scene with AI?"), lines: [`Sends your script (${project.lines.length} lines, about ${chars} characters in ${groups.length} request${groups.length === 1 ? "" : "s"}) to ${directorLabel(engines)}`, "It writes a full direction for every line. You review and edit them before anything changes.", directorBillingLine(engines), ...price.lines], warn: price.warn });
+      const ok = await confirmSpend({ title: tr("Direct the whole scene with AI?"), lines: [`Sends your script (${project.lines.length} lines, about ${chars} characters in ${groups.length} request${groups.length === 1 ? "" : pluralS}) to ${directorLabel(engines)}`, "It writes a full direction for every line. You review and edit them before anything changes.", directorBillingLine(engines), ...price.lines], warn: price.warn });
       if (!ok) return;
     }
     setSceneThinking(true);
@@ -274,7 +275,7 @@ export default function Perform() {
     const chars = groups.reduce((n, g) => n + userPrompt({ ...project, lines: g }).length + sys.length, 0);
     if (!local) {
       const price = priceLines(groups.map(() => ({ kind: "director" as const })));
-      const ok = await confirmSpend({ title: tr("Plan the performance with AI?"), lines: [`Sends your script (${project.lines.length} lines, about ${chars} characters in ${groups.length} request${groups.length === 1 ? "" : "s"}) to ${directorLabel(engines)}`, "It plans what each character wants, hides and does with their body. You review and edit before anything changes.", directorBillingLine(engines), ...price.lines], warn: price.warn });
+      const ok = await confirmSpend({ title: tr("Plan the performance with AI?"), lines: [`Sends your script (${project.lines.length} lines, about ${chars} characters in ${groups.length} request${groups.length === 1 ? "" : pluralS}) to ${directorLabel(engines)}`, "It plans what each character wants, hides and does with their body. You review and edit before anything changes.", directorBillingLine(engines), ...price.lines], warn: price.warn });
       if (!ok) return;
     }
     setPlanThinking(true);
@@ -356,7 +357,7 @@ export default function Perform() {
       </div>
       {noVoice > 0 && (
         <Note kind="warn">
-          {noVoice}{" "}{tr("line")}{noVoice === 1 ? tr(" has") : tr("s have")}{" "}{tr("no voice yet.")}{" "}
+          {noVoice === 1 ? tr("{n} line has no voice yet.", { n: noVoice }) : tr("{n} lines have no voice yet.", { n: noVoice })}{" "}
           <button className="sm" onClick={() => go(library.length > 0 ? "cast" : "voices")}>
             {library.length > 0 ? tr("Auto-cast on the Cast screen") : tr("Find or make a voice")}
           </button>
@@ -403,12 +404,12 @@ export default function Perform() {
             <span className="spacer" />
             {missing > 0 && (
               <button onClick={() => void makeAll()} disabled={noVoice > 0}>
-                {tr("Make all")}{" "}{missing}{" "}{tr("missing take")}{missing === 1 ? "" : "s"}…
+                {missing === 1 ? tr("Make all {n} missing take", { n: missing }) : tr("Make all {n} missing takes", { n: missing })}…
               </button>
             )}
             {missingCues.length > 0 && (
               <button onClick={() => void makeAllSounds()} title={tr("The [SFX: ...] cues from your script have no audio yet")}>
-                {tr("Make all")}{" "}{missingCues.length}{" "}{tr("missing sound")}{missingCues.length === 1 ? "" : "s"}…
+                {missingCues.length === 1 ? tr("Make all {n} missing sound", { n: missingCues.length }) : tr("Make all {n} missing sounds", { n: missingCues.length })}…
               </button>
             )}
             {playing && (
@@ -521,7 +522,7 @@ function SceneReview({ items, onClose }: { items: SceneDirection[]; onClose: () 
   const [picked, setPicked] = useState<Set<string>>(() => new Set(items.filter((i) => !mine(i.id)).map((i) => i.id)));
   const apply = () => {
     edit((p) => ({ ...p, lines: p.lines.map((l) => (picked.has(l.id) && cleanNote(text[l.id]) ? { ...l, direction: { ...l.direction, note: cleanNote(text[l.id]) } } : l)) }));
-    toast(`Wrote direction for ${picked.size} line${picked.size === 1 ? "" : "s"}. Nothing was generated.`);
+    toast(`Wrote direction for ${picked.size} line${picked.size === 1 ? "" : pluralS}. Nothing was generated.`);
     onClose();
   };
   return (
@@ -574,7 +575,7 @@ function SceneReview({ items, onClose }: { items: SceneDirection[]; onClose: () 
         <div className="row end" style={{ marginTop: 16 }}>
           <button onClick={onClose}>{tr("Cancel")}</button>
           <button className="primary" disabled={picked.size === 0} onClick={apply}>
-            {tr("Apply to")}{" "}{picked.size}{" "}{tr("line")}{picked.size === 1 ? "" : "s"}
+            {tr("Apply to")}{" "}{picked.size}{" "}{tr("line")}{picked.size === 1 ? "" : pluralS}
           </button>
         </div>
       </div>
@@ -599,7 +600,7 @@ function DirectorReview({ result, onClose }: { result: DirectorResult; onClose: 
       }),
       bed: atmos && result.atmosphere ? { ...p.bed, prompt: result.atmosphere } : p.bed,
     }));
-    toast(`Applied to ${picked.size} line${picked.size === 1 ? "" : "s"}. Nothing was generated.`);
+    toast(`Applied to ${picked.size} line${picked.size === 1 ? "" : pluralS}. Nothing was generated.`);
     onClose();
   };
 
@@ -661,7 +662,7 @@ function DirectorReview({ result, onClose }: { result: DirectorResult; onClose: 
         <div className="row end" style={{ marginTop: 16 }}>
           <button onClick={onClose}>{tr("Cancel")}</button>
           <button className="primary" disabled={picked.size === 0 && !atmos} onClick={apply}>
-            {tr("Apply to")}{" "}{picked.size}{" "}{tr("line")}{picked.size === 1 ? "" : "s"}
+            {tr("Apply to")}{" "}{picked.size}{" "}{tr("line")}{picked.size === 1 ? "" : pluralS}
           </button>
         </div>
       </div>
@@ -742,7 +743,7 @@ function LineCard({ line, index, character, voice, model, dict, patch, make, vie
       const buf = await takeBuffer(project!.id, t.id);
       const ref = makeReference({ takeId: t.id, lineId: line.id, at: new Date().toISOString(), text: line.text, seconds: t.seconds, sha256: t.provenance?.sha256 ?? null, voice, modelId: t.provenance?.modelId ?? null, samples: buf.getChannelData(0), rate: buf.sampleRate, words: wordCount(line.text) });
       edit((pr) => ({ ...pr, characters: pr.characters.map((c) => (c.id === character.id ? { ...c, dna: addReference(migrateDna(c.dna), ref) } : c)) }));
-      toast(`Saved as an acting reference for ${character.name}: ${ref.stats.wordsPerSecond ? `${ref.stats.wordsPerSecond} words a second` : "pace not measured"}, ${ref.stats.pausesMs.length} pause${ref.stats.pausesMs.length === 1 ? "" : "s"}. Open Match acting reference in the Director panel on another line.`);
+      toast(`Saved as an acting reference for ${character.name}: ${ref.stats.wordsPerSecond ? `${ref.stats.wordsPerSecond} words a second` : "pace not measured"}, ${ref.stats.pausesMs.length} pause${ref.stats.pausesMs.length === 1 ? "" : pluralS}. Open Match acting reference in the Director panel on another line.`);
     } catch (e) {
       toast((e as Error).message || "Could not measure that take.", true);
     }
@@ -1268,7 +1269,7 @@ function TakeFacts({ t }: { t: Take }) {
       </span>
       {p && (
         <span>
-          {p.chars}{" "}{tr("characters, speed")}{" "}{p.speed.toFixed(2)}×, {p.pronunciations}{" "}{tr("pronunciation rule")}{p.pronunciations === 1 ? "" : "s"}{tr(". Fingerprint")}{" "}<code>{shortHash(p.sha256)}</code>{" "}{tr("(Greenroom")}{" "}{p.appVersion}).
+          {p.chars}{" "}{tr("characters, speed")}{" "}{p.speed.toFixed(2)}×, {p.pronunciations}{" "}{tr("pronunciation rule")}{p.pronunciations === 1 ? "" : pluralS}{tr(". Fingerprint")}{" "}<code>{shortHash(p.sha256)}</code>{" "}{tr("(Greenroom")}{" "}{p.appVersion}).
         </span>
       )}
       {!p && <span>{tr("This take was made before Greenroom recorded where takes come from.")}</span>}
