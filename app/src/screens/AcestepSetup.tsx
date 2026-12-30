@@ -1,3 +1,4 @@
+import { t } from "../i18n";
 import { useEffect, useState } from "react";
 import { api, type LocalRuntimeStatus } from "../api";
 import { useApp } from "../ctx";
@@ -17,7 +18,7 @@ export default function AcestepSetup({ state, percent, onState }: { state: strin
     setError("");
     const needEngine = !status?.installed;
     const needModel = !status?.modelReady;
-    const ok = await confirmSpend({ title: "Install local music (ACE-Step)?", lines: [
+    const ok = await confirmSpend({ title: t("Install local music (ACE-Step)?"), lines: [
       `Downloads ${needEngine ? `the GPU music engine (about ${ACE_ENGINE_GB} GB)` : ""}${needEngine && needModel ? " and " : ""}${needModel ? `the music model (${ACE_DOWNLOAD_GB} GB, every file checked)` : ""}.`,
       "Needs an NVIDIA graphics card with at least 8 GB of video memory. Music is made on this computer and stays private.",
       "Licence: Apache-2.0. Check the model card before commercial use.",
@@ -31,14 +32,14 @@ export default function AcestepSetup({ state, percent, onState }: { state: strin
     finally { setBusy(null); }
   };
 
-  if (step === "ready") return <div className="stack"><p className="muted small">Ready. Open the Timeline and use Make music on this PC.</p><div className="row wrap"><button className="primary" onClick={() => go("timeline")}>Open Timeline</button></div></div>;
+  if (step === "ready") return <div className="stack"><p className="muted small">{t("Ready. Open the Timeline and use Make music on this PC.")}</p><div className="row wrap"><button className="primary" onClick={() => go("timeline")}>{t("Open Timeline")}</button></div></div>;
   if (step === "gpu") return <p role="status" className="muted small">{status?.detail}</p>;
   return (
     <div className="stack">
       {status && <p className="muted small">{status.detail}</p>}
       <div className="row wrap">
-        {busy === "model" ? <div className="download-progress" role="progressbar" aria-valuenow={percent} aria-valuemin={0} aria-valuemax={100}><span style={{ width: `${percent}%` }} /><small>{percent}% file</small></div> :
-          <button className="primary" disabled={busy !== null || state === "downloading"} onClick={() => void install()}>{busy === "engine" ? "Installing engine… (several minutes)" : "Install local music"}</button>}
+        {busy === "model" ? <div className="download-progress" role="progressbar" aria-valuenow={percent} aria-valuemin={0} aria-valuemax={100}><span style={{ width: `${percent}%` }} /><small>{t("{percent}% file", { percent: percent })}</small></div> :
+          <button className="primary" disabled={busy !== null || state === "downloading"} onClick={() => void install()}>{busy === "engine" ? t("Installing engine… (several minutes)") : t("Install local music")}</button>}
       </div>
       {error && <p role="alert" className="error small">{error}</p>}
     </div>

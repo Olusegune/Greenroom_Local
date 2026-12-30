@@ -1,3 +1,4 @@
+import { t } from "../i18n";
 import { useEffect, useState } from "react";
 import { api, type LocalRuntimeStatus } from "../api";
 import { useApp } from "../ctx";
@@ -27,7 +28,7 @@ export default function SfxSetup({ percent, onState }: { percent: number; onStat
   };
   const install = async () => {
     setError("");
-    const ok = await confirmSpend({ title: "Install local sound effects?", lines: [
+    const ok = await confirmSpend({ title: t("Install local sound effects?"), lines: [
       `Downloads the sound-effects engine (about 3 GB) if needed, then the Stable Audio Open Small model (about 1.7 GB) and its text encoder (about 0.9 GB). Every file is checked.`,
       "Uses your Hugging Face token for the gated model. Sounds are made on this computer, up to 11 seconds each.",
       "Licence: Stability AI Community License, free below its revenue limit. Read it before commercial use.",
@@ -43,16 +44,16 @@ export default function SfxSetup({ percent, onState }: { percent: number; onStat
     finally { setBusy(null); }
   };
 
-  if (ready) return <div className="stack"><p className="muted small">Ready. Choose Stable Audio Open as the Sound engine in Engines, then use SFX Studio.</p><div className="row wrap"><button className="primary" onClick={() => go("engines")}>Open Engines</button></div></div>;
+  if (ready) return <div className="stack"><p className="muted small">{t("Ready. Choose Stable Audio Open as the Sound engine in Engines, then use SFX Studio.")}</p><div className="row wrap"><button className="primary" onClick={() => go("engines")}>{t("Open Engines")}</button></div></div>;
   return (
     <div className="stack">
       {status && <p className="muted small">{status.detail}</p>}
-      {step === "token" && <div className="row wrap"><input type="password" aria-label="Hugging Face read token" placeholder="Paste a read token (hf_…)" value={token} onChange={(e) => setToken(e.target.value)} autoComplete="off" style={{ flex: 1, minWidth: 220 }} /><button className="primary" disabled={!token.trim()} onClick={() => void saveToken()}>Save token</button><button className="sm" onClick={() => open(TOKEN_PAGE)}>Create a token ↗</button></div>}
+      {step === "token" && <div className="row wrap"><input type="password" aria-label={t("Hugging Face read token")} placeholder={t("Paste a read token (hf_…)")} value={token} onChange={(e) => setToken(e.target.value)} autoComplete="off" style={{ flex: 1, minWidth: 220 }} /><button className="primary" disabled={!token.trim()} onClick={() => void saveToken()}>{t("Save token")}</button><button className="sm" onClick={() => open(TOKEN_PAGE)}>{t("Create a token ↗")}</button></div>}
       {step !== "token" && <div className="row wrap">
-        {busy === "model" ? <div className="download-progress" role="progressbar" aria-valuenow={percent} aria-valuemin={0} aria-valuemax={100}><span style={{ width: `${percent}%` }} /><small>{percent}% file</small></div> :
-          step === "terms" ? <><button className="primary" onClick={() => { open(SFX_PAGE); setTermsOpened(true); }}>Open model page</button><button onClick={() => setTermsOpened(true)}>I already accepted</button></> :
-          <button className="primary" disabled={busy !== null} onClick={() => void install()}>{busy === "engine" ? "Installing engine… (several minutes)" : "Install local sound effects"}</button>}
-        <button className="sm" onClick={() => open(SFX_PAGE)}>Model page ↗</button>
+        {busy === "model" ? <div className="download-progress" role="progressbar" aria-valuenow={percent} aria-valuemin={0} aria-valuemax={100}><span style={{ width: `${percent}%` }} /><small>{t("{percent}% file", { percent: percent })}</small></div> :
+          step === "terms" ? <><button className="primary" onClick={() => { open(SFX_PAGE); setTermsOpened(true); }}>{t("Open model page")}</button><button onClick={() => setTermsOpened(true)}>{t("I already accepted")}</button></> :
+          <button className="primary" disabled={busy !== null} onClick={() => void install()}>{busy === "engine" ? t("Installing engine… (several minutes)") : t("Install local sound effects")}</button>}
+        <button className="sm" onClick={() => open(SFX_PAGE)}>{t("Model page ↗")}</button>
       </div>}
       {error && <p role="alert" className="error small">{error}</p>}
     </div>

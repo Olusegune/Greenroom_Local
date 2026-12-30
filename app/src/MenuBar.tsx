@@ -1,3 +1,4 @@
+import { t } from "./i18n";
 import { useEffect, useRef, useState } from "react";
 
 export type MenuItem = { sep: true } | { sep?: false; label: string; hint?: string; disabled?: boolean; run: () => void };
@@ -30,7 +31,7 @@ export default function MenuBar({ menus }: { menus: MenuDef[] }) {
   }, [open, ids.join("|")]);
 
   return (
-    <div className="menubar" ref={root} role="menubar" aria-label="Application menu">
+    <div className="menubar" ref={root} role="menubar" aria-label={t("Application menu")}>
       {menus.map((m) => (
         <div className="menu" key={m.id}>
           <button type="button" className={open === m.id ? "menu-title on" : "menu-title"} data-menu={m.id} role="menuitem" aria-haspopup="menu" aria-expanded={open === m.id}

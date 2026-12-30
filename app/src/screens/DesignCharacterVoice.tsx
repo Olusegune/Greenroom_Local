@@ -1,3 +1,4 @@
+import { t as tr } from "../i18n";
 import { useEffect, useRef, useState } from "react";
 import type { DesignPreview } from "../api";
 import { DESIGN_ACCENTS } from "../accents";
@@ -40,7 +41,7 @@ export default function DesignCharacterVoice({ character, lines, onClose, onUse 
     setProblem(null);
     if (engine === "elevenlabs") {
       const price = priceLines([{ kind: "design", count: 3 }]);
-      const go_ = await confirmSpend({ title: `Design a voice for ${character.name}?`, lines: ["Makes up to 3 preview voices from your description", "Uses ElevenLabs credits for each preview. Saving a voice to your account needs a plan that allows it.", ...price.lines], warn: price.warn });
+      const go_ = await confirmSpend({ title: tr("Design a voice for {name}?", { name: character.name }), lines: ["Makes up to 3 preview voices from your description", "Uses ElevenLabs credits for each preview. Saving a voice to your account needs a plan that allows it.", ...price.lines], warn: price.warn });
       if (!go_) return;
     }
     await run(async () => {
@@ -72,40 +73,40 @@ export default function DesignCharacterVoice({ character, lines, onClose, onUse 
     <div className="scrim" role="presentation">
       <div className="dialog" role="dialog" aria-modal="true" aria-labelledby="dcv-t" style={{ maxWidth: 640, width: "92vw", maxHeight: "90vh", overflow: "auto" }}>
         <div className="row between">
-          <h2 id="dcv-t">Design a voice for {character.name}</h2>
-          <button className="sm ghost" aria-label="Close" title="Close (Esc)" onClick={onClose}>✕</button>
+          <h2 id="dcv-t">{tr("Design a voice for {name}", { name: character.name })}</h2>
+          <button className="sm ghost" aria-label={tr("Close")} title={tr("Close (Esc)")} onClick={onClose}>✕</button>
         </div>
-        <p className="muted small">Started from what your script says about {character.name} ({lines.length} line{lines.length === 1 ? "" : "s"}). Edit anything. The voice you keep goes into your library for future projects.</p>
+        <p className="muted small">{tr("Started from what your script says about")}{" "}{character.name} ({lines.length}{" "}{tr("line")}{lines.length === 1 ? "" : "s"}{tr("). Edit anything. The voice you keep goes into your library for future projects.")}</p>
         <DesignEnginePicker engine={engine} onChange={switchTo} qwenReady={qwenReady} onClose={onClose} />
         {problem && (
           <Note kind="err">
             {problem.text}
             <span className="row wrap" style={{ marginTop: 8 }}>
-              {problem.offerLocal && engine === "elevenlabs" && <button className="sm primary" onClick={() => switchTo("qwen")}>Design it on this PC instead</button>}
-              <button className="sm ghost" onClick={() => setProblem(null)}>Dismiss</button>
+              {problem.offerLocal && engine === "elevenlabs" && <button className="sm primary" onClick={() => switchTo("qwen")}>{tr("Design it on this PC instead")}</button>}
+              <button className="sm ghost" onClick={() => setProblem(null)}>{tr("Dismiss")}</button>
             </span>
           </Note>
         )}
         <div className="row wrap">
-          <label className="field">Age<select value={choices.age} onChange={(e) => set({ age: e.target.value })}>{AGES.map((a) => <option key={a} value={a}>{a || "Not specified"}</option>)}</select></label>
-          <label className="field">Voice<select value={choices.type} onChange={(e) => set({ type: e.target.value })}>{TYPES.map((t) => <option key={t} value={t}>{t || "Not specified"}</option>)}</select></label>
-          <label className="field" style={{ flex: 1, minWidth: 180 }}>Accent<select value={choices.accent} onChange={(e) => set({ accent: e.target.value })}><option value="">No particular accent</option>{DESIGN_ACCENTS.map((a) => <option key={a.label} value={a.label}>{a.label}</option>)}</select></label>
+          <label className="field">{tr("Age")}<select value={choices.age} onChange={(e) => set({ age: e.target.value })}>{AGES.map((a) => <option key={a} value={a}>{a || tr("Not specified")}</option>)}</select></label>
+          <label className="field">{tr("Voice")}<select value={choices.type} onChange={(e) => set({ type: e.target.value })}>{TYPES.map((t) => <option key={t} value={t}>{t || tr("Not specified")}</option>)}</select></label>
+          <label className="field" style={{ flex: 1, minWidth: 180 }}>{tr("Accent")}<select value={choices.accent} onChange={(e) => set({ accent: e.target.value })}><option value="">{tr("No particular accent")}</option>{DESIGN_ACCENTS.map((a) => <option key={a.label} value={a.label}>{a.label}</option>)}</select></label>
         </div>
-        <label className="field">Anything else (optional)<input type="text" maxLength={200} value={choices.extra} onChange={(e) => set({ extra: e.target.value })} placeholder="slightly husky, in her sixties, a smile in the voice" /></label>
-        <label className="field">Description sent to the designer (20 to 1000 characters)
+        <label className="field">{tr("Anything else (optional)")}<input type="text" maxLength={200} value={choices.extra} onChange={(e) => set({ extra: e.target.value })} placeholder={tr("slightly husky, in her sixties, a smile in the voice")} /></label>
+        <label className="field">{tr("Description sent to the designer (20 to 1000 characters)")}
           <textarea rows={4} value={desc} onChange={(e) => { setDesc(e.target.value); setTouched(true); }} />
         </label>
-        {sample && <label className="field">It will say (your lines, optional)<textarea rows={2} value={sample} onChange={(e) => setSample(e.target.value)} /></label>}
+        {sample && <label className="field">{tr("It will say (your lines, optional)")}<textarea rows={2} value={sample} onChange={(e) => setSample(e.target.value)} /></label>}
         <div className="row wrap">
-          <button className="primary" disabled={!ok || busy || !available} onClick={() => void make()}>{busy ? "Designing…" : "Make 3 previews"}</button>
-          <button onClick={onClose}>Close</button>
+          <button className="primary" disabled={!ok || busy || !available} onClick={() => void make()}>{busy ? tr("Designing…") : tr("Make 3 previews")}</button>
+          <button onClick={onClose}>{tr("Close")}</button>
         </div>
         {previews.map((it, i) => (
           <div key={it.p.generatedVoiceId} className="card row wrap lit">
             <audio controls src={it.url} />
-            <input type="text" aria-label={`Name for preview ${i + 1}`} value={it.name} onChange={(e) => setPreviews(previews.map((x, j) => (j === i ? { ...x, name: e.target.value } : x)))} style={{ flex: 1, minWidth: 160 }} />
-            <button className="primary" onClick={() => void use(i)}>Use for {character.name}</button>
-            <span className="small muted">{it.engine === "qwen" ? "Made on this PC" : "ElevenLabs"}</span>
+            <input type="text" aria-label={tr("Name for preview {n}", { n: i + 1 })} value={it.name} onChange={(e) => setPreviews(previews.map((x, j) => (j === i ? { ...x, name: e.target.value } : x)))} style={{ flex: 1, minWidth: 160 }} />
+            <button className="primary" onClick={() => void use(i)}>{tr("Use for {name}", { name: character.name })}</button>
+            <span className="small muted">{it.engine === "qwen" ? tr("Made on this PC") : tr("ElevenLabs")}</span>
           </div>
         ))}
       </div>

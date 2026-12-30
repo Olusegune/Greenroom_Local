@@ -1,3 +1,4 @@
+import { t as tr } from "../i18n";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { api } from "../api";
 import { planTimeline, type Placed } from "../audio";
@@ -39,7 +40,7 @@ interface Lane {
 
 export default function Timeline() {
   const { project, edit, toast, go, undo, redo, canUndo, canRedo } = useApp();
-  if (!project) return <section><h1>Timeline</h1><Empty title="Open a project first" action={<button className="primary" onClick={() => go("home")}>Open Projects</button>}>Create or open a project, then arrange dialogue, music, and effects here.</Empty></section>;
+  if (!project) return <section><h1>{tr("Timeline")}</h1><Empty title={tr("Open a project first")} action={<button className="primary" onClick={() => go("home")}>{tr("Open Projects")}</button>}>{tr("Create or open a project, then arrange dialogue, music, and effects here.")}</Empty></section>;
   const { busy, run } = useBusy();
   const scroller = useRef<HTMLDivElement>(null);
   const audio = useRef<HTMLAudioElement>(null);
@@ -254,16 +255,16 @@ export default function Timeline() {
   if (project.lines.every((l) => l.takes.length === 0) && !(project.music ?? []).length) {
     return (
       <section>
-        <h1>Timeline</h1>
+        <h1>{tr("Timeline")}</h1>
         <Empty
-          title="No takes to arrange yet"
+          title={tr("No takes to arrange yet")}
           action={
             <button className="primary" onClick={() => go("perform")}>
-              Go to Perform
+              {tr("Go to Perform")}
             </button>
           }
         >
-          Make takes first, then arrange them here: drag lines, overlap dialogue, add music that dips under the voices.
+          {tr("Make takes first, then arrange them here: drag lines, overlap dialogue, add music that dips under the voices.")}
         </Empty>
       </section>
     );
@@ -280,37 +281,37 @@ export default function Timeline() {
   return (
     <section    >
       <div>
-        <h1>Timeline</h1>
-        <p className="lede">Arrange the performance: drag a line to move it, let dialogue overlap, and add music that dips under the voices. Lines that cross each other from the same character crossfade by themselves.</p>
+        <h1>{tr("Timeline")}</h1>
+        <p className="lede">{tr("Arrange the performance: drag a line to move it, let dialogue overlap, and add music that dips under the voices. Lines that cross each other from the same character crossfade by themselves.")}</p>
       </div>
 
       <div className="card stack">
         <div className="row wrap">
           <button className="primary" onClick={() => (playing ? stop() : void play())} disabled={busy}>
-            {playing ? <Stop size={14} /> : <Play size={14} />} {playing ? "Pause" : busy ? "Preparing…" : "Play"}
+            {playing ? <Stop size={14} /> : <Play size={14} />} {playing ? tr("Pause") : busy ? tr("Preparing…") : tr("Play")}
           </button>
-          <code className="pic-tc" title="Playhead">{clock(t)}</code>
+          <code className="pic-tc" title={tr("Playhead")}>{clock(t)}</code>
           <span className="spacer" />
-          <button className="sm" onClick={undo} disabled={!canUndo} title="Undo (Ctrl+Z)">
-            Undo
+          <button className="sm" onClick={undo} disabled={!canUndo} title={tr("Undo (Ctrl+Z)")}>
+            {tr("Undo")}
           </button>
-          <button className="sm" onClick={redo} disabled={!canRedo} title="Redo (Ctrl+Shift+Z)">
-            Redo
+          <button className="sm" onClick={redo} disabled={!canRedo} title={tr("Redo (Ctrl+Shift+Z)")}>
+            {tr("Redo")}
           </button>
           <label className="row small muted">
-            <input type="checkbox" checked={snap} onChange={(e) => setSnap(e.target.checked)} /> Snap to edges{pic ? " and frames" : ""}
+            <input type="checkbox" checked={snap} onChange={(e) => setSnap(e.target.checked)} />{" "}{tr("Snap to edges")}{pic ? tr(" and frames") : ""}
           </label>
-          <button className="sm" onClick={() => setPx((p) => Math.max(8, p / 1.5))} aria-label="Zoom out">
+          <button className="sm" onClick={() => setPx((p) => Math.max(8, p / 1.5))} aria-label={tr("Zoom out")}>
             −
           </button>
-          <button className="sm" onClick={() => setPx((p) => Math.min(600, p * 1.5))} aria-label="Zoom in">
+          <button className="sm" onClick={() => setPx((p) => Math.min(600, p * 1.5))} aria-label={tr("Zoom in")}>
             +
           </button>
           <button className="sm" onClick={() => setPx(Math.max(8, ((scroller.current?.clientWidth ?? 900) - LABEL - 40) / total))}>
-            Fit
+            {tr("Fit")}
           </button>
           <button onClick={() => void importMusic()} disabled={busy}>
-            <Plus size={14} /> Add music…
+            <Plus size={14} />{" "}{tr("Add music…")}
           </button>
         </div>
         <audio ref={audio} preload="auto" onEnded={() => setPlaying(false)} />
@@ -319,7 +320,7 @@ export default function Timeline() {
           ref={scroller}
           className="tl-scroll"
           tabIndex={0}
-          aria-label="Timeline. Space plays. Arrow keys nudge the selected clip, Shift for larger steps. Delete removes selected music."
+          aria-label={tr("Timeline. Space plays. Arrow keys nudge the selected clip, Shift for larger steps. Delete removes selected music.")}
           onKeyDown={(e) => {
             if ((e.target as HTMLElement).tagName === "INPUT" || (e.target as HTMLElement).tagName === "TEXTAREA") return;
             if (e.key === " ") { e.preventDefault(); playing ? stop() : void play(); }
@@ -355,7 +356,7 @@ export default function Timeline() {
                         key={c.key}
                         role="button"
                         tabIndex={-1}
-                        aria-label={`${lane.label}: ${c.label.slice(0, 40)}, starts ${clock(start)}`}
+                        aria-label={tr("{label}: {n}, starts {n2}", { label: lane.label, n: c.label.slice(0, 40), n2: clock(start) })}
                         aria-pressed={selected}
                         className={`tl-clip${selected ? " sel" : ""}${dragging ? " dragging" : ""}${c.draggable ? "" : " fixed"}`}
                         style={{ left: start * px, width: Math.max(len * px, 5), top: c.row * ROW + 3, height: ROW - 4, ["--c" as string]: c.color }}
@@ -387,7 +388,7 @@ export default function Timeline() {
             <div className="tl-head" style={{ left: LABEL + Math.min(t, total) * px }} aria-hidden="true" />
           </div>
         </div>
-        <p className="muted small">Fades show as shaded corners; the line inside a music clip is how far it dips under dialogue. Sound clips and the atmosphere move with their line.</p>
+        <p className="muted small">{tr("Fades show as shaded corners; the line inside a music clip is how far it dips under dialogue. Sound clips and the atmosphere move with their line.")}</p>
       </div>
 
       <MakeMusicLocal onUse={useMade} />
@@ -397,131 +398,131 @@ export default function Timeline() {
         <div className="card stack lit">
           <div className="row between wrap">
             <h2>
-              Line {project.lines.indexOf(selLine) + 1}: {project.characters.find((c) => c.id === selLine.characterId)?.name}
+              {tr("Line")}{" "}{project.lines.indexOf(selLine) + 1}: {project.characters.find((c) => c.id === selLine.characterId)?.name}
             </h2>
             <span className="muted small">{selLine.text.slice(0, 80)}</span>
           </div>
           <div className="row wrap">
             <label className="field">
-              Starts at
-              <input key={selSpan.start.toFixed(4)} type="text" defaultValue={formatClock(selSpan.start)} aria-label="Start time" style={{ width: 120, fontFamily: "var(--font-mono)" }} onBlur={(e) => { const v = parseClock(e.target.value); if (v === null) { toast("Write a time like 1:23.5 or 83.5.", true); e.target.value = formatClock(selSpan.start); } else if (Math.abs(v - selSpan.start) > 1e-6) setCue(selLine.id, v); }} onKeyDown={(e) => e.key === "Enter" && (e.target as HTMLInputElement).blur()} />
+              {tr("Starts at")}
+              <input key={selSpan.start.toFixed(4)} type="text" defaultValue={formatClock(selSpan.start)} aria-label={tr("Start time")} style={{ width: 120, fontFamily: "var(--font-mono)" }} onBlur={(e) => { const v = parseClock(e.target.value); if (v === null) { toast("Write a time like 1:23.5 or 83.5.", true); e.target.value = formatClock(selSpan.start); } else if (Math.abs(v - selSpan.start) > 1e-6) setCue(selLine.id, v); }} onKeyDown={(e) => e.key === "Enter" && (e.target as HTMLInputElement).blur()} />
             </label>
-            {pic && <span className="badge accent" title="Timecode in the picture">{tcAt(selSpan.start, pic)}</span>}
-            <button className="sm" onClick={() => nudge(-0.1)}>−100 ms</button>
-            <button className="sm" onClick={() => nudge(-0.01)}>−10 ms</button>
-            <button className="sm" onClick={() => nudge(0.01)}>+10 ms</button>
-            <button className="sm" onClick={() => nudge(0.1)}>+100 ms</button>
+            {pic && <span className="badge accent" title={tr("Timecode in the picture")}>{tcAt(selSpan.start, pic)}</span>}
+            <button className="sm" onClick={() => nudge(-0.1)}>{tr("−100 ms")}</button>
+            <button className="sm" onClick={() => nudge(-0.01)}>{tr("−10 ms")}</button>
+            <button className="sm" onClick={() => nudge(0.01)}>{tr("+10 ms")}</button>
+            <button className="sm" onClick={() => nudge(0.1)}>{tr("+100 ms")}</button>
             <button className="sm ghost" disabled={typeof selLine.cue !== "number"} onClick={() => setCue(selLine.id, undefined)}>
-              Follow previous
+              {tr("Follow previous")}
             </button>
           </div>
           <div className="row wrap">
             <label className="row small muted">
-              Level
-              <input type="range" min={-18} max={9} step={0.5} value={selLine.direction.gain ?? 0} aria-label="Level in dB" onChange={(e) => patchLine(selLine.id, (l) => ({ ...l, direction: { ...l.direction, gain: Number(e.target.value) } }))} />
-              <span className="num">{(selLine.direction.gain ?? 0).toFixed(1)} dB</span>
+              {tr("Level")}
+              <input type="range" min={-18} max={9} step={0.5} value={selLine.direction.gain ?? 0} aria-label={tr("Level in dB")} onChange={(e) => patchLine(selLine.id, (l) => ({ ...l, direction: { ...l.direction, gain: Number(e.target.value) } }))} />
+              <span className="num">{tr("{n} dB", { n: (selLine.direction.gain ?? 0).toFixed(1) })}</span>
             </label>
             <label className="field">
-              Fade in (ms)
-              <input type="number" min={0} max={3000} step={5} value={Math.round((selLine.fadeIn ?? EDGE_FADE_IN) * 1000)} aria-label="Fade in in milliseconds" style={{ width: 90 }} onChange={(e) => patchLine(selLine.id, (l) => ({ ...l, fadeIn: Math.max(0, Number(e.target.value)) / 1000 }))} />
+              {tr("Fade in (ms)")}
+              <input type="number" min={0} max={3000} step={5} value={Math.round((selLine.fadeIn ?? EDGE_FADE_IN) * 1000)} aria-label={tr("Fade in in milliseconds")} style={{ width: 90 }} onChange={(e) => patchLine(selLine.id, (l) => ({ ...l, fadeIn: Math.max(0, Number(e.target.value)) / 1000 }))} />
             </label>
             <label className="field">
-              Fade out (ms)
-              <input type="number" min={0} max={3000} step={5} value={Math.round((selLine.fadeOut ?? EDGE_FADE_OUT) * 1000)} aria-label="Fade out in milliseconds" style={{ width: 90 }} onChange={(e) => patchLine(selLine.id, (l) => ({ ...l, fadeOut: Math.max(0, Number(e.target.value)) / 1000 }))} />
+              {tr("Fade out (ms)")}
+              <input type="number" min={0} max={3000} step={5} value={Math.round((selLine.fadeOut ?? EDGE_FADE_OUT) * 1000)} aria-label={tr("Fade out in milliseconds")} style={{ width: 90 }} onChange={(e) => patchLine(selLine.id, (l) => ({ ...l, fadeOut: Math.max(0, Number(e.target.value)) / 1000 }))} />
             </label>
           </div>
-          {selItem.fadeIn > (selLine.fadeIn ?? EDGE_FADE_IN) + 1e-6 && <p className="muted small">This line crossfades in over {Math.round(selItem.fadeIn * 1000)} ms where it overlaps the same character&apos;s previous line.</p>}
-          {selItem.fadeOut > (selLine.fadeOut ?? EDGE_FADE_OUT) + 1e-6 && <p className="muted small">This line crossfades out over {Math.round(selItem.fadeOut * 1000)} ms where the same character&apos;s next line overlaps it.</p>}
+          {selItem.fadeIn > (selLine.fadeIn ?? EDGE_FADE_IN) + 1e-6 && <p className="muted small">{tr("This line crossfades in over {n} ms where it overlaps the same character's previous line.", { n: Math.round(selItem.fadeIn * 1000) })}</p>}
+          {selItem.fadeOut > (selLine.fadeOut ?? EDGE_FADE_OUT) + 1e-6 && <p className="muted small">{tr("This line crossfades out over {n} ms where the same character's next line overlaps it.", { n: Math.round(selItem.fadeOut * 1000) })}</p>}
         </div>
       )}
 
       {selMusic && (
         <div className="card stack lit">
           <div className="row between wrap">
-            <h2>Music: {selMusic.name}</h2>
+            <h2>{tr("Music: {name}", { name: selMusic.name })}</h2>
             <button className="sm danger" onClick={() => removeMusic(selMusic.id)}>
-              <Trash size={14} /> Remove from the timeline
+              <Trash size={14} />{" "}{tr("Remove from the timeline")}
             </button>
           </div>
           <div className="row wrap">
             <label className="field" style={{ flex: 1, minWidth: 160 }}>
-              Name
+              {tr("Name")}
               <input type="text" value={selMusic.name} onChange={(e) => patchMusic(selMusic.id, { name: e.target.value })} />
             </label>
             <label className="field">
-              Starts at
-              <input key={selMusic.start.toFixed(4)} type="text" defaultValue={formatClock(selMusic.start)} aria-label="Music start time" style={{ width: 120, fontFamily: "var(--font-mono)" }} onBlur={(e) => { const v = parseClock(e.target.value); if (v === null) { toast("Write a time like 1:23.5 or 83.5.", true); e.target.value = formatClock(selMusic.start); } else patchMusic(selMusic.id, { start: v }); }} onKeyDown={(e) => e.key === "Enter" && (e.target as HTMLInputElement).blur()} />
+              {tr("Starts at")}
+              <input key={selMusic.start.toFixed(4)} type="text" defaultValue={formatClock(selMusic.start)} aria-label={tr("Music start time")} style={{ width: 120, fontFamily: "var(--font-mono)" }} onBlur={(e) => { const v = parseClock(e.target.value); if (v === null) { toast("Write a time like 1:23.5 or 83.5.", true); e.target.value = formatClock(selMusic.start); } else patchMusic(selMusic.id, { start: v }); }} onKeyDown={(e) => e.key === "Enter" && (e.target as HTMLInputElement).blur()} />
             </label>
             <label className="field">
-              Skip the first (s)
+              {tr("Skip the first (s)")}
               <input type="number" min={0} max={Math.max(0, selMusic.take.seconds - 0.2)} step={0.1} value={+selMusic.trimIn.toFixed(2)} style={{ width: 100 }} onChange={(e) => { const v = Math.min(Math.max(0, Number(e.target.value)), selMusic.take.seconds - 0.2); patchMusic(selMusic.id, { trimIn: v, length: Math.min(selMusic.length, selMusic.take.seconds - v) }); }} />
             </label>
             <label className="field">
-              Plays for (s)
+              {tr("Plays for (s)")}
               <input type="number" min={0.2} max={selMusic.take.seconds - selMusic.trimIn} step={0.1} value={+selMusic.length.toFixed(2)} style={{ width: 100 }} onChange={(e) => patchMusic(selMusic.id, { length: Math.min(Math.max(0.2, Number(e.target.value)), selMusic.take.seconds - selMusic.trimIn) })} />
             </label>
           </div>
           <div className="row wrap">
             <label className="row small muted">
-              Level
-              <input type="range" min={-30} max={6} step={0.5} value={selMusic.gainDb} aria-label="Music level in dB" onChange={(e) => patchMusic(selMusic.id, { gainDb: Number(e.target.value) })} />
-              <span className="num">{selMusic.gainDb.toFixed(1)} dB</span>
+              {tr("Level")}
+              <input type="range" min={-30} max={6} step={0.5} value={selMusic.gainDb} aria-label={tr("Music level in dB")} onChange={(e) => patchMusic(selMusic.id, { gainDb: Number(e.target.value) })} />
+              <span className="num">{tr("{n} dB", { n: selMusic.gainDb.toFixed(1) })}</span>
             </label>
             <label className="field">
-              Fade in (s)
+              {tr("Fade in (s)")}
               <input type="number" min={0} max={30} step={0.1} value={selMusic.fadeIn} style={{ width: 90 }} onChange={(e) => patchMusic(selMusic.id, { fadeIn: Math.max(0, Number(e.target.value)) })} />
             </label>
             <label className="field">
-              Fade out (s)
+              {tr("Fade out (s)")}
               <input type="number" min={0} max={30} step={0.1} value={selMusic.fadeOut} style={{ width: 90 }} onChange={(e) => patchMusic(selMusic.id, { fadeOut: Math.max(0, Number(e.target.value)) })} />
             </label>
             <label className="row small">
-              <input type="checkbox" checked={selMusic.duck} onChange={(e) => patchMusic(selMusic.id, { duck: e.target.checked })} /> Dip under dialogue
+              <input type="checkbox" checked={selMusic.duck} onChange={(e) => patchMusic(selMusic.id, { duck: e.target.checked })} />{" "}{tr("Dip under dialogue")}
             </label>
           </div>
           <label className="field">
-            Where it came from and its licence
-            <input type="text" value={selMusic.source} placeholder="For example: licensed from Studio X, invoice 41, film and web use" onChange={(e) => patchMusic(selMusic.id, { source: e.target.value })} />
+            {tr("Where it came from and its licence")}
+            <input type="text" value={selMusic.source} placeholder={tr("For example: licensed from Studio X, invoice 41, film and web use")} onChange={(e) => patchMusic(selMusic.id, { source: e.target.value })} />
           </label>
-          {!selMusic.source.trim() && <Note kind="warn">No source or licence noted. The production report will say so. Make sure you have the right to use this music.</Note>}
+          {!selMusic.source.trim() && <Note kind="warn">{tr("No source or licence noted. The production report will say so. Make sure you have the right to use this music.")}</Note>}
         </div>
       )}
 
       <details className="card stack fold">
         <summary>
-          <strong>Ducking</strong> <span className="muted small">{mix.duck ? `music dips ${Math.abs(mix.amountDb)} dB under dialogue` : "off"}</span>
+          <strong>{tr("Ducking")}</strong> <span className="muted small">{mix.duck ? tr("music dips {n} dB under dialogue", { n: Math.abs(mix.amountDb) }) : tr("off")}</span>
         </summary>
         <div className="row wrap">
           <label className="row">
-            <input type="checkbox" checked={mix.duck} onChange={(e) => setMix({ duck: e.target.checked })} /> Dip music while someone speaks
+            <input type="checkbox" checked={mix.duck} onChange={(e) => setMix({ duck: e.target.checked })} />{" "}{tr("Dip music while someone speaks")}
           </label>
           <label className="row small">
-            <input type="checkbox" checked={mix.duckAtmosphere} disabled={!mix.duck} onChange={(e) => setMix({ duckAtmosphere: e.target.checked })} /> Dip the atmosphere too
+            <input type="checkbox" checked={mix.duckAtmosphere} disabled={!mix.duck} onChange={(e) => setMix({ duckAtmosphere: e.target.checked })} />{" "}{tr("Dip the atmosphere too")}
           </label>
         </div>
         <div className="row wrap" aria-disabled={!mix.duck} style={{ opacity: mix.duck ? 1 : 0.5 }}>
           <label className="row small muted">
-            Dip by
-            <input type="range" min={-30} max={-3} step={1} value={mix.amountDb} disabled={!mix.duck} aria-label="Dip amount in dB" onChange={(e) => setMix({ amountDb: Number(e.target.value) })} />
-            <span className="num">{mix.amountDb} dB</span>
+            {tr("Dip by")}
+            <input type="range" min={-30} max={-3} step={1} value={mix.amountDb} disabled={!mix.duck} aria-label={tr("Dip amount in dB")} onChange={(e) => setMix({ amountDb: Number(e.target.value) })} />
+            <span className="num">{tr("{amountDb} dB", { amountDb: mix.amountDb })}</span>
           </label>
           <label className="row small muted">
-            Starts before the line
-            <input type="range" min={0} max={1} step={0.05} value={mix.attack} disabled={!mix.duck} aria-label="Attack in seconds" onChange={(e) => setMix({ attack: Number(e.target.value) })} />
-            <span className="num">{Math.round(mix.attack * 1000)} ms</span>
+            {tr("Starts before the line")}
+            <input type="range" min={0} max={1} step={0.05} value={mix.attack} disabled={!mix.duck} aria-label={tr("Attack in seconds")} onChange={(e) => setMix({ attack: Number(e.target.value) })} />
+            <span className="num">{tr("{n} ms", { n: Math.round(mix.attack * 1000) })}</span>
           </label>
           <label className="row small muted">
-            Held after
-            <input type="range" min={0} max={2} step={0.05} value={mix.hold} disabled={!mix.duck} aria-label="Hold in seconds" onChange={(e) => setMix({ hold: Number(e.target.value) })} />
-            <span className="num">{Math.round(mix.hold * 1000)} ms</span>
+            {tr("Held after")}
+            <input type="range" min={0} max={2} step={0.05} value={mix.hold} disabled={!mix.duck} aria-label={tr("Hold in seconds")} onChange={(e) => setMix({ hold: Number(e.target.value) })} />
+            <span className="num">{tr("{n} ms", { n: Math.round(mix.hold * 1000) })}</span>
           </label>
           <label className="row small muted">
-            Comes back over
-            <input type="range" min={0.05} max={3} step={0.05} value={mix.release} disabled={!mix.duck} aria-label="Release in seconds" onChange={(e) => setMix({ release: Number(e.target.value) })} />
-            <span className="num">{Math.round(mix.release * 1000)} ms</span>
+            {tr("Comes back over")}
+            <input type="range" min={0.05} max={3} step={0.05} value={mix.release} disabled={!mix.duck} aria-label={tr("Release in seconds")} onChange={(e) => setMix({ release: Number(e.target.value) })} />
+            <span className="num">{tr("{n} ms", { n: Math.round(mix.release * 1000) })}</span>
           </label>
         </div>
-        <p className="muted small">The dip is worked out from where the lines are, so it follows them when you move them. It applies to music clips set to dip, and to the atmosphere if you tick it. Exports and stems include it.</p>
+        <p className="muted small">{tr("The dip is worked out from where the lines are, so it follows them when you move them. It applies to music clips set to dip, and to the atmosphere if you tick it. Exports and stems include it.")}</p>
       </details>
     </section>
   );

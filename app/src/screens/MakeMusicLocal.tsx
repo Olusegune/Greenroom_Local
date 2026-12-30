@@ -1,3 +1,4 @@
+import { t } from "../i18n";
 import { useEffect, useState } from "react";
 import { api, type LocalRuntimeStatus } from "../api";
 import { useApp } from "../ctx";
@@ -43,24 +44,24 @@ export default function MakeMusicLocal({ onUse }: { onUse: (m: Made) => void }) 
 
   return (
     <details className="card stack">
-      <summary><strong>Make music on this PC</strong> <span className="muted small">ACE-Step, free, private, needs an NVIDIA card</span></summary>
-      <p className="muted small">Describe the music and it is made on this computer, with no credits and nothing sent anywhere. A 30 second track takes about a minute on a mid-range graphics card. You hear it before choosing to put it on the timeline.</p>
-      {quick === false && <Note kind="warn">{status?.detail ?? "Local music is not set up yet."} <button className="sm" onClick={() => go("models")}>Open Model Center</button></Note>}
+      <summary><strong>{t("Make music on this PC")}</strong> <span className="muted small">{t("ACE-Step, free, private, needs an NVIDIA card")}</span></summary>
+      <p className="muted small">{t("Describe the music and it is made on this computer, with no credits and nothing sent anywhere. A 30 second track takes about a minute on a mid-range graphics card. You hear it before choosing to put it on the timeline.")}</p>
+      {quick === false && <Note kind="warn">{status?.detail ?? t("Local music is not set up yet.")} <button className="sm" onClick={() => go("models")}>{t("Open Model Center")}</button></Note>}
       <div className="row wrap">
-        <label className="field" style={{ flex: 1, minWidth: 200 }}>Title (optional)<input type="text" maxLength={80} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Night market theme" /></label>
-        <label className="field">Length (seconds)<input type="number" min={MIN_SECONDS} max={MAX_SECONDS} step={5} value={seconds} style={{ width: 110 }} onChange={(e) => setSeconds(Math.round(Number(e.target.value) || MIN_SECONDS))} /></label>
+        <label className="field" style={{ flex: 1, minWidth: 200 }}>{t("Title (optional)")}<input type="text" maxLength={80} value={title} onChange={(e) => setTitle(e.target.value)} placeholder={t("Night market theme")} /></label>
+        <label className="field">{t("Length (seconds)")}<input type="number" min={MIN_SECONDS} max={MAX_SECONDS} step={5} value={seconds} style={{ width: 110 }} onChange={(e) => setSeconds(Math.round(Number(e.target.value) || MIN_SECONDS))} /></label>
       </div>
-      <label className="field">Style (up to 1000 characters)
-        <textarea rows={2} maxLength={1000} value={style} onChange={(e) => setStyle(e.target.value)} placeholder="Warm afrobeat, light percussion, slow build, tense but hopeful, suitable under dialogue" /></label>
-      <label className="row"><input type="checkbox" checked={instrumental} onChange={(e) => setInstrumental(e.target.checked)} /> No vocals (best under dialogue)</label>
-      {!instrumental && <label className="field">Lyrics (optional, up to 2000 characters)<textarea rows={3} maxLength={2000} value={lyrics} onChange={(e) => setLyrics(e.target.value)} /></label>}
+      <label className="field">{t("Style (up to 1000 characters)")}
+        <textarea rows={2} maxLength={1000} value={style} onChange={(e) => setStyle(e.target.value)} placeholder={t("Warm afrobeat, light percussion, slow build, tense but hopeful, suitable under dialogue")} /></label>
+      <label className="row"><input type="checkbox" checked={instrumental} onChange={(e) => setInstrumental(e.target.checked)} />{" "}{t("No vocals (best under dialogue)")}</label>
+      {!instrumental && <label className="field">{t("Lyrics (optional, up to 2000 characters)")}<textarea rows={3} maxLength={2000} value={lyrics} onChange={(e) => setLyrics(e.target.value)} /></label>}
       {style.trim() !== "" && problem && <p className="muted small" role="status">{problem}</p>}
-      <div className="row"><button className="primary" disabled={!ready || busy || !!problem} onClick={() => void make()}>{busy ? "Making music, about a minute…" : "Make music"}</button></div>
+      <div className="row"><button className="primary" disabled={!ready || busy || !!problem} onClick={() => void make()}>{busy ? t("Making music, about a minute…") : t("Make music")}</button></div>
       {made.map((m) => (
         <div key={m.id} className="row wrap lit" style={{ borderTop: "1px solid var(--line)", paddingTop: 8 }}>
-          <PlayButton label="Hear it" get={() => takeUrl(project.id, m.id)} />
+          <PlayButton label={t("Hear it")} get={() => takeUrl(project.id, m.id)} />
           <span style={{ flex: 1, minWidth: 160 }}>{m.name} <span className="muted small">{m.real.toFixed(1)} s</span></span>
-          <button className="sm primary" onClick={() => onUse(m)}>Put on the timeline</button>
+          <button className="sm primary" onClick={() => onUse(m)}>{t("Put on the timeline")}</button>
         </div>
       ))}
     </details>

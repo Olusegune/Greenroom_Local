@@ -1,3 +1,4 @@
+import { t as tr } from "./i18n";
 import { syncPortraits } from "./portrait";
 import { loadAvatars } from "./avatarState";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
@@ -288,7 +289,7 @@ export function Provider({ children }: { children: ReactNode }) {
       {note && (
         <div className={note.bad ? "toast err" : "toast"} role={note.bad ? "alert" : "status"} onMouseEnter={() => { noteHover.current = true; }} onMouseLeave={() => { noteHover.current = false; }} onFocus={() => { noteHover.current = true; }} onBlur={() => { noteHover.current = false; }}>
           <span className="toast-text">{note.text}</span>
-          <button className="toast-x" aria-label="Dismiss this message" title="Dismiss (Esc)" onClick={clearNote}>✕</button>
+          <button className="toast-x" aria-label={tr("Dismiss this message")} title={tr("Dismiss (Esc)")} onClick={clearNote}>✕</button>
         </div>
       )}
       {ask && <SpendSheet ask={ask.a} onDone={(ok, skip) => (skip && ask.a.skipKey && skipped.current.add(ask.a.skipKey), ask.done(ok), setAsk(null))} />}
@@ -308,7 +309,7 @@ function SpendSheet({ ask, onDone }: { ask: SpendAsk; onDone: (ok: boolean, skip
       <div className="dialog" role="dialog" aria-modal="true" aria-labelledby="spend-t">
         <h2 id="spend-t">{ask.title}</h2>
         {ask.warn && <p className="note err" role="alert">{ask.warn}</p>}
-        <p className="muted">{ask.neutral ? ask.neutral.text : ask.download ? "This downloads files to this computer. Nothing is sent from your project." : "This sends text to the provider and uses credits on your own account. Greenroom cannot see your price, so check your plan if unsure."}</p>
+        <p className="muted">{ask.neutral ? ask.neutral.text : ask.download ? tr("This downloads files to this computer. Nothing is sent from your project.") : tr("This sends text to the provider and uses credits on your own account. Greenroom cannot see your price, so check your plan if unsure.")}</p>
         <ul>
           {ask.lines.map((l) => (
             <li key={l}>{l}</li>
@@ -316,13 +317,13 @@ function SpendSheet({ ask, onDone }: { ask: SpendAsk; onDone: (ok: boolean, skip
         </ul>
         {ask.skipKey && (
           <label className="row small muted">
-            <input type="checkbox" checked={skip} onChange={(e) => setSkip(e.target.checked)} /> Do not ask again for single items this session
+            <input type="checkbox" checked={skip} onChange={(e) => setSkip(e.target.checked)} />{" "}{tr("Do not ask again for single items this session")}
           </label>
         )}
         <div className="row end" style={{ marginTop: 16 }}>
-          <button onClick={() => onDone(false, false)}>Cancel</button>
+          <button onClick={() => onDone(false, false)}>{tr("Cancel")}</button>
           <button className="primary" autoFocus onClick={() => onDone(true, skip)}>
-            {ask.neutral ? ask.neutral.confirm : ask.download ? "Download" : ask.warn ? "Go over budget and continue" : "Go ahead and use credits"}
+            {ask.neutral ? ask.neutral.confirm : ask.download ? tr("Download") : ask.warn ? tr("Go over budget and continue") : tr("Go ahead and use credits")}
           </button>
         </div>
       </div>

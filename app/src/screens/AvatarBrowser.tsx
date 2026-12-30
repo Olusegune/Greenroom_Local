@@ -1,3 +1,4 @@
+import { t as tr } from "../i18n";
 import { CharacterMark, VoiceFace } from "../voiceMark";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -36,7 +37,7 @@ export function CharacterFace({ character, voice, size = 44, emotion, editable =
   if (!character || !editable) return inner;
   return (
     <>
-      <button className="avatar-btn" aria-label={`Choose an avatar for ${character.name}`} title="Choose an avatar" onClick={() => setOpen(true)} style={{ background: "none", border: 0, cursor: "pointer", borderRadius: "50%" }}>
+      <button className="avatar-btn" aria-label={tr("Choose an avatar for {name}", { name: character.name })} title={tr("Choose an avatar")} onClick={() => setOpen(true)} style={{ background: "none", border: 0, cursor: "pointer", borderRadius: "50%" }}>
         {inner}
       </button>
       {open && createPortal(<AvatarBrowser character={character} voice={voice} onClose={() => setOpen(false)} />, document.body)}
@@ -123,9 +124,9 @@ function AvatarBrowser({ character, voice, onClose }: { character: Character; vo
     <button className="av-cell" aria-pressed={sel === i.id} onClick={() => setSel(i.id)} onDoubleClick={() => assign(i.id)} title={i.builtin && lookLabel(i.id) ? `${i.name} (${lookLabel(i.id)})` : i.name} style={{ width: "100%", height: "100%" }}>
       <img src={i.thumb} alt="" loading="lazy" decoding="async" width={view === "grid" ? 112 : 44} height={view === "grid" ? 112 : 44} />
       <span className="av-name">{i.name}</span>
-      {character.avatarId === i.id && <span className="av-badge">In use</span>}
-      {i.builtin?.tier === "preview" && <span className="av-preview-tag" title="Preview resolution (256 px)">Preview</span>}
-      {fav(i.id) && <span className="av-star" aria-label="Favourite">★</span>}
+      {character.avatarId === i.id && <span className="av-badge">{tr("In use")}</span>}
+      {i.builtin?.tier === "preview" && <span className="av-preview-tag" title={tr("Preview resolution (256 px)")}>{tr("Preview")}</span>}
+      {fav(i.id) && <span className="av-star" aria-label={tr("Favourite")}>★</span>}
     </button>
   );
   const p = progress(manifest);
@@ -134,89 +135,89 @@ function AvatarBrowser({ character, voice, onClose }: { character: Character; vo
     <div className="scrim" role="presentation">
       <div className="dialog av-dialog" role="dialog" aria-modal="true" aria-labelledby="avb-t" style={{ width: "min(1040px, 96vw)" }}>
         <div className="row between wrap">
-          <h2 id="avb-t">Avatar for {character.name}</h2>
-          <span className="muted small">Their voice{voice ? ` (${voice.name})` : ""} stays as it is.</span>
+          <h2 id="avb-t">{tr("Avatar for {name}", { name: character.name })}</h2>
+          <span className="muted small">{tr("Their voice")}{voice ? ` (${voice.name})` : ""}{" "}{tr("stays as it is.")}</span>
         </div>
-        {problems.length > 0 && <p className="warn small" role="alert">Some avatars could not be read: {problems.slice(0, 2).join("; ")}</p>}
+        {problems.length > 0 && <p className="warn small" role="alert">{tr("Some avatars could not be read:")}{" "}{problems.slice(0, 2).join("; ")}</p>}
 
         <div className="row wrap">
-          <input type="search" aria-label="Search avatars" placeholder="Search: elderly, blazer, cyberpunk, scholar…" value={text} onChange={(e) => setText(e.target.value)} style={{ flex: 1, minWidth: 220 }} />
-          <span className="chips" role="group" aria-label="Show">
+          <input type="search" aria-label={tr("Search avatars")} placeholder={tr("Search: elderly, blazer, cyberpunk, scholar…")} value={text} onChange={(e) => setText(e.target.value)} style={{ flex: 1, minWidth: 220 }} />
+          <span className="chips" role="group" aria-label={tr("Show")}>
             {([["all", "All"], ["favorites", "Favourites"], ["recent", "Recently used"], ["mine", "My avatars"]] as const).map(([id, l]) => (
               <button key={id} className="chip" aria-pressed={mode === id} onClick={() => setMode(id)}>
                 {l}
               </button>
             ))}
           </span>
-          <span className="chips" role="group" aria-label="View">
-            <button className="chip" aria-pressed={view === "grid"} onClick={() => setView("grid")}>Grid</button>
-            <button className="chip" aria-pressed={view === "list"} onClick={() => setView("list")}>List</button>
+          <span className="chips" role="group" aria-label={tr("View")}>
+            <button className="chip" aria-pressed={view === "grid"} onClick={() => setView("grid")}>{tr("Grid")}</button>
+            <button className="chip" aria-pressed={view === "list"} onClick={() => setView("list")}>{tr("List")}</button>
           </span>
         </div>
         <div className="row wrap">
-          <select aria-label="Collection" value={f.collection} onChange={(e) => setF({ ...f, collection: e.target.value })}>
-            <option value="">All collections</option>
+          <select aria-label={tr("Collection")} value={f.collection} onChange={(e) => setF({ ...f, collection: e.target.value })}>
+            <option value="">{tr("All collections")}</option>
             {COLLECTIONS.map((c) => (
               <option key={c} value={c} disabled={!fac.collections.includes(c)}>
-                {COLLECTION_LABEL[c]}{fac.collections.includes(c) ? "" : " (none yet)"}
+                {COLLECTION_LABEL[c]}{fac.collections.includes(c) ? "" : tr(" (none yet)")}
               </option>
             ))}
           </select>
-          <select aria-label="Historical period" value={f.period} onChange={(e) => setF({ ...f, period: e.target.value })}>
-            <option value="">Any period</option>
+          <select aria-label={tr("Historical period")} value={f.period} onChange={(e) => setF({ ...f, period: e.target.value })}>
+            <option value="">{tr("Any period")}</option>
             {fac.periods.map((x) => <option key={x} value={x}>{x.replace(/_/g, " ")}</option>)}
           </select>
-          <select aria-label="Genre" value={f.genre} onChange={(e) => setF({ ...f, genre: e.target.value })}>
-            <option value="">Any genre</option>
+          <select aria-label={tr("Genre")} value={f.genre} onChange={(e) => setF({ ...f, genre: e.target.value })}>
+            <option value="">{tr("Any genre")}</option>
             {fac.genres.map((x) => <option key={x} value={x}>{x.replace(/_/g, " ")}</option>)}
           </select>
-          <select aria-label="Age" value={f.age} onChange={(e) => setF({ ...f, age: e.target.value })}>
-            <option value="">Any age</option>
+          <select aria-label={tr("Age")} value={f.age} onChange={(e) => setF({ ...f, age: e.target.value })}>
+            <option value="">{tr("Any age")}</option>
             {AGES.filter((a) => fac.ages.includes(a)).map((a) => <option key={a} value={a}>{AGE_LABEL[a]}</option>)}
           </select>
-          <select aria-label="Looks like (gender)" value={f.gender} onChange={(e) => setF({ ...f, gender: e.target.value })}>
-            <option value="">Any gender shown</option>
-            <option value="f">Female</option>
-            <option value="m">Male</option>
+          <select aria-label={tr("Looks like (gender)")} value={f.gender} onChange={(e) => setF({ ...f, gender: e.target.value })}>
+            <option value="">{tr("Any gender shown")}</option>
+            <option value="f">{tr("Female")}</option>
+            <option value="m">{tr("Male")}</option>
           </select>
-          <select aria-label="Looks like (heritage)" value={f.heritage} onChange={(e) => setF({ ...f, heritage: e.target.value })}>
-            {HERITAGE_CHOICES.map((c) => <option key={c.value} value={c.value}>{c.value ? c.label : "Any heritage shown"}</option>)}
+          <select aria-label={tr("Looks like (heritage)")} value={f.heritage} onChange={(e) => setF({ ...f, heritage: e.target.value })}>
+            {HERITAGE_CHOICES.map((c) => <option key={c.value} value={c.value}>{c.value ? c.label : tr("Any heritage shown")}</option>)}
           </select>
-          <select aria-label="Visual style" value={f.style} onChange={(e) => setF({ ...f, style: e.target.value })}>
-            <option value="">Any style</option>
+          <select aria-label={tr("Visual style")} value={f.style} onChange={(e) => setF({ ...f, style: e.target.value })}>
+            <option value="">{tr("Any style")}</option>
             {fac.styles.map((x) => <option key={x} value={x}>{STYLE_LABEL[x] ?? x}</option>)}
           </select>
-          {(f.collection || f.period || f.genre || f.age || f.style || f.gender || f.heritage || text) && <button className="sm ghost" onClick={() => { setF({ collection: "", period: "", genre: "", age: "", style: "", gender: "", heritage: "" }); setText(""); }}>Clear filters</button>}
+          {(f.collection || f.period || f.genre || f.age || f.style || f.gender || f.heritage || text) && <button className="sm ghost" onClick={() => { setF({ collection: "", period: "", genre: "", age: "", style: "", gender: "", heritage: "" }); setText(""); }}>{tr("Clear filters")}</button>}
         </div>
 
         <div className="row wrap" style={{ alignItems: "flex-end" }}>
           <label className="field" style={{ flex: 1, minWidth: 260 }}>
-            Describe the character to get suggestions
-            <input type="text" value={about} placeholder="An elderly bureaucrat, impeccably dressed, stern, quietly sinister" onChange={(e) => setAbout(e.target.value)} />
+            {tr("Describe the character to get suggestions")}
+            <input type="text" value={about} placeholder={tr("An elderly bureaucrat, impeccably dressed, stern, quietly sinister")} onChange={(e) => setAbout(e.target.value)} />
           </label>
-          <button onClick={() => setSuggested(suggestAvatars(about, builtin))}>Suggest avatars</button>
+          <button onClick={() => setSuggested(suggestAvatars(about, builtin))}>{tr("Suggest avatars")}</button>
         </div>
         {suggested.length > 0 && (
-          <div className="row wrap" role="group" aria-label="Suggested avatars">
-            <span className="muted small">Suggested from the description (matching its words, never an accent):</span>
+          <div className="row wrap" role="group" aria-label={tr("Suggested avatars")}>
+            <span className="muted small">{tr("Suggested from the description (matching its words, never an accent):")}</span>
             {suggested.map((s) => (
-              <button key={s.entry.id} className="av-suggest" onClick={() => setSel(s.entry.id)} title={`Matched: ${s.why.join(", ")}`}>
+              <button key={s.entry.id} className="av-suggest" onClick={() => setSel(s.entry.id)} title={tr("Matched: {n}", { n: s.why.join(", ") })}>
                 <img src={`./avatars/${s.entry.assets.thumbnail}`} alt={s.entry.name} width={56} height={56} loading="lazy" />
                 <span className="small">{s.entry.name}</span>
               </button>
             ))}
           </div>
         )}
-        {suggested.length === 0 && about.trim() && <span className="muted small">Press Suggest to see portraits that match. You can always choose any avatar yourself.</span>}
+        {suggested.length === 0 && about.trim() && <span className="muted small">{tr("Press Suggest to see portraits that match. You can always choose any avatar yourself.")}</span>}
 
         <div className="av-body">
           <div className="av-list">
             {items.length === 0 ? (
-              <p className="muted" style={{ padding: 16 }}>{mode === "mine" ? "You have no avatars of your own yet. Import a picture or make one below." : "Nothing matches. Clear a filter, or try a different word."}</p>
+              <p className="muted" style={{ padding: 16 }}>{mode === "mine" ? tr("You have no avatars of your own yet. Import a picture or make one below.") : tr("Nothing matches. Clear a filter, or try a different word.")}</p>
             ) : (
-              <VirtualGrid items={items} itemW={view === "grid" ? 124 : 320} itemH={view === "grid" ? 150 : 56} height={360} label="Avatars" render={cell} />
+              <VirtualGrid items={items} itemW={view === "grid" ? 124 : 320} itemH={view === "grid" ? 150 : 56} height={360} label={tr("Avatars")} render={cell} />
             )}
-            <p className="muted small">{items.length} shown · {p.missing > 0 ? `${p.have} of ${p.target} full-resolution portraits made (${p.missing} still to make)` : `${p.have} full-resolution portraits (the ${p.target} target is met)`}, plus {p.previews} at preview resolution. Double-press a face to use it.</p>
+            <p className="muted small">{items.length}{" "}{tr("shown ·")}{" "}{p.missing > 0 ? tr("{have} of {target} full-resolution portraits made ({missing} still to make)", { have: p.have, target: p.target, missing: p.missing }) : tr("{have} full-resolution portraits (the {target} target is met)", { have: p.have, target: p.target })}{tr(", plus")}{" "}{p.previews}{" "}{tr("at preview resolution. Double-press a face to use it.")}</p>
           </div>
           <div className="av-preview">
             {picked ? (
@@ -228,36 +229,36 @@ function AvatarBrowser({ character, voice, onClose }: { character: Character; vo
                     <span className="muted small">{COLLECTION_LABEL[picked.builtin.collection]} · {picked.builtin.period.replace(/_/g, " ")} · {AGE_LABEL[picked.builtin.age_category]} · {STYLE_LABEL[picked.builtin.style] ?? picked.builtin.style}</span>
                     <span className="small">{picked.builtin.clothing}</span>
                     <span className="chips">{picked.builtin.tags.slice(0, 8).map((t) => <span key={t} className="chip static">{t}</span>)}</span>
-                    {picked.builtin.tier === "preview" && <span className="warn small">Preview resolution: 256 px, cut from a contact sheet, with no 1024 master. Fine for cards and thumbnails; not for large prints.</span>}
-                    <span className={picked.builtin.license.commercial_use === "confirmed" ? "muted small" : "warn small"}>Rights: commercial use {picked.builtin.license.commercial_use}. {picked.builtin.license.source}</span>
+                    {picked.builtin.tier === "preview" && <span className="warn small">{tr("Preview resolution: 256 px, cut from a contact sheet, with no 1024 master. Fine for cards and thumbnails; not for large prints.")}</span>}
+                    <span className={picked.builtin.license.commercial_use === "confirmed" ? "muted small" : "warn small"}>{tr("Rights: commercial use {commercial_use}. {source}", { commercial_use: picked.builtin.license.commercial_use, source: picked.builtin.license.source })}</span>
                   </>
                 ) : (
                   <ExpressionEditor avatar={picked.custom!} save={save} />
                 )}
                 <div className="row wrap">
                   <button className="primary" onClick={() => assign(picked.id)} disabled={character.avatarId === picked.id}>
-                    {character.avatarId === picked.id ? "In use" : character.avatarId ? "Replace with this" : `Use for ${character.name}`}
+                    {character.avatarId === picked.id ? tr("In use") : character.avatarId ? tr("Replace with this") : tr("Use for {name}", { name: character.name })}
                   </button>
-                  <button className="sm" aria-pressed={fav(picked.id)} onClick={() => save((s) => toggleFavorite(s, picked.id))}>{fav(picked.id) ? "★ Favourite" : "☆ Favourite"}</button>
+                  <button className="sm" aria-pressed={fav(picked.id)} onClick={() => save((s) => toggleFavorite(s, picked.id))}>{fav(picked.id) ? tr("★ Favourite") : tr("☆ Favourite")}</button>
                   {isCustomId(picked.id) && (
                     <button className="sm danger" onClick={() => { save((s) => removeCustom(s, picked.id)); if (character.avatarId === picked.id) edit((pr) => ({ ...pr, characters: assignAvatar(pr.characters, character.id, undefined) })); setSel(undefined); }}>
-                      Delete
+                      {tr("Delete")}
                     </button>
                   )}
                 </div>
               </>
             ) : (
-              <p className="muted">Choose a face on the left to preview it.</p>
+              <p className="muted">{tr("Choose a face on the left to preview it.")}</p>
             )}
           </div>
         </div>
 
         <div className="row wrap">
-          <button type="button" onClick={() => setImporting(true)}>Add portraits…</button>
-          <button onClick={() => setCreate(!create)} aria-expanded={create}>Create a custom avatar…</button>
+          <button type="button" onClick={() => setImporting(true)}>{tr("Add portraits…")}</button>
+          <button onClick={() => setCreate(!create)} aria-expanded={create}>{tr("Create a custom avatar…")}</button>
           <span className="spacer" />
-          {character.avatarId && <button className="ghost" onClick={() => assign(undefined)}>Remove the avatar</button>}
-          <button className="primary" onClick={onClose}>Done</button>
+          {character.avatarId && <button className="ghost" onClick={() => assign(undefined)}>{tr("Remove the avatar")}</button>}
+          <button className="primary" onClick={onClose}>{tr("Done")}</button>
         </div>
         {importing && <PortraitImporter onClose={() => setImporting(false)} onAdded={(ids) => { setMode("mine"); setSel(ids[0]); }} />}
         {create && <CreateAvatar onSaved={(a) => { setSel(a.id); setMode("mine"); setCreate(false); setText(""); setF({ collection: "", period: "", genre: "", age: "", style: "", gender: "", heritage: "" }); }} />}
@@ -282,13 +283,13 @@ function ExpressionEditor({ avatar, save }: { avatar: CustomAvatar; save: (fn: (
   };
   return (
     <details>
-      <summary className="small">Expressions ({Object.keys(avatar.variants ?? {}).length} of {EXPRESSIONS.length} added)</summary>
-      <p className="muted small">Add other pictures of this same character. Perform shows the one that matches a line's feeling, and the main picture when there is none.</p>
+      <summary className="small">{tr("Expressions (")}{Object.keys(avatar.variants ?? {}).length}{" "}{tr("of")}{" "}{EXPRESSIONS.length}{" "}{tr("added)")}</summary>
+      <p className="muted small">{tr("Add other pictures of this same character. Perform shows the one that matches a line's feeling, and the main picture when there is none.")}</p>
       <div className="row wrap">
         {EXPRESSIONS.map((ex) => (
           <label key={ex} className="small" style={{ cursor: "pointer" }}>
             <span className={avatar.variants?.[ex] ? "badge ok" : "badge"}>{ex}</span>
-            <input type="file" accept="image/*" aria-label={`Add the ${ex} expression`} style={{ display: "none" }} onChange={(e) => void add(ex, e)} />
+            <input type="file" accept="image/*" aria-label={tr("Add the {ex} expression", { ex: ex })} style={{ display: "none" }} onChange={(e) => void add(ex, e)} />
           </label>
         ))}
       </div>
@@ -312,7 +313,7 @@ function CreateAvatar({ onSaved }: { onSaved: (a: CustomAvatar) => void }) {
   );
   const make = async () => {
     const text = prompt.trim() || avatarPrompt(d);
-    const ok = await confirmSpend({ title: "Make an avatar with AI?", lines: ["Sends only this written description to Kie's image model. No pictures, project text or voice data are sent.", "About 8 Kie credits (about USD 0.04) per picture, per the model page; Greenroom cannot see your price.", "A fictional person is asked for. You decide whether to keep the result."] });
+    const ok = await confirmSpend({ title: tr("Make an avatar with AI?"), lines: ["Sends only this written description to Kie's image model. No pictures, project text or voice data are sent.", "About 8 Kie credits (about USD 0.04) per picture, per the model page; Greenroom cannot see your price.", "A fictional person is asked for. You decide whether to keep the result."] });
     if (!ok) return;
     setBusy(true);
     try {
@@ -326,8 +327,8 @@ function CreateAvatar({ onSaved }: { onSaved: (a: CustomAvatar) => void }) {
     setBusy(false);
   };
   return (
-    <div className="card stack" aria-label="Create a custom avatar">
-      <p className="muted small">Describe the character you want. Nothing is sent until you press Make and confirm the cost. Pictures you import never leave your computer.</p>
+    <div className="card stack" aria-label={tr("Create a custom avatar")}>
+      <p className="muted small">{tr("Describe the character you want. Nothing is sent until you press Make and confirm the cost. Pictures you import never leave your computer.")}</p>
       <div className="row wrap">
         {field("description", "Character", "an elderly bureaucrat, stern, quietly sinister")}
         {field("period", "Historical period", "Victorian")}
@@ -340,19 +341,19 @@ function CreateAvatar({ onSaved }: { onSaved: (a: CustomAvatar) => void }) {
         {field("background", "Background", "gaslight brown")}
       </div>
       <label className="field">
-        The description that will be sent (you can edit it)
+        {tr("The description that will be sent (you can edit it)")}
         <textarea rows={3} maxLength={1500} value={prompt || avatarPrompt(d)} onChange={(e) => setPrompt(e.target.value)} />
       </label>
       <div className="row wrap">
         <button className="primary" disabled={busy || !keys.kie || (d.description.trim().length < 3 && !prompt.trim())} onClick={() => void make()}>
-          {busy ? "Making…" : "Make the picture (Kie)"}
+          {busy ? tr("Making…") : tr("Make the picture (Kie)")}
         </button>
-        {!keys.kie && <button className="sm" onClick={() => go("settings")}>Add your Kie key</button>}
+        {!keys.kie && <button className="sm" onClick={() => go("settings")}>{tr("Add your Kie key")}</button>}
       </div>
       {made && (
         <div className="row wrap" style={{ alignItems: "center" }}>
-          <img src={made.image} alt="The new avatar" width={128} height={128} style={{ borderRadius: 12 }} />
-          <input type="text" aria-label="Name for this avatar" placeholder="Name this avatar" value={name} onChange={(e) => setName(e.target.value)} />
+          <img src={made.image} alt={tr("The new avatar")} width={128} height={128} style={{ borderRadius: 12 }} />
+          <input type="text" aria-label={tr("Name for this avatar")} placeholder={tr("Name this avatar")} value={name} onChange={(e) => setName(e.target.value)} />
           <button
             className="primary"
             disabled={!name.trim()}
@@ -361,7 +362,7 @@ function CreateAvatar({ onSaved }: { onSaved: (a: CustomAvatar) => void }) {
               void updateStore((s) => addCustom(s, a)).then(() => onSaved(a)).catch((e: Error) => toast(e.message, true));
             }}
           >
-            Save to my avatars
+            {tr("Save to my avatars")}
           </button>
         </div>
       )}

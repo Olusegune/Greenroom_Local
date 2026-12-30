@@ -1,3 +1,4 @@
+import { t as tr } from "../i18n";
 import { useEffect, useState } from "react";
 import { analyzeSamples, waveformPeaks, wordCount, type TakeStats } from "../analysis";
 import { takeBuffer, takeUrl } from "../media";
@@ -42,7 +43,7 @@ export function TakeCompare({ projectId, line, onClose }: { projectId: string; l
     const d = data[id];
     const w = Math.max(8, Math.round((seconds / longest) * 400));
     return (
-      <svg viewBox="0 0 400 56" preserveAspectRatio="none" style={{ width: "100%", height: 56, background: "var(--surface-1)", borderRadius: 4 }} aria-label="Waveform">
+      <svg viewBox="0 0 400 56" preserveAspectRatio="none" style={{ width: "100%", height: 56, background: "var(--surface-1)", borderRadius: 4 }} aria-label={tr("Waveform")}>
         {d && (
           <g transform={`scale(${w / 400} 1)`}>
             {d.peaks.map((p, i) => (
@@ -57,7 +58,7 @@ export function TakeCompare({ projectId, line, onClose }: { projectId: string; l
     const t = line.takes.find((x) => x.id === id)!;
     return (
       <div className="stack" style={{ flex: 1, minWidth: 280 }}>
-        <select aria-label="Take" value={id} onChange={(e) => set(e.target.value)}>
+        <select aria-label={tr("Take")} value={id} onChange={(e) => set(e.target.value)}>
           {line.takes.map((x, i) => (
             <option key={x.id} value={x.id}>
               {label(x, i)}
@@ -84,8 +85,8 @@ export function TakeCompare({ projectId, line, onClose }: { projectId: string; l
   return (
     <div className="scrim" role="presentation">
       <div className="dialog" role="dialog" aria-modal="true" aria-labelledby="cmp-t" style={{ width: "min(900px, 95vw)" }}>
-        <h2 id="cmp-t">Compare two takes</h2>
-        <p className="muted small">“{line.text.slice(0, 90)}” Both waveforms share one time scale, so a longer take looks longer. These are measurements; which one is better is for your ears.</p>
+        <h2 id="cmp-t">{tr("Compare two takes")}</h2>
+        <p className="muted small">“{line.text.slice(0, 90)}{tr("” Both waveforms share one time scale, so a longer take looks longer. These are measurements; which one is better is for your ears.")}</p>
         <div className="row wrap" style={{ alignItems: "flex-start" }}>
           {col(a, setA, "var(--accent, #4ade80)")}
           {col(b, setB, "#8ab4ff")}
@@ -94,9 +95,9 @@ export function TakeCompare({ projectId, line, onClose }: { projectId: string; l
           <thead>
             <tr>
               <th />
-              <th>First</th>
-              <th>Second</th>
-              <th>Difference</th>
+              <th>{tr("First")}</th>
+              <th>{tr("Second")}</th>
+              <th>{tr("Difference")}</th>
             </tr>
           </thead>
           <tbody>
@@ -112,7 +113,7 @@ export function TakeCompare({ projectId, line, onClose }: { projectId: string; l
         </table>
         <div className="row end" style={{ marginTop: 16 }}>
           <button className="primary" onClick={onClose}>
-            Done
+            {tr("Done")}
           </button>
         </div>
       </div>

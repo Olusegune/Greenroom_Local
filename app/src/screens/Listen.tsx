@@ -1,3 +1,4 @@
+import { t as tr } from "../i18n";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { api } from "../api";
 import { textBase64 } from "../audio";
@@ -157,9 +158,9 @@ export default function Listen() {
   if (!project) {
     return (
       <section>
-        <h1>Listen</h1>
-        <Empty title="Open a project first" action={<button className="primary" onClick={() => go("home")}>Go to Projects</button>}>
-          Listening notes belong to a project.
+        <h1>{tr("Listen")}</h1>
+        <Empty title={tr("Open a project first")} action={<button className="primary" onClick={() => go("home")}>{tr("Go to Projects")}</button>}>
+          {tr("Listening notes belong to a project.")}
         </Empty>
       </section>
     );
@@ -167,9 +168,9 @@ export default function Listen() {
   if (sum.withTake === 0) {
     return (
       <section>
-        <h1>Listen</h1>
-        <Empty title="No takes to listen to yet" action={<button className="primary" onClick={() => go("perform")}>Go to Perform</button>}>
-          Make takes on Perform, then come back and play them one by one.
+        <h1>{tr("Listen")}</h1>
+        <Empty title={tr("No takes to listen to yet")} action={<button className="primary" onClick={() => go("perform")}>{tr("Go to Perform")}</button>}>
+          {tr("Make takes on Perform, then come back and play them one by one.")}
         </Empty>
       </section>
     );
@@ -210,68 +211,68 @@ export default function Listen() {
   return (
     <section>
       <div>
-        <h1>Listen</h1>
-        <p className="lede">Play each line and press a key for what you hear. Greenroom only records your verdicts; it never judges the audio. They become a to-do list.</p>
+        <h1>{tr("Listen")}</h1>
+        <p className="lede">{tr("Play each line and press a key for what you hear. Greenroom only records your verdicts; it never judges the audio. They become a to-do list.")}</p>
       </div>
 
-      <div className="stats" role="group" aria-label="Listening progress">
+      <div className="stats" role="group" aria-label={tr("Listening progress")}>
         <div className="stat">
           <span className="stat-n">{sum.heard}<span className="muted small"> / {sum.withTake}</span></span>
-          <span className="stat-l">lines heard</span>
-          <span className="stat-s" role="status">{sum.unheard === 0 ? "all heard" : `${sum.unheard} to go`}</span>
+          <span className="stat-l">{tr("lines heard")}</span>
+          <span className="stat-s" role="status">{sum.unheard === 0 ? tr("all heard") : tr("{unheard} to go", { unheard: sum.unheard })}</span>
         </div>
         <div className="stat">
           <span className="stat-n">{sum.good}</span>
-          <span className="stat-l">good</span>
+          <span className="stat-l">{tr("good")}</span>
         </div>
         <div className={sum.voice + sum.delivery + sum.glitch ? "stat warn" : "stat"}>
           <span className="stat-n">{sum.voice + sum.delivery + sum.glitch}</span>
-          <span className="stat-l">to fix</span>
-          <span className="stat-s">{sum.voice} voice, {sum.delivery} delivery, {sum.glitch} glitch</span>
+          <span className="stat-l">{tr("to fix")}</span>
+          <span className="stat-s">{tr("{voice} voice, {delivery} delivery, {glitch} glitch", { voice: sum.voice, delivery: sum.delivery, glitch: sum.glitch })}</span>
         </div>
       </div>
 
       <div className="row wrap">
         <label className="row small">
-          Show
-          <select value={filter} onChange={(e) => { setFilter(e.target.value as QueueFilter); setSaved(""); }} aria-label="Which lines to listen to">
-            <option value="all">All lines with a take</option>
-            <option value="unheard">Not heard yet</option>
-            <option value="flagged">Marked wrong</option>
+          {tr("Show")}
+          <select value={filter} onChange={(e) => { setFilter(e.target.value as QueueFilter); setSaved(""); }} aria-label={tr("Which lines to listen to")}>
+            <option value="all">{tr("All lines with a take")}</option>
+            <option value="unheard">{tr("Not heard yet")}</option>
+            <option value="flagged">{tr("Marked wrong")}</option>
           </select>
         </label>
         <label className="row small">
           <input type="checkbox" checked={auto} onChange={(e) => toggleAuto(e.target.checked)} />
-          Play the next unheard line after each verdict
+          {tr("Play the next unheard line after each verdict")}
         </label>
         <span className="spacer" />
-        <button className="sm" onClick={() => { const n = nextUnheard(lines, at); if (n >= 0) go1(n, true); else toast("Every line has been heard."); }} disabled={sum.unheard === 0}>Next not heard yet (U)</button>
+        <button className="sm" onClick={() => { const n = nextUnheard(lines, at); if (n >= 0) go1(n, true); else toast("Every line has been heard."); }} disabled={sum.unheard === 0}>{tr("Next not heard yet (U)")}</button>
       </div>
 
       {!line || !take ? (
-        <Note kind="info">No lines match this view. Choose another view above.</Note>
+        <Note kind="info">{tr("No lines match this view. Choose another view above.")}</Note>
       ) : (
-        <div className="card stack" aria-label={`Line ${at + 1}`}>
+        <div className="card stack" aria-label={tr("Line {n}", { n: at + 1 })}>
           <div className="row">
             <CharacterFace character={character} voice={voice} size={64} editable={false} />
             <span className="stack tight">
               <strong>{character?.name ?? "?"}</strong>
-              <span className="muted small">Line {at + 1} of {lines.length}{voice ? ` · ${voice.name}` : ""}{character?.casting?.draft && !character.casting.approval ? " (the agent's draft voice, not approved)" : ""}{pos >= 0 ? ` · ${pos + 1} of ${ids.length} in this view` : ""}</span>
+              <span className="muted small">{tr("Line")}{" "}{at + 1}{" "}{tr("of")}{" "}{lines.length}{voice ? ` · ${voice.name}` : ""}{character?.casting?.draft && !character.casting.approval ? tr(" (the agent's draft voice, not approved)") : ""}{pos >= 0 ? tr(" · {n} of {n2} in this view", { n: pos + 1, n2: ids.length }) : ""}</span>
             </span>
             <span className="spacer" />
             {verdict && <span className={verdict.verdict === "good" ? "badge ok" : "badge warn"}>{verdictInfo(verdict.verdict).label}</span>}
           </div>
           <p className="listen-line" style={{ fontSize: "1.25rem", margin: "6px 0" }}>{line.text}</p>
-          <p className="muted small" title="Exactly what was sent to the voice">Sent to the voice: {take.sent}</p>
+          <p className="muted small" title={tr("Exactly what was sent to the voice")}>{tr("Sent to the voice: {sent}", { sent: take.sent })}</p>
           <div className="row wrap">
             <button className="primary" onClick={() => void play()} aria-keyshortcuts="Space">
-              {state === "playing" ? "Pause" : state === "paused" ? "Resume" : state === "loading" ? "Loading…" : "Play (Space)"}
+              {state === "playing" ? tr("Pause") : state === "paused" ? tr("Resume") : state === "loading" ? tr("Loading…") : tr("Play (Space)")}
             </button>
-            <button onClick={() => step(-1)} aria-keyshortcuts="ArrowLeft P">Previous (P)</button>
-            <button onClick={() => step(1)} aria-keyshortcuts="ArrowRight N">Next (N)</button>
-            {line.takes.length > 1 && <span className="muted small">This line has {line.takes.length} takes; the chosen one plays.</span>}
+            <button onClick={() => step(-1)} aria-keyshortcuts="ArrowLeft P">{tr("Previous (P)")}</button>
+            <button onClick={() => step(1)} aria-keyshortcuts="ArrowRight N">{tr("Next (N)")}</button>
+            {line.takes.length > 1 && <span className="muted small">{tr("This line has {n} takes; the chosen one plays.", { n: line.takes.length })}</span>}
           </div>
-          <div className="row wrap" role="group" aria-label="What do you hear?">
+          <div className="row wrap" role="group" aria-label={tr("What do you hear?")}>
             {VERDICTS.map((v) => (
               <button key={v.id} className={verdict?.verdict === v.id ? "primary" : ""} aria-pressed={verdict?.verdict === v.id} aria-keyshortcuts={v.key} title={v.hint} onClick={() => mark(v.id)}>
                 {v.label} ({v.key})
@@ -279,27 +280,27 @@ export default function Listen() {
             ))}
           </div>
           <label className="stack tight small">
-            Your note (optional){verdict ? "" : ": press a verdict first"}
-            <input type="text" value={noteDraft} maxLength={300} disabled={!verdict} placeholder="For example: sounds too young, laughs too early" onChange={(e) => setNoteDraft(e.target.value)} onBlur={saveNote} onKeyDown={(e) => { if (e.key === "Enter") saveNote(); }} />
+            {tr("Your note (optional)")}{verdict ? "" : tr(": press a verdict first")}
+            <input type="text" value={noteDraft} maxLength={300} disabled={!verdict} placeholder={tr("For example: sounds too young, laughs too early")} onChange={(e) => setNoteDraft(e.target.value)} onBlur={saveNote} onKeyDown={(e) => { if (e.key === "Enter") saveNote(); }} />
           </label>
         </div>
       )}
 
-      <h2>To do</h2>
+      <h2>{tr("To do")}</h2>
       {todo.length === 0 ? (
-        <p className="muted">{sum.heard === 0 ? "Nothing yet. Press Play, then 1 to 4 for what you hear." : "Nothing to fix so far."}</p>
+        <p className="muted">{sum.heard === 0 ? tr("Nothing yet. Press Play, then 1 to 4 for what you hear.") : tr("Nothing to fix so far.")}</p>
       ) : (
         <div className="stack">
           {complaints.map((c) => (
             <Note kind="warn" key={c.characterId}>
-              <strong>{c.character}</strong>: wrong voice on {c.lines} line{c.lines === 1 ? "" : "s"}.{" "}
-              <button className="sm" onClick={() => go("cast")}>Choose another voice (Cast)</button>
+              <strong>{c.character}</strong>{tr(": wrong voice on")}{" "}{c.lines}{" "}{tr("line")}{c.lines === 1 ? "" : "s"}.{" "}
+              <button className="sm" onClick={() => go("cast")}>{tr("Choose another voice (Cast)")}</button>
             </Note>
           ))}
-          <ul className="plain stack tight" aria-label="Lines to fix">
+          <ul className="plain stack tight" aria-label={tr("Lines to fix")}>
             {todo.map((t) => (
               <li key={t.index} className="row wrap">
-                <button className="sm" onClick={() => { setFilter("all"); go1(t.index); }} aria-label={`Go to line ${t.lineNumber}`}>Line {t.lineNumber}</button>
+                <button className="sm" onClick={() => { setFilter("all"); go1(t.index); }} aria-label={tr("Go to line {lineNumber}", { lineNumber: t.lineNumber })}>{tr("Line {lineNumber}", { lineNumber: t.lineNumber })}</button>
                 <strong>{t.character}</strong>
                 <span className="badge warn">{verdictInfo(t.verdict).label}</span>
                 <span className="muted small">{t.note ? `"${t.note}". ` : ""}{t.todo}</span>
@@ -307,29 +308,29 @@ export default function Listen() {
             ))}
           </ul>
           <div className="row wrap">
-            <button className="sm" onClick={() => go("perform")}>Go to Perform</button>
+            <button className="sm" onClick={() => go("perform")}>{tr("Go to Perform")}</button>
           </div>
         </div>
       )}
 
       <div className="row wrap">
-        <button onClick={() => void copy()} disabled={sum.heard === 0}>Copy the to-do list</button>
-        <button onClick={() => void save()} disabled={sum.heard === 0}>Save the listening notes</button>
-        {saved && <span className="muted small" role="status">Saved: {saved}</span>}
+        <button onClick={() => void copy()} disabled={sum.heard === 0}>{tr("Copy the to-do list")}</button>
+        <button onClick={() => void save()} disabled={sum.heard === 0}>{tr("Save the listening notes")}</button>
+        {saved && <span className="muted small" role="status">{tr("Saved: {saved}", { saved: saved })}</span>}
       </div>
 
-      <h2>All lines</h2>
-      <ol className="plain stack tight" aria-label="Every line with a take" style={{ maxHeight: 360, overflow: "auto" }}>
+      <h2>{tr("All lines")}</h2>
+      <ol className="plain stack tight" aria-label={tr("Every line with a take")} style={{ maxHeight: 360, overflow: "auto" }}>
         {lines.map((l, i) => {
           if (!takeToHear(l)) return null;
           const h = heard(l);
           const name = characters.find((c) => c.id === l.characterId)?.name ?? "?";
           return (
             <li key={l.id} className="row">
-              <button className={i === at ? "sm primary" : "sm"} onClick={() => { setFilter("all"); go1(i); }} aria-label={`Line ${i + 1}, ${name}`} aria-current={i === at ? "true" : undefined}>{i + 1}</button>
+              <button className={i === at ? "sm primary" : "sm"} onClick={() => { setFilter("all"); go1(i); }} aria-label={tr("Line {n}, {name}", { n: i + 1, name: name })} aria-current={i === at ? "true" : undefined}>{i + 1}</button>
               <strong>{name}</strong>
               <span className="muted small" style={{ flex: 1, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{l.text}</span>
-              <span className={!h ? "badge" : h.verdict === "good" ? "badge ok" : "badge warn"}>{h ? verdictInfo(h.verdict).label : "not heard"}</span>
+              <span className={!h ? "badge" : h.verdict === "good" ? "badge ok" : "badge warn"}>{h ? verdictInfo(h.verdict).label : tr("not heard")}</span>
             </li>
           );
         })}

@@ -1,3 +1,4 @@
+import { t } from "../i18n";
 import { useState } from "react";
 import { engineLabel } from "../engineCaps";
 import { ACCENT_QUALITY_LABEL } from "../presets";
@@ -34,54 +35,54 @@ export default function AccentPanel({ test, base, voices, reviews, hear, onSave,
     setComment("");
   };
   return (
-    <div className="card lit accent-panel" role="region" aria-label={`Listening test: ${test.accent}`}>
-      <div className="row between"><h2>Listening test: {test.accent} ({test.language})</h2><button className="sm ghost" onClick={onClose}>Close</button></div>
-      <p className="muted small">{test.note} Greenroom cannot judge an accent. This label only changes when a person records a review below.</p>
-      {voices.length === 0 ? <Note kind="warn">No voice in your library can be tested for this accent yet. Add one in Voices.</Note> : (
+    <div className="card lit accent-panel" role="region" aria-label={t("Listening test: {accent}", { accent: test.accent })}>
+      <div className="row between"><h2>{t("Listening test: {accent} ({language})", { accent: test.accent, language: test.language })}</h2><button className="sm ghost" onClick={onClose}>{t("Close")}</button></div>
+      <p className="muted small">{t("{note} Greenroom cannot judge an accent. This label only changes when a person records a review below.", { note: test.note })}</p>
+      {voices.length === 0 ? <Note kind="warn">{t("No voice in your library can be tested for this accent yet. Add one in Voices.")}</Note> : (
         <>
-          <label className="small">Voice being tested
+          <label className="small">{t("Voice being tested")}
             <select value={voiceId} onChange={(e) => setVoiceId(e.target.value)}>{voices.map((v) => <option key={v.id} value={v.id}>{v.name} ({engineLabel(v.provider)})</option>)}</select>
           </label>
           <ol className="phrases">
             {test.phrases.map((ph) => (
-              <li key={ph} className="row"><span className="grow">{ph}</span>{voice && <PlayButton label="Play" get={() => hear(voice, ph)} />}</li>
+              <li key={ph} className="row"><span className="grow">{ph}</span>{voice && <PlayButton label={t("Play")} get={() => hear(voice, ph)} />}</li>
             ))}
           </ol>
-          {test.phrasesNeedReview && <Note kind="warn">The wording of these phrases has not been checked by a speaker. If a phrase is wrong, say so in your comment.</Note>}
-          {earned && <p className="small" aria-live="polite"><strong>Label for this voice:</strong> {ACCENT_QUALITY_LABEL[earned.quality]} <span className="muted">({earned.because})</span></p>}
+          {test.phrasesNeedReview && <Note kind="warn">{t("The wording of these phrases has not been checked by a speaker. If a phrase is wrong, say so in your comment.")}</Note>}
+          {earned && <p className="small" aria-live="polite"><strong>{t("Label for this voice:")}</strong> {ACCENT_QUALITY_LABEL[earned.quality]} <span className="muted">({earned.because})</span></p>}
 
           <fieldset className="review-form">
-            <legend>Record what you heard</legend>
+            <legend>{t("Record what you heard")}</legend>
             <div className="row wrap">
-              <label className="small">Your name<input type="text" maxLength={60} value={name} onChange={(e) => setName(e.target.value)} /></label>
-              <label className="small">You are<select value={relation} onChange={(e) => setRelation(e.target.value as Relation)}>{(Object.keys(RELATION) as Relation[]).map((r) => <option key={r} value={r}>{RELATION[r]}</option>)}</select></label>
+              <label className="small">{t("Your name")}<input type="text" maxLength={60} value={name} onChange={(e) => setName(e.target.value)} /></label>
+              <label className="small">{t("You are")}<select value={relation} onChange={(e) => setRelation(e.target.value as Relation)}>{(Object.keys(RELATION) as Relation[]).map((r) => <option key={r} value={r}>{RELATION[r]}</option>)}</select></label>
             </div>
             {CRITERIA.map((c) => (
               <label key={c.id} className="row small criterion">
                 <span className="grow">{c.label}{c.required ? " *" : ""}</span>
                 <select value={ratings[c.id] ?? ""} onChange={(e) => setRatings((r) => ({ ...r, [c.id]: (e.target.value || undefined) as Rating }))} aria-label={c.label}>
-                  <option value="">Choose</option><option value="pass">Yes</option><option value="unsure">Not sure</option><option value="fail">No</option>
+                  <option value="">{t("Choose")}</option><option value="pass">{t("Yes")}</option><option value="unsure">{t("Not sure")}</option><option value="fail">{t("No")}</option>
                 </select>
               </label>
             ))}
-            <label className="small">Overall, does this voice do this accent?
-              <select value={verdict} onChange={(e) => setVerdict(e.target.value as Verdict)}><option value="supported">Yes</option><option value="partly">Partly</option><option value="not_supported">No</option></select>
+            <label className="small">{t("Overall, does this voice do this accent?")}
+              <select value={verdict} onChange={(e) => setVerdict(e.target.value as Verdict)}><option value="supported">{t("Yes")}</option><option value="partly">{t("Partly")}</option><option value="not_supported">{t("No")}</option></select>
             </label>
-            <label className="small">Comment (region, what was off, wording of the phrases)<textarea rows={2} maxLength={600} value={comment} onChange={(e) => setComment(e.target.value)} /></label>
-            <p className="muted small">* required. A review marked supported needs every starred item answered Yes. One native speaker is enough for “native-speaker reviewed”; two community reviewers for “community reviewed”.</p>
-            <button className="primary" disabled={!voice || !name.trim() || !required} onClick={save}>Save my review</button>
+            <label className="small">{t("Comment (region, what was off, wording of the phrases)")}<textarea rows={2} maxLength={600} value={comment} onChange={(e) => setComment(e.target.value)} /></label>
+            <p className="muted small">{t("* required. A review marked supported needs every starred item answered Yes. One native speaker is enough for “native-speaker reviewed”; two community reviewers for “community reviewed”.")}</p>
+            <button className="primary" disabled={!voice || !name.trim() || !required} onClick={save}>{t("Save my review")}</button>
           </fieldset>
         </>
       )}
       {mine.length > 0 && (
-        <details open><summary>Reviews for this accent{voice ? ` on ${voice.name}` : ""} ({mine.length})</summary>
-          <ul className="small">{mine.map((r) => <li key={r.id}>{r.reviewer.name} ({r.reviewer.relation.replace("_", " ")}{r.imported ? ", from a file" : ""}, {r.date.slice(0, 10)}): {r.verdict.replace("_", " ")}{r.comment ? ` · ${r.comment}` : ""}</li>)}</ul>
+        <details open><summary>{t("Reviews for this accent")}{voice ? t(" on {name}", { name: voice.name }) : ""} ({mine.length})</summary>
+          <ul className="small">{mine.map((r) => <li key={r.id}>{r.reviewer.name} ({r.reviewer.relation.replace("_", " ")}{r.imported ? t(", from a file") : ""}, {r.date.slice(0, 10)}): {r.verdict.replace("_", " ")}{r.comment ? ` · ${r.comment}` : ""}</li>)}</ul>
         </details>
       )}
       <div className="row wrap">
-        <button className="sm" onClick={onExport}>Export my reviews</button>
-        <label className="sm ghost file-btn">Import reviews<input type="file" accept="application/json,.json" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) onImport(f); e.target.value = ""; }} /></label>
-        <span className="muted small">Reviews from a file can raise a label to “community reviewed” at most, because Greenroom cannot check who wrote them.</span>
+        <button className="sm" onClick={onExport}>{t("Export my reviews")}</button>
+        <label className="sm ghost file-btn">{t("Import reviews")}<input type="file" accept="application/json,.json" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) onImport(f); e.target.value = ""; }} /></label>
+        <span className="muted small">{t("Reviews from a file can raise a label to “community reviewed” at most, because Greenroom cannot check who wrote them.")}</span>
       </div>
     </div>
   );

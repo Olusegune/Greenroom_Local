@@ -1,3 +1,4 @@
+import { t as tr } from "./i18n";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { INSERT_GROUPS, insertTok, joinTokens, moveTok, removeTok, tagGroup, tokenize, type TagGroup } from "./direct";
 import { Close, Plus } from "./icons";
@@ -48,7 +49,7 @@ export function VisualLine({ text, onChange, disabledNote, label }: { text: stri
       <button
         type="button"
         className={`vgap${open === at ? " on" : ""}${over === at ? " drop" : ""}${at === 0 || at === toks.length ? " edge" : ""}`}
-        aria-label={at === 0 ? "Add a sound at the start" : `Add a sound after ${word}`}
+        aria-label={at === 0 ? tr("Add a sound at the start") : tr("Add a sound after {word}", { word: word })}
         aria-expanded={open === at}
         onClick={() => setOpen(open === at ? null : at)}
         onDragOver={(e) => {
@@ -72,7 +73,7 @@ export function VisualLine({ text, onChange, disabledNote, label }: { text: stri
   return (
     <div className="vline-wrap" ref={wrap}>
       <div className="vline" role="group" aria-label={label}>
-        {toks.length === 0 && <span className="muted small">Nothing to say yet. Switch to “Edit text” to type the words.</span>}
+        {toks.length === 0 && <span className="muted small">{tr("Nothing to say yet. Switch to “Edit text” to type the words.")}</span>}
         {toks.length > 0 && gap(0)}
         {toks.map((t, i) => (
           <span key={i} className="vitem">
@@ -92,10 +93,10 @@ export function VisualLine({ text, onChange, disabledNote, label }: { text: stri
                   setDrag(null);
                   setOver(null);
                 }}
-                title="Drag to move"
+                title={tr("Drag to move")}
               >
                 {t.text}
-                <button type="button" className="vx" aria-label={`Remove ${t.text}`} onClick={() => commit(removeTok(toks, i))}>
+                <button type="button" className="vx" aria-label={tr("Remove {text}", { text: t.text })} onClick={() => commit(removeTok(toks, i))}>
                   <Close size={11} />
                 </button>
               </span>
@@ -105,7 +106,7 @@ export function VisualLine({ text, onChange, disabledNote, label }: { text: stri
         ))}
       </div>
       {open !== null && (
-        <div className="vpicker card" role="dialog" aria-label="Choose a sound">
+        <div className="vpicker card" role="dialog" aria-label={tr("Choose a sound")}>
           {disabledNote && <p className="note warn small">{disabledNote}</p>}
           {INSERT_GROUPS.map((g) => (
             <div key={g.title} className="row wrap" style={{ alignItems: "flex-start" }}>
@@ -114,7 +115,7 @@ export function VisualLine({ text, onChange, disabledNote, label }: { text: stri
               </span>
               <span className="chips" style={{ flex: 1 }}>
                 {g.tags.map((c) => (
-                  <button key={c.tag} type="button" className="chip" aria-pressed="false" title={c.verified ? "Heard and approved" : "Not yet listened to"} onClick={() => pick(c.tag)}>
+                  <button key={c.tag} type="button" className="chip" aria-pressed="false" title={c.verified ? tr("Heard and approved") : tr("Not yet listened to")} onClick={() => pick(c.tag)}>
                     {c.tag}
                     {c.verified ? "" : " ·"}
                   </button>
@@ -129,12 +130,12 @@ export function VisualLine({ text, onChange, disabledNote, label }: { text: stri
               if (custom.trim()) pick(custom);
             }}
           >
-            <input type="text" aria-label="Your own sound or direction" placeholder="Or your own: for example nervous laugh" value={custom} onChange={(e) => setCustom(e.target.value)} style={{ flex: 1 }} />
+            <input type="text" aria-label={tr("Your own sound or direction")} placeholder={tr("Or your own: for example nervous laugh")} value={custom} onChange={(e) => setCustom(e.target.value)} style={{ flex: 1 }} />
             <button className="sm" type="submit" disabled={!custom.trim()}>
-              Add
+              {tr("Add")}
             </button>
           </form>
-          <p className="muted small">A dot means not yet listened to. Press Esc to close.</p>
+          <p className="muted small">{tr("A dot means not yet listened to. Press Esc to close.")}</p>
         </div>
       )}
     </div>

@@ -1,3 +1,4 @@
+import { t } from "../i18n";
 import { useCasting } from "../casting/useCasting";
 import { CharacterFace } from "./AvatarBrowser";
 import { useState } from "react";
@@ -36,41 +37,41 @@ export default function Write() {
   return (
     <section>
       <div>
-        <h1>Script</h1>
-        <p className="lede">Type what is said, in any language. For one voice, just write the words. For a conversation, start each line with the speaker.</p>
-        <div className="chips" aria-label="Ways to write a line">
-          <span className="syntax"><code>ADA: Hello there.</code> a speaker</span>
-          <span className="syntax"><code>ADA (whispering): Keep quiet.</code> a direction</span>
-          <span className="syntax"><code># Title</code> a new scene</span>
+        <h1>{t("Script")}</h1>
+        <p className="lede">{t("Type what is said, in any language. For one voice, just write the words. For a conversation, start each line with the speaker.")}</p>
+        <div className="chips" aria-label={t("Ways to write a line")}>
+          <span className="syntax"><code>ADA: Hello there.</code>{" "}{t("a speaker")}</span>
+          <span className="syntax"><code>ADA (whispering): Keep quiet.</code>{" "}{t("a direction")}</span>
+          <span className="syntax"><code># Title</code>{" "}{t("a new scene")}</span>
         </div>
       </div>
       <div className="row top" style={{ gap: 24 }}>
         <div style={{ flex: 1, minWidth: 0 }} className="stack">
-          <textarea className="script-area" aria-label="Script" spellCheck={false} value={project.script} onChange={(e) => set(e.target.value)} placeholder={"Just type a line, or:\n\n# Scene 1\nADA: Hello there.\nTUNDE (laughing): Hello yourself!"} />
+          <textarea className="script-area" aria-label={t("Script")} spellCheck={false} value={project.script} onChange={(e) => set(e.target.value)} placeholder={t("Just type a line, or:\n\n# Scene 1\nADA: Hello there.\nTUNDE (laughing): Hello yourself!")} />
           <div className="row wrap">
             <button className="sm primary" onClick={() => setImporting(true)}>
-              Import a script…
+              {t("Import a script…")}
             </button>
             <button className="sm" onClick={() => set(SAMPLE_SCRIPT)} disabled={project.script.trim().length > 0}>
-              Insert a sample scene
+              {t("Insert a sample scene")}
             </button>
-            <span className="muted small">Saved automatically.</span>
+            <span className="muted small">{t("Saved automatically.")}</span>
             <span className="spacer" />
             <button className="primary" disabled={!ready} onClick={() => go(voiceless > 0 ? "cast" : "perform")}>
-              {voiceless > 0 ? "Done, choose voices" : "Done, direct the performance"} <ChevronRight size={16} />
+              {voiceless > 0 ? t("Done, choose voices") : t("Done, direct the performance")} <ChevronRight size={16} />
             </button>
           </div>
         </div>
-        <aside className="card stack" style={{ width: 300 }} aria-label="What Greenroom found">
-          <h3>Found in your script</h3>
+        <aside className="card stack" style={{ width: 300 }} aria-label={t("What Greenroom found")}>
+          <h3>{t("Found in your script")}</h3>
           {!ready ? (
-            <Empty title="No lines yet">Type anything. Plain words become one narrator&apos;s lines.</Empty>
+            <Empty title={t("No lines yet")}>{t("Type anything. Plain words become one narrator's lines.")}</Empty>
           ) : (
             <>
               <p className="num">
-                {project.scenes.length} scene{project.scenes.length === 1 ? "" : "s"}, {project.lines.length} line{project.lines.length === 1 ? "" : "s"}
+                {project.scenes.length}{" "}{t("scene")}{project.scenes.length === 1 ? "" : "s"}, {project.lines.length}{" "}{t("line")}{project.lines.length === 1 ? "" : "s"}
               </p>
-              {onlyNarrator && <p className="muted small">No speaker names found, so this is read by one narrator. Start lines with a name and a colon to add characters.</p>}
+              {onlyNarrator && <p className="muted small">{t("No speaker names found, so this is read by one narrator. Start lines with a name and a colon to add characters.")}</p>}
               {cast.map((c) => (
                 <div key={c.id} className="field">
                   <span className="row between">
@@ -78,25 +79,25 @@ export default function Write() {
                       <CharacterFace character={c} voice={library.find((v) => v.id === c.voiceId)} size={34} editable={false} />
                       <span className="speaker">{c.name}</span>
                     </span>
-                    <span className="muted small">{counts.get(c.id)} line{counts.get(c.id) === 1 ? "" : "s"}</span>
+                    <span className="muted small">{counts.get(c.id)}{" "}{t("line")}{counts.get(c.id) === 1 ? "" : "s"}</span>
                   </span>
-                  <select value={library.some((v) => v.id === c.voiceId) ? c.voiceId : ""} onChange={(e) => patch(c.id, e.target.value)} aria-label={`Voice for ${c.name}`}>
-                    <option value="">{library.length ? "Choose a voice…" : "No voices yet"}</option>
+                  <select value={library.some((v) => v.id === c.voiceId) ? c.voiceId : ""} onChange={(e) => patch(c.id, e.target.value)} aria-label={t("Voice for {name}", { name: c.name })}>
+                    <option value="">{library.length ? t("Choose a voice…") : t("No voices yet")}</option>
                     {library.map((v) => (
                       <option key={v.provider + v.id} value={v.id}>
                         {v.name} {voiceLine(v) ? `(${voiceLine(v)})` : ""} · {ENGINES[v.provider].label}
                       </option>
                     ))}
                   </select>
-                  <button type="button" className="sm ghost" onClick={() => setDesignFor(c.id)} aria-label={`Design a voice for ${c.name}`}>Design a voice for {c.name}</button>
+                  <button type="button" className="sm ghost" onClick={() => setDesignFor(c.id)} aria-label={t("Design a voice for {name}", { name: c.name })}>{t("Design a voice for {name}", { name: c.name })}</button>
                   <details>
-                    <summary className="small">Who is {c.name}? (picture and casting)</summary>
+                    <summary className="small">{t("Who is {name}? (picture and casting)", { name: c.name })}</summary>
                     <CharacterLooks name={c.name} about={c.about} look={c.look} onChange={(q) => edit((p) => ({ ...p, characters: p.characters.map((x) => (x.id === c.id ? { ...x, ...("about" in q ? { about: q.about } : {}), ...("look" in q ? { look: q.look } : {}) } : x)) }))} />
                   </details>
                 </div>
               ))}
               {library.length === 0 && (
-                <button onClick={() => go("voices")}>Find a voice first</button>
+                <button onClick={() => go("voices")}>{t("Find a voice first")}</button>
               )}
             </>
           )}

@@ -1,3 +1,4 @@
+import { t as tr } from "../i18n";
 import { useEffect, useRef, useState } from "react";
 import { api } from "../api";
 import { fromBase64 } from "../audio";
@@ -40,7 +41,7 @@ export default function ReVoiceDialog({ line, character, voice, projectId, onClo
       setSource({ url: url.current, b64, seconds, label, samples, rate, warnings: checkRecordingQuality(samples, rate).warnings });
       setResult(null);
       setError("");
-    } catch { setError("Greenroom could not read that audio. Try a WAV or MP3 file, or record again."); }
+    } catch { setError(tr("Greenroom could not read that audio. Try a WAV or MP3 file, or record again.")); }
   };
 
   const start = async () => {
@@ -55,13 +56,13 @@ export default function ReVoiceDialog({ line, character, voice, projectId, onClo
       recorder.current = rec;
       rec.start();
       setRecording(true);
-    } catch { setError("Greenroom could not use the microphone. Allow microphone access, or choose a recording file instead."); }
+    } catch { setError(tr("Greenroom could not use the microphone. Allow microphone access, or choose a recording file instead.")); }
   };
   const stop = () => { recorder.current?.stop(); setRecording(false); };
   const choose = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const f = e.target.files?.[0]; e.target.value = "";
     if (!f) return;
-    if (f.size > 40_000_000) { setError("That file is too large. Use a recording up to about 5 minutes."); return; }
+    if (f.size > 40_000_000) { setError(tr("That file is too large. Use a recording up to about 5 minutes.")); return; }
     await take(await f.arrayBuffer(), f, `file ${f.name.slice(0, 40)}`);
   };
 
@@ -92,14 +93,14 @@ export default function ReVoiceDialog({ line, character, voice, projectId, onClo
   return (
     <div className="scrim" role="presentation">
       <div className="dialog" role="dialog" aria-modal="true" aria-labelledby="rv-t" style={{ maxWidth: 560, width: "92vw" }}>
-        <h2 id="rv-t">Re-voice a recording as {voice.name}</h2>
-        <p className="muted small">Perform {character ? `${character.name}'s` : "the"} line yourself, in your own timing and emotion. Greenroom keeps your performance and changes only the voice. It runs on this computer: the recording is not uploaded.</p>
+        <h2 id="rv-t">{tr("Re-voice a recording as {name}", { name: voice.name })}</h2>
+        <p className="muted small">{tr("Perform")}{" "}{character ? `${character.name}'s` : tr("the")}{" "}{tr("line yourself, in your own timing and emotion. Greenroom keeps your performance and changes only the voice. It runs on this computer: the recording is not uploaded.")}</p>
         <blockquote className="muted small" style={{ margin: "8px 0" }}>{line.text}</blockquote>
-        {ready === false && <Note kind="warn">Voice conversion uses the Chatterbox engine and model, which are not installed yet. <button className="sm" onClick={() => { onClose(); go("models"); }}>Open Model Center</button></Note>}
+        {ready === false && <Note kind="warn">{tr("Voice conversion uses the Chatterbox engine and model, which are not installed yet.")}{" "}<button className="sm" onClick={() => { onClose(); go("models"); }}>{tr("Open Model Center")}</button></Note>}
         <div className="row wrap">
-          {!recording ? <button className="primary" disabled={busy} onClick={() => void start()}>Record</button> : <button className="primary" onClick={stop}>Stop recording</button>}
-          <label className="sm" style={{ cursor: "pointer" }}><button type="button" className="sm" disabled={busy || recording} onClick={(e) => (e.currentTarget.nextElementSibling as HTMLInputElement).click()}>Choose a recording</button><input type="file" accept="audio/*" aria-label="Choose a recording" style={{ display: "none" }} onChange={(e) => void choose(e)} /></label>
-          {recording && <span className="muted small" role="status">Recording… speak the line, then press Stop.</span>}
+          {!recording ? <button className="primary" disabled={busy} onClick={() => void start()}>{tr("Record")}</button> : <button className="primary" onClick={stop}>{tr("Stop recording")}</button>}
+          <label className="sm" style={{ cursor: "pointer" }}><button type="button" className="sm" disabled={busy || recording} onClick={(e) => (e.currentTarget.nextElementSibling as HTMLInputElement).click()}>{tr("Choose a recording")}</button><input type="file" accept="audio/*" aria-label={tr("Choose a recording")} style={{ display: "none" }} onChange={(e) => void choose(e)} /></label>
+          {recording && <span className="muted small" role="status">{tr("Recording… speak the line, then press Stop.")}</span>}
         </div>
         {source && (
           <div className="card stack lit">
@@ -107,30 +108,30 @@ export default function ReVoiceDialog({ line, character, voice, projectId, onClo
             {source.warnings.map((w) => (
               <p key={w} className="warn small" role="status">{w}</p>
             ))}
-            <button className="primary" disabled={busy || ready === false} onClick={() => void convert()}>{busy ? "Re-voicing… (about a minute on most PCs)" : `Re-voice as ${voice.name}`}</button>
+            <button className="primary" disabled={busy || ready === false} onClick={() => void convert()}>{busy ? tr("Re-voicing… (about a minute on most PCs)") : tr("Re-voice as {name}", { name: voice.name })}</button>
           </div>
         )}
         {result && (
-          <div className="card stack lit" aria-label="Your recording and the result">
-            <strong>Your recording and the result</strong>
+          <div className="card stack lit" aria-label={tr("Your recording and the result")}>
+            <strong>{tr("Your recording and the result")}</strong>
             <div className="row wrap">
-              <span className="small muted">Yours</span>
+              <span className="small muted">{tr("Yours")}</span>
               <audio controls src={source?.url} />
-              <span className="small muted">As {voice.name}</span>
+              <span className="small muted">{tr("As {name}", { name: voice.name })}</span>
               <audio controls src={result.url} />
             </div>
             <p className="small">
-              Length {result.report.sourceSeconds.toFixed(2)} s to {result.report.resultSeconds.toFixed(2)} s ({result.report.driftPercent > 0 ? "+" : ""}{result.report.driftPercent}%). Pauses {result.report.pausesSource} to {result.report.pausesResult}.
-              {result.report.pitchSource && result.report.pitchResult ? ` Pitch about ${result.report.pitchSource} Hz to ${result.report.pitchResult} Hz.` : ""} Phrase timings are saved with the take for lip-sync.
+              {tr("Length")}{" "}{result.report.sourceSeconds.toFixed(2)}{" "}{tr("s to")}{" "}{result.report.resultSeconds.toFixed(2)} s ({result.report.driftPercent > 0 ? "+" : ""}{result.report.driftPercent}{tr("%). Pauses")}{" "}{result.report.pausesSource}{" "}{tr("to")}{" "}{result.report.pausesResult}.
+              {result.report.pitchSource && result.report.pitchResult ? tr(" Pitch about {pitchSource} Hz to {pitchResult} Hz.", { pitchSource: result.report.pitchSource, pitchResult: result.report.pitchResult }) : ""}{" "}{tr("Phrase timings are saved with the take for lip-sync.")}
             </p>
             {result.report.flags.map((f) => (
               <p key={f} className="warn small">{f}</p>
             ))}
-            {result.report.flags.length === 0 && <p className="muted small">Nothing unusual in the measurements. Listening is the real test.</p>}
+            {result.report.flags.length === 0 && <p className="muted small">{tr("Nothing unusual in the measurements. Listening is the real test.")}</p>}
           </div>
         )}
         {error && <p role="alert" className="error small">{error}</p>}
-        <div className="row"><button onClick={onClose} disabled={busy}>Close</button></div>
+        <div className="row"><button onClick={onClose} disabled={busy}>{tr("Close")}</button></div>
       </div>
     </div>
   );

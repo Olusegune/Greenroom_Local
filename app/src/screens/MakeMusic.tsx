@@ -1,3 +1,4 @@
+import { t } from "../i18n";
 import { useState } from "react";
 import { api, type MadeMusic, type MusicReq } from "../api";
 import { useApp } from "../ctx";
@@ -5,9 +6,9 @@ import { remember, takeUrl } from "../media";
 import { Note, PlayButton, useBusy } from "../ui";
 
 const VERSIONS: { id: string; label: string }[] = [
-  { id: "V6", label: "Suno V6 (best quality)" },
-  { id: "V6_MINI", label: "Suno V6 Mini (faster)" },
-  { id: "V6_WILD", label: "Suno V6 Wild (more adventurous)" },
+  { id: "V6", label: t("Suno V6 (best quality)") },
+  { id: "V6_MINI", label: t("Suno V6 Mini (faster)") },
+  { id: "V6_WILD", label: t("Suno V6 Wild (more adventurous)") },
 ];
 
 export interface Made extends MadeMusic {
@@ -37,7 +38,7 @@ export default function MakeMusic({ onUse }: { onUse: (m: Made) => void }) {
   const make = async () => {
     const price = priceLines([{ kind: "music" }]);
     const ok = await confirmSpend({
-      title: "Make music with Suno?",
+      title: t("Make music with Suno?"),
       lines: [`"${title.trim()}": ${style.trim().slice(0, 80)}`, `${VERSIONS.find((v) => v.id === version)?.label ?? version}, ${instrumental ? "no vocals" : "with vocals"}${seconds ? `, about ${seconds} seconds` : ""}`, "Usually returns two tracks and takes a few minutes. Uses Kie credits.", ...price.lines],
       warn: price.warn,
     });
@@ -64,24 +65,24 @@ export default function MakeMusic({ onUse }: { onUse: (m: Made) => void }) {
   return (
     <details className="card stack">
       <summary>
-        <strong>Make music with Suno</strong> <span className="muted small">through Kie, costs credits</span>
+        <strong>{t("Make music with Suno")}</strong> <span className="muted small">{t("through Kie, costs credits")}</span>
       </summary>
-      <p className="muted small">Describe the music and Suno writes it. You hear every track before choosing which goes on the timeline. Music made this way is not cleared for you: its terms depend on your Kie and Suno plans, so Greenroom saves how it was made in the production report.</p>
+      <p className="muted small">{t("Describe the music and Suno writes it. You hear every track before choosing which goes on the timeline. Music made this way is not cleared for you: its terms depend on your Kie and Suno plans, so Greenroom saves how it was made in the production report.")}</p>
       {!keys.kie && (
         <Note kind="warn">
-          Add your Kie key in Settings first.{" "}
+          {t("Add your Kie key in Settings first.")}{" "}
           <button className="sm" onClick={() => go("settings")}>
-            Open Settings
+            {t("Open Settings")}
           </button>
         </Note>
       )}
       <div className="row wrap">
         <label className="field" style={{ flex: 1, minWidth: 200 }}>
-          Title (up to 80 characters)
-          <input type="text" maxLength={80} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Night market theme" />
+          {t("Title (up to 80 characters)")}
+          <input type="text" maxLength={80} value={title} onChange={(e) => setTitle(e.target.value)} placeholder={t("Night market theme")} />
         </label>
         <label className="field">
-          Version
+          {t("Version")}
           <select value={version} onChange={(e) => setVersion(e.target.value)}>
             {VERSIONS.map((v) => (
               <option key={v.id} value={v.id}>
@@ -91,52 +92,52 @@ export default function MakeMusic({ onUse }: { onUse: (m: Made) => void }) {
           </select>
         </label>
         <label className="field">
-          Length (seconds, 0 lets Suno decide)
+          {t("Length (seconds, 0 lets Suno decide)")}
           <input type="number" min={0} max={360} step={5} value={seconds} style={{ width: 110 }} onChange={(e) => setSeconds(Math.max(0, Math.min(360, Number(e.target.value) || 0)))} />
         </label>
       </div>
       <label className="field">
-        Style (up to 1000 characters)
-        <textarea rows={2} maxLength={1000} value={style} onChange={(e) => setStyle(e.target.value)} placeholder="Warm afrobeat, light percussion, slow build, tense but hopeful, suitable under dialogue" />
+        {t("Style (up to 1000 characters)")}
+        <textarea rows={2} maxLength={1000} value={style} onChange={(e) => setStyle(e.target.value)} placeholder={t("Warm afrobeat, light percussion, slow build, tense but hopeful, suitable under dialogue")} />
       </label>
       <div className="row wrap">
         <label className="row">
-          <input type="checkbox" checked={instrumental} onChange={(e) => setInstrumental(e.target.checked)} /> No vocals (best under dialogue)
+          <input type="checkbox" checked={instrumental} onChange={(e) => setInstrumental(e.target.checked)} />{" "}{t("No vocals (best under dialogue)")}
         </label>
         {!instrumental && (
           <label className="field">
-            Singer
+            {t("Singer")}
             <select value={gender} onChange={(e) => setGender(e.target.value)}>
-              <option value="">Any</option>
-              <option value="f">Female</option>
-              <option value="m">Male</option>
+              <option value="">{t("Any")}</option>
+              <option value="f">{t("Female")}</option>
+              <option value="m">{t("Male")}</option>
             </select>
           </label>
         )}
         <label className="field" style={{ flex: 1, minWidth: 200 }}>
-          Avoid (optional)
-          <input type="text" maxLength={200} value={avoid} onChange={(e) => setAvoid(e.target.value)} placeholder="heavy drums, distorted guitar" />
+          {t("Avoid (optional)")}
+          <input type="text" maxLength={200} value={avoid} onChange={(e) => setAvoid(e.target.value)} placeholder={t("heavy drums, distorted guitar")} />
         </label>
       </div>
       {!instrumental && (
         <label className="field">
-          Lyrics (optional, up to 5000 characters)
+          {t("Lyrics (optional, up to 5000 characters)")}
           <textarea rows={3} maxLength={5000} value={lyrics} onChange={(e) => setLyrics(e.target.value)} />
         </label>
       )}
       <div className="row">
         <button className="primary" disabled={!ready || busy || !keys.kie} onClick={() => void make()}>
-          {busy ? "Making music, this takes a few minutes…" : "Make music"}
+          {busy ? t("Making music, this takes a few minutes…") : t("Make music")}
         </button>
       </div>
       {made.map((m) => (
         <div key={m.id} className="row wrap lit" style={{ borderTop: "1px solid var(--line)", paddingTop: 8 }}>
-          <PlayButton label="Hear it" get={() => takeUrl(project.id, m.id)} />
+          <PlayButton label={t("Hear it")} get={() => takeUrl(project.id, m.id)} />
           <span style={{ flex: 1, minWidth: 160 }}>
             {m.name} <span className="muted small">{m.real.toFixed(1)} s</span>
           </span>
           <button className="sm primary" onClick={() => onUse(m)}>
-            Put on the timeline
+            {t("Put on the timeline")}
           </button>
         </div>
       ))}

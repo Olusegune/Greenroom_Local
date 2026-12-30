@@ -1,3 +1,4 @@
+import { t as tr } from "../i18n";
 import { useMemo, useState } from "react";
 import type { LocalRuntimeStatus } from "../api";
 import { useApp } from "../ctx";
@@ -26,7 +27,7 @@ export default function LocalEngineSetup({ engine, runtime, onChanged }: { engin
 
   const start = async () => {
     if (!plan.steps.length) return;
-    const ok = await confirmSpend({ title: `Set up ${t.name} on this PC?`, lines: [...plan.steps.map((s) => `${s.label}: ${s.why}`), t.warn, "Nothing is sent about you, and no credits are used."], download: true });
+    const ok = await confirmSpend({ title: tr("Set up {name} on this PC?", { name: t.name }), lines: [...plan.steps.map((s) => `${s.label}: ${s.why}`), t.warn, "Nothing is sent about you, and no credits are used."], download: true });
     if (!ok) return;
     setSteps(plan.steps); setRunning(true);
     const r = await runSetup(plan.steps, (s) => execStep(s, { catalog: [], saveLibrary }), setResults);
@@ -40,7 +41,7 @@ export default function LocalEngineSetup({ engine, runtime, onChanged }: { engin
     <div className="stack">
       {plan.steps.length === 0
         ? <p className="small">{t.ready}</p>
-        : <div className="row wrap"><button className="primary" disabled={running} onClick={() => void start()}>{running ? "Setting up…" : t.button}</button></div>}
+        : <div className="row wrap"><button className="primary" disabled={running} onClick={() => void start()}>{running ? tr("Setting up…") : t.button}</button></div>}
       {(running || finished) && (
         <ul className="stack small" aria-live="polite">{steps.map((s) => { const r = results.find((x) => x.id === s.id); const st = r?.status ?? "waiting"; return <li key={s.id}><span aria-hidden="true">{mark[st]}</span> <strong>{s.label}</strong> <span className="muted">{st}</span>{r?.error && <><br /><span className="muted">{r.error}</span></>}</li>; })}</ul>
       )}

@@ -1,3 +1,4 @@
+import { t } from "../i18n";
 import { useEffect, useState } from "react";
 import { api, type ChatterboxRuntimeStatus } from "../api";
 import { useApp } from "../ctx";
@@ -40,7 +41,7 @@ export default function WazobiaSetup({ installed, percent, onState }: { installe
   const go = async () => {
     setError("");
     if (step === "terms") { open(WAZOBIA_PAGE); setTermsOpened(true); return; }
-    const ok = await confirmSpend({ title: "Install WazobiaVoice?", lines: [`Downloads about ${WAZOBIA_DOWNLOAD_GB} GB from Hugging Face using your token. Every file is checked before use.`, ...(engine?.installed ? [] : ["First installs the local voice engine (several GB, a few minutes)."]), "Runs on this PC. Nothing you write is sent anywhere.", "Licence: Axiveri Research License. Not for commercial use without a licence from Axiveri."], download: true });
+    const ok = await confirmSpend({ title: t("Install WazobiaVoice?"), lines: [`Downloads about ${WAZOBIA_DOWNLOAD_GB} GB from Hugging Face using your token. Every file is checked before use.`, ...(engine?.installed ? [] : ["First installs the local voice engine (several GB, a few minutes)."]), "Runs on this PC. Nothing you write is sent anywhere.", "Licence: Axiveri Research License. Not for commercial use without a licence from Axiveri."], download: true });
     if (!ok) return;
     if (!engine?.installed && !(await installEngine())) return;
     await download();
@@ -54,27 +55,27 @@ export default function WazobiaSetup({ installed, percent, onState }: { installe
 
   if (installed && (engine?.installed ?? false)) return (
     <div className="stack wazobia">
-      <div className="row wrap"><label className="small muted" htmlFor="wz-lang">Language</label>
+      <div className="row wrap"><label className="small muted" htmlFor="wz-lang">{t("Language")}</label>
         <select id="wz-lang" value={lang} onChange={(e) => setLang(e.target.value as WazobiaLanguage)}>{WAZOBIA_LANGUAGES.map((l) => <option key={l.code} value={l.code}>{l.label}</option>)}</select></div>
-      <div className="chips">{voices.map((v) => <button className="chip" key={v} onClick={() => addVoice(v)} title="Add to My library">+ {v.replace("_", " ")}</button>)}</div>
-      <p className="muted small">Pick a language, then add voices to your library. Try them in Voices, My library.</p>
+      <div className="chips">{voices.map((v) => <button className="chip" key={v} onClick={() => addVoice(v)} title={t("Add to My library")}>+ {v.replace("_", " ")}</button>)}</div>
+      <p className="muted small">{t("Pick a language, then add voices to your library. Try them in Voices, My library.")}</p>
     </div>
   );
   const rows = STEPS.map((id) => ({ id, done: id === "token" ? keys.huggingface : id === "terms" ? termsOpened || installed : id === "engine" ? (engine?.installed ?? false) : installed }));
   return (
     <div className="stack wazobia">
-      <div className="wz-steps" role="list" aria-label="WazobiaVoice setup steps">
+      <div className="wz-steps" role="list" aria-label={t("WazobiaVoice setup steps")}>
         {rows.map((r, i) => <div role="listitem" key={r.id} className={"wz-step " + (r.done ? "done" : r.id === step ? "now" : "")} aria-current={r.id === step ? "step" : undefined}><b aria-hidden="true">{r.done ? "✓" : i + 1}</b>{STEP_LABEL[r.id].title}</div>)}
       </div>
-      {step === "token" && <div className="row wrap"><input type="password" aria-label="Hugging Face read token" placeholder="Paste a read token (hf_…)" value={token} onChange={(e) => setToken(e.target.value)} autoComplete="off" /><button className="primary" disabled={!token.trim()} onClick={() => void saveToken()}>Save token</button><button className="sm" onClick={() => open(TOKEN_PAGE)}>Create a token ↗</button></div>}
+      {step === "token" && <div className="row wrap"><input type="password" aria-label={t("Hugging Face read token")} placeholder={t("Paste a read token (hf_…)")} value={token} onChange={(e) => setToken(e.target.value)} autoComplete="off" /><button className="primary" disabled={!token.trim()} onClick={() => void saveToken()}>{t("Save token")}</button><button className="sm" onClick={() => open(TOKEN_PAGE)}>{t("Create a token ↗")}</button></div>}
       {step !== "token" && <div className="row wrap">
-        {busy === "model" ? <div className="download-progress" role="progressbar" aria-valuenow={percent} aria-valuemin={0} aria-valuemax={100}><span style={{ width: `${percent}%` }} /><small>{percent}% file</small></div> :
-          <button className="primary" disabled={busy !== null} onClick={() => void go()}>{busy === "engine" ? "Installing engine…" : step === "terms" ? "Open model page" : "Install WazobiaVoice"}</button>}
-        {step === "terms" && <button onClick={() => setTermsOpened(true)}>I already accepted</button>}
-        <button className="sm" onClick={() => open(WAZOBIA_PAGE)}>Model page ↗</button>
+        {busy === "model" ? <div className="download-progress" role="progressbar" aria-valuenow={percent} aria-valuemin={0} aria-valuemax={100}><span style={{ width: `${percent}%` }} /><small>{t("{percent}% file", { percent: percent })}</small></div> :
+          <button className="primary" disabled={busy !== null} onClick={() => void go()}>{busy === "engine" ? t("Installing engine…") : step === "terms" ? t("Open model page") : t("Install WazobiaVoice")}</button>}
+        {step === "terms" && <button onClick={() => setTermsOpened(true)}>{t("I already accepted")}</button>}
+        <button className="sm" onClick={() => open(WAZOBIA_PAGE)}>{t("Model page ↗")}</button>
       </div>}
       {error && <p role="alert" className="error small">{error}</p>}
-      {error && <SetupCheck engine="wazobia" label="Find out why it failed" />}
+      {error && <SetupCheck engine="wazobia" label={t("Find out why it failed")} />}
     </div>
   );
 }

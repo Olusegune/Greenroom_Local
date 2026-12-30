@@ -1,3 +1,4 @@
+import { t as tr } from "../i18n";
 import { useState } from "react";
 import { api } from "../api";
 import { useApp } from "../ctx";
@@ -19,7 +20,7 @@ export default function ConsistencyCheck({ character }: { character: Character }
     try {
       let st = await api.speakerStatus();
       if (!st.ready) {
-        const ok = await confirmSpend({ title: "Install the speaker-similarity tool?", lines: ["A small download (about 100 MB, from PyPI) that runs on this PC.", "It only measures how alike voices are. Nothing is sent about you, and no credits are used."], download: true });
+        const ok = await confirmSpend({ title: tr("Install the speaker-similarity tool?"), lines: ["A small download (about 100 MB, from PyPI) that runs on this PC.", "It only measures how alike voices are. Nothing is sent about you, and no credits are used."], download: true });
         if (!ok) return;
         st = await api.speakerInstall();
         if (!st.ready) { toast(st.detail, true); return; }
@@ -33,13 +34,13 @@ export default function ConsistencyCheck({ character }: { character: Character }
   return (
     <div className="stack consistency">
       <div className="row wrap">
-        <button className="sm" disabled={busy || takes.length < 2} onClick={() => void run()}>{busy ? "Measuring…" : "Check that these takes sound like one voice"}</button>
-        {takes.length < 2 && <span className="small muted">Needs two or more takes of this character.</span>}
+        <button className="sm" disabled={busy || takes.length < 2} onClick={() => void run()}>{busy ? tr("Measuring…") : tr("Check that these takes sound like one voice")}</button>
+        {takes.length < 2 && <span className="small muted">{tr("Needs two or more takes of this character.")}</span>}
       </div>
       {report && (
         <div className="stack small" aria-live="polite">
           <p>{report.note}</p>
-          {report.takes.length > 0 && <ul className="stack">{report.takes.map((t) => <li key={t.takeId}><strong>{WORD[t.verdict]}</strong> <span className="muted">similarity {t.similarity.toFixed(2)}</span></li>)}</ul>}
+          {report.takes.length > 0 && <ul className="stack">{report.takes.map((t) => <li key={t.takeId}><strong>{WORD[t.verdict]}</strong> <span className="muted">{tr("similarity {n}", { n: t.similarity.toFixed(2) })}</span></li>)}</ul>}
         </div>
       )}
     </div>

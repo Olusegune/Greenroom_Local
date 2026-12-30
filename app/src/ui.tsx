@@ -1,3 +1,4 @@
+import { t } from "./i18n";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Alert, Check, Info, Pause, Play, Stop } from "./icons";
 import { pausePlayback, playToggle, playUrl, resumePlayback, stopPlayback } from "./media";
@@ -54,7 +55,7 @@ export function PlayButton({ get, label = "Play", disabled, round }: { get: () =
   const action = state === "playing" ? `Pause ${label}` : state === "paused" ? `Resume ${label}` : label;
   const icon = state === "loading" ? null : state === "playing" ? <Pause size={14} /> : <Play size={14} />;
   const stop = state === "paused" && (
-    <button className={round ? "play-stop" : "sm ghost"} onClick={() => stopPlayback()} aria-label={`Stop ${label}`} title="Stop">
+    <button className={round ? "play-stop" : "sm ghost"} onClick={() => stopPlayback()} aria-label={t("Stop {label}", { label: label })} title={t("Stop")}>
       <Stop size={12} />
     </button>
   );
@@ -71,7 +72,7 @@ export function PlayButton({ get, label = "Play", disabled, round }: { get: () =
     <>
       <button className="sm" onClick={click} disabled={disabled || state === "loading"} aria-label={action}>
         {icon}
-        {state === "loading" ? "…" : state === "playing" ? "Pause" : state === "paused" ? "Resume" : label}
+        {state === "loading" ? "…" : state === "playing" ? t("Pause") : state === "paused" ? t("Resume") : label}
       </button>
       {stop}
     </>

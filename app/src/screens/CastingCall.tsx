@@ -1,3 +1,4 @@
+import { t } from "../i18n";
 import { VoiceFace, VoiceMark } from "../voiceMark";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { api, toUrl } from "../api";
@@ -36,7 +37,7 @@ export default function CastingCall({ onDesign }: { onDesign: (description: stri
     } catch (e) { toast((e as Error).message, true); } finally { setBusy(""); }
   };
   const add = async (r: PiperRole) => {
-    const ok = await confirmSpend({ title: `Add ${r.name} (${r.accent})?`, lines: [`Downloads about ${r.mb} MB, then it works offline.`, "If needed, Greenroom installs the small Piper speech engine first.", "Check the voice's licence before commercial use."], download: true });
+    const ok = await confirmSpend({ title: t("Add {name} ({accent})?", { name: r.name, accent: r.accent }), lines: [`Downloads about ${r.mb} MB, then it works offline.`, "If needed, Greenroom installs the small Piper speech engine first.", "Check the voice's licence before commercial use."], download: true });
     if (!ok) return;
     setBusy(r.key);
     try {
@@ -51,7 +52,7 @@ export default function CastingCall({ onDesign }: { onDesign: (description: stri
     const roles = pk.keys.map((k) => ALL_PIPER_ROLES.find((r) => r.key === k)).filter((r): r is PiperRole => !!r);
     const files = new Set(roles.map((r) => baseKey(r.key)));
     const mb = roles.filter((r, i) => roles.findIndex((x) => baseKey(x.key) === baseKey(r.key)) === i).reduce((n, r) => n + r.mb, 0);
-    const ok = await confirmSpend({ title: `Add the ${pk.name} pack?`, lines: [`${roles.length} voices, about ${mb} MB in ${files.size} downloads. They work offline afterwards.`, "If needed, Greenroom installs the small Piper speech engine first.", roles.some((r) => r.key.includes("l2arctic")) ? "These accent voices are for non-commercial use only (CC BY-NC 4.0)." : "Check each voice's licence before commercial use."], download: true });
+    const ok = await confirmSpend({ title: t("Add the {name} pack?", { name: pk.name }), lines: [`${roles.length} voices, about ${mb} MB in ${files.size} downloads. They work offline afterwards.`, "If needed, Greenroom installs the small Piper speech engine first.", roles.some((r) => r.key.includes("l2arctic")) ? "These accent voices are for non-commercial use only (CC BY-NC 4.0)." : "Check each voice's licence before commercial use."], download: true });
     if (!ok) return;
     setBusy(`pack:${pk.id}`);
     try {
@@ -77,41 +78,41 @@ export default function CastingCall({ onDesign }: { onDesign: (description: stri
 
   return (
     <div className="stack casting">
-      <div><span className="eyebrow">CASTING CALL</span><h2>Voices by accent, ready to add</h2><p className="muted">Hear a voice, press Add, and it is in your library for any character. Local voices are free and work offline. Accents come from each voice's region; judge how convincing they are by ear.</p></div>
+      <div><span className="eyebrow">{t("CASTING CALL")}</span><h2>{t("Voices by accent, ready to add")}</h2><p className="muted">{t("Hear a voice, press Add, and it is in your library for any character. Local voices are free and work offline. Accents come from each voice's region; judge how convincing they are by ear.")}</p></div>
 
       <div className="stack">
-        <div><h3>ONE-PRESS PACKS</h3><p className="muted small">Free, offline, no account. One confirmation installs the engine if needed, downloads the voices and puts them in your library.</p></div>
+        <div><h3>{t("ONE-PRESS PACKS")}</h3><p className="muted small">{t("Free, offline, no account. One confirmation installs the engine if needed, downloads the voices and puts them in your library.")}</p></div>
         <div className="shelf-grid">{VOICE_PACKS.map((pk) => <article className="shelf-voice" key={pk.id}>
           <VoiceMark id={pk.id} provider="piper" size={54} />
-          <div className="shelf-info"><strong>{pk.name}</strong><span>{pk.keys.length} voices</span><small>{pk.blurb}</small></div>
-          <div className="shelf-actions"><button className="primary sm" disabled={busy === `pack:${pk.id}` || packDone(pk)} onClick={() => void addPack(pk)}>{packDone(pk) ? "In library" : busy === `pack:${pk.id}` ? "Adding…" : "Add pack"}</button></div>
+          <div className="shelf-info"><strong>{pk.name}</strong><span>{t("{n} voices", { n: pk.keys.length })}</span><small>{pk.blurb}</small></div>
+          <div className="shelf-actions"><button className="primary sm" disabled={busy === `pack:${pk.id}` || packDone(pk)} onClick={() => void addPack(pk)}>{packDone(pk) ? t("In library") : busy === `pack:${pk.id}` ? t("Adding…") : t("Add pack")}</button></div>
         </article>)}</div>
       </div>
 
-      <div className="chips" role="group" aria-label="Accent filter">{accents.map((a) => <button key={a} className="chip" aria-pressed={accent === a} onClick={() => setAccent(a)}>{a}</button>)}</div>
+      <div className="chips" role="group" aria-label={t("Accent filter")}>{accents.map((a) => <button key={a} className="chip" aria-pressed={accent === a} onClick={() => setAccent(a)}>{a}</button>)}</div>
       <div className="shelf-grid">{shown.map((r) => <article className="shelf-voice" key={r.key}>
         <VoiceFace voice={{ id: r.key, provider: "piper", gender: documentedGender(r.key), accent: r.accent, language: r.language }} size={54} />
-        <div className="shelf-info"><strong>{r.name}</strong><span>{r.accent} · {r.language}</span><small>{r.use} · {r.mb} MB</small></div>
+        <div className="shelf-info"><strong>{r.name}</strong><span>{r.accent} · {r.language}</span><small>{t("{use} · {mb} MB", { use: r.use, mb: r.mb })}</small></div>
         <div className="shelf-actions">
-          <button className="sm" disabled={busy === r.key} onClick={() => void preview(r)} aria-label={`${playing === r.key ? "Pause" : paused === r.key ? "Resume" : "Hear"} ${r.name}`}>{playing === r.key ? "Pause" : paused === r.key ? "Resume" : "Hear"}</button>
-          <button className="primary sm" disabled={busy === r.key || have(r.key)} onClick={() => void add(r)}>{have(r.key) ? "In library" : busy === r.key ? "Adding…" : "Add"}</button>
+          <button className="sm" disabled={busy === r.key} onClick={() => void preview(r)} aria-label={`${playing === r.key ? "Pause" : paused === r.key ? "Resume" : "Hear"} ${r.name}`}>{playing === r.key ? t("Pause") : paused === r.key ? t("Resume") : t("Hear")}</button>
+          <button className="primary sm" disabled={busy === r.key || have(r.key)} onClick={() => void add(r)}>{have(r.key) ? t("In library") : busy === r.key ? t("Adding…") : t("Add")}</button>
         </div>
       </article>)}</div>
 
       <div className="card stack">
-        <div><h3>NIGERIAN LANGUAGES · WAZOBIAVOICE</h3><p className="muted small">Nigerian English, Yoruba, Hausa and Igbo, {WAZOBIA_ROLES.length / 4} voices each. Research licence: not for commercial use.</p></div>
+        <div><h3>{t("NIGERIAN LANGUAGES · WAZOBIAVOICE")}</h3><p className="muted small">{t("Nigerian English, Yoruba, Hausa and Igbo,")}{" "}{WAZOBIA_ROLES.length / 4}{" "}{t("voices each. Research licence: not for commercial use.")}</p></div>
         {wazobiaReady ? <>
-          <div className="row wrap"><label className="small muted" htmlFor="cc-lang">Language</label><select id="cc-lang" value={wLang} onChange={(e) => setWLang(e.target.value as typeof wLang)}><option value="en">Nigerian English</option><option value="yo">Yoruba</option><option value="ha">Hausa</option><option value="ig">Igbo</option></select></div>
+          <div className="row wrap"><label className="small muted" htmlFor="cc-lang">{t("Language")}</label><select id="cc-lang" value={wLang} onChange={(e) => setWLang(e.target.value as typeof wLang)}><option value="en">{t("Nigerian English")}</option><option value="yo">{t("Yoruba")}</option><option value="ha">{t("Hausa")}</option><option value="ig">{t("Igbo")}</option></select></div>
           <div className="chips">{wazobia?.map((v) => <button className="chip" key={v} onClick={() => addWazobia(v)}>+ {v.replace("_", " ")}</button>)}</div>
-        </> : <div className="row wrap"><button className="primary" onClick={() => go("models")}>Set up WazobiaVoice</button><span className="muted small">A free Hugging Face account and about 3.2 GB.</span></div>}
+        </> : <div className="row wrap"><button className="primary" onClick={() => go("models")}>{t("Set up WazobiaVoice")}</button><span className="muted small">{t("A free Hugging Face account and about 3.2 GB.")}</span></div>}
       </div>
 
       <div className="stack">
-        <div><h3>DESIGN RECIPES · ELEVENLABS (PAID)</h3><p className="muted small">Ready-written descriptions for characters the local voices cannot cover. Opening one fills Design a voice. Nothing is spent until you press generate.</p></div>
+        <div><h3>{t("DESIGN RECIPES · ELEVENLABS (PAID)")}</h3><p className="muted small">{t("Ready-written descriptions for characters the local voices cannot cover. Opening one fills Design a voice. Nothing is spent until you press generate.")}</p></div>
         <div className="shelf-grid">{DESIGN_RECIPES.map((r) => <article className="shelf-voice" key={r.id}>
           <VoiceMark id={r.id} provider="elevenlabs" size={54} />
           <div className="shelf-info"><strong>{r.name}</strong><span>{r.accent}</span><small>{r.description.slice(0, 70)}…</small></div>
-          <div className="shelf-actions"><button className="sm" onClick={() => onDesign(r.description, r.line)}>Open in Design</button></div>
+          <div className="shelf-actions"><button className="sm" onClick={() => onDesign(r.description, r.line)}>{t("Open in Design")}</button></div>
         </article>)}</div>
       </div>
     </div>

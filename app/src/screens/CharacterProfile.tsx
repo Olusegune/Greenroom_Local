@@ -1,3 +1,4 @@
+import { t as tr } from "../i18n";
 import { useState } from "react";
 import { ACTING_PRESETS } from "../acting";
 import { CAPS, engineLabel, suggestEngines } from "../engineCaps";
@@ -58,117 +59,117 @@ export function CharacterProfile({ character, voice, save }: { character: Charac
 
   return (
     <details className="finetune char-profile">
-      <summary>Character profile{filled ? ` · ${filled} set` : ""}</summary>
+      <summary>{tr("Character profile")}{filled ? tr(" · {filled} set", { filled: filled }) : ""}</summary>
       <div className="stack">
-        <p className="muted small">What stays true about {character.name} across lines, episodes and projects. It is saved with a saved cast. It records what you approved and gives starting points; another engine can still sound like a different person.</p>
+        <p className="muted small">{tr("What stays true about {name} across lines, episodes and projects. It is saved with a saved cast. It records what you approved and gives starting points; another engine can still sound like a different person.", { name: character.name })}</p>
         {warn && <p className="dir-reach warn small" role="alert">{warn}</p>}
         <div className="row wrap">
           <label className="field" style={{ flex: 1, minWidth: 200 }}>
-            Timbre
-            <input type="text" value={dna.timbre} maxLength={200} placeholder="gravelly, warm, slightly nasal" onChange={(e) => set({ timbre: e.target.value })} />
+            {tr("Timbre")}
+            <input type="text" value={dna.timbre} maxLength={200} placeholder={tr("gravelly, warm, slightly nasal")} onChange={(e) => set({ timbre: e.target.value })} />
           </label>
           <label className="field" style={{ flex: 1, minWidth: 160 }}>
-            Accent
-            <input type="text" value={dna.accent} maxLength={80} placeholder="Educated British" onChange={(e) => set({ accent: e.target.value })} />
+            {tr("Accent")}
+            <input type="text" value={dna.accent} maxLength={80} placeholder={tr("Educated British")} onChange={(e) => set({ accent: e.target.value })} />
           </label>
         </div>
         <label className="field">
-          Performance tendencies
-          <input type="text" value={dna.tendencies} maxLength={400} placeholder="speaks quietly, trails off, never rushes" onChange={(e) => set({ tendencies: e.target.value })} />
+          {tr("Performance tendencies")}
+          <input type="text" value={dna.tendencies} maxLength={400} placeholder={tr("speaks quietly, trails off, never rushes")} onChange={(e) => set({ tendencies: e.target.value })} />
         </label>
         <label className="field">
-          Emotional range
-          <input type="text" value={dna.range} maxLength={300} placeholder="guarded; rarely shouts; softens around children" onChange={(e) => set({ range: e.target.value })} />
+          {tr("Emotional range")}
+          <input type="text" value={dna.range} maxLength={300} placeholder={tr("guarded; rarely shouts; softens around children")} onChange={(e) => set({ range: e.target.value })} />
         </label>
-        <span className="eyebrow">Acting presets that suit them</span>
-        <div className="chips" role="group" aria-label="Preferred acting presets">
+        <span className="eyebrow">{tr("Acting presets that suit them")}</span>
+        <div className="chips" role="group" aria-label={tr("Preferred acting presets")}>
           {ACTING_PRESETS.map((p) => (
             <button key={p.id} className="chip" aria-pressed={dna.presets.includes(p.id)} title={p.blurb} onClick={() => set({ presets: dna.presets.includes(p.id) ? dna.presets.filter((x) => x !== p.id) : [...dna.presets, p.id] })}>
               {p.label}
             </button>
           ))}
         </div>
-        <span className="eyebrow">About {character.name}</span>
+        <span className="eyebrow">{tr("About {name}", { name: character.name })}</span>
         <label className="field">
-          Background
-          <textarea rows={2} maxLength={600} value={extra.background} placeholder="Who they are, where they come from, what they want" onChange={(e) => setExtra({ background: e.target.value })} />
+          {tr("Background")}
+          <textarea rows={2} maxLength={600} value={extra.background} placeholder={tr("Who they are, where they come from, what they want")} onChange={(e) => setExtra({ background: e.target.value })} />
         </label>
         <div className="row wrap">
-          <label className="field">Age range
+          <label className="field">{tr("Age range")}
             <select value={extra.ageRange ?? ""} onChange={(e) => setExtra({ ageRange: (e.target.value || undefined) as ProfileExtra["ageRange"] })}>
-              <option value="">Not stated</option>
+              <option value="">{tr("Not stated")}</option>
               {["child", "teen", "young_adult", "adult", "middle_aged", "older_adult", "elderly", "ageless"].map((a) => <option key={a} value={a}>{a.replace("_", " ")}</option>)}
             </select>
           </label>
-          <label className="field">Presentation
+          <label className="field">{tr("Presentation")}
             <select value={extra.presentation ?? ""} onChange={(e) => setExtra({ presentation: (e.target.value || undefined) as ProfileExtra["presentation"] })}>
-              <option value="">Not stated</option><option value="female">Female</option><option value="male">Male</option><option value="nonbinary">Nonbinary</option>
+              <option value="">{tr("Not stated")}</option><option value="female">{tr("Female")}</option><option value="male">{tr("Male")}</option><option value="nonbinary">{tr("Nonbinary")}</option>
             </select>
           </label>
-          <label className="field">Pitch
+          <label className="field">{tr("Pitch")}
             <select value={extra.pitch ?? ""} onChange={(e) => setExtra({ pitch: (e.target.value || undefined) as ProfileExtra["pitch"] })}>
-              <option value="">Not stated</option><option value="low">Low</option><option value="mid">Mid</option><option value="high">High</option>
+              <option value="">{tr("Not stated")}</option><option value="low">{tr("Low")}</option><option value="mid">{tr("Mid")}</option><option value="high">{tr("High")}</option>
             </select>
           </label>
-          <label className="field" style={{ flex: 1, minWidth: 140 }}>Voice texture
-            <input type="text" maxLength={160} value={extra.texture} placeholder="smooth, dry" onChange={(e) => setExtra({ texture: e.target.value })} />
+          <label className="field" style={{ flex: 1, minWidth: 140 }}>{tr("Voice texture")}
+            <input type="text" maxLength={160} value={extra.texture} placeholder={tr("smooth, dry")} onChange={(e) => setExtra({ texture: e.target.value })} />
           </label>
         </div>
         <label className="field">
-          Signature vocal behaviours (one per line)
-          <textarea rows={2} value={sig} onChange={(e) => setSig(e.target.value)} onBlur={() => setExtra({ signature: sig.split("\n").map((s) => s.trim()).filter(Boolean).slice(0, 8) })} placeholder="a dry cough before bad news" />
+          {tr("Signature vocal behaviours (one per line)")}
+          <textarea rows={2} value={sig} onChange={(e) => setSig(e.target.value)} onBlur={() => setExtra({ signature: sig.split("\n").map((s) => s.trim()).filter(Boolean).slice(0, 8) })} placeholder={tr("a dry cough before bad news")} />
         </label>
         <label className="field">
-          Audition script
-          <input type="text" maxLength={300} value={extra.audition} placeholder="A line that shows who they are" onChange={(e) => setExtra({ audition: e.target.value })} />
+          {tr("Audition script")}
+          <input type="text" maxLength={300} value={extra.audition} placeholder={tr("A line that shows who they are")} onChange={(e) => setExtra({ audition: e.target.value })} />
         </label>
         <label className="field">
-          Rights and consent note
-          <input type="text" maxLength={400} value={extra.consentNote} placeholder="Voice designed from text; no real person" onChange={(e) => setExtra({ consentNote: e.target.value })} />
-          <span className="muted small">A note for you. It is not a consent record: consent for a cloned voice is recorded on the voice.</span>
+          {tr("Rights and consent note")}
+          <input type="text" maxLength={400} value={extra.consentNote} placeholder={tr("Voice designed from text; no real person")} onChange={(e) => setExtra({ consentNote: e.target.value })} />
+          <span className="muted small">{tr("A note for you. It is not a consent record: consent for a cloned voice is recorded on the voice.")}</span>
         </label>
         <p className="muted small">
-          Engines that can perform this profile: {compat.engines.map(engineLabel).join(", ") || "none"}. This is what each engine accepts, not how it sounds.
-          {extra.provenance.source === "preset" && extra.provenance.presetId ? ` Began from the preset “${extra.provenance.presetId}” (version ${extra.provenance.presetVersion ?? "?"}).` : extra.provenance.source === "import" ? " Imported from a file." : ""}
-          {extra.provenance.revision > 0 ? ` Revision ${extra.provenance.revision}.` : ""}
+          {tr("Engines that can perform this profile:")}{" "}{compat.engines.map(engineLabel).join(", ") || tr("none")}{tr(". This is what each engine accepts, not how it sounds.")}
+          {extra.provenance.source === "preset" && extra.provenance.presetId ? tr(" Began from the preset “{presetId}” (version {n}).", { presetId: extra.provenance.presetId, n: extra.provenance.presetVersion ?? "?" }) : extra.provenance.source === "import" ? tr(" Imported from a file.") : ""}
+          {extra.provenance.revision > 0 ? tr(" Revision {revision}.", { revision: extra.provenance.revision }) : ""}
         </p>
         <div className="row wrap">
-          <button className="sm" onClick={exportIt}>Export profile</button>
-          <label className="sm ghost file-btn">Import profile<input type="file" accept="application/json,.json" hidden onChange={(e) => { void importIt(e.target.files?.[0]); e.target.value = ""; }} /></label>
-          <button className="sm ghost" onClick={duplicateIt}>Duplicate character</button>
+          <button className="sm" onClick={exportIt}>{tr("Export profile")}</button>
+          <label className="sm ghost file-btn">{tr("Import profile")}<input type="file" accept="application/json,.json" hidden onChange={(e) => { void importIt(e.target.files?.[0]); e.target.value = ""; }} /></label>
+          <button className="sm ghost" onClick={duplicateIt}>{tr("Duplicate character")}</button>
         </div>
 
         <label className="field">
-          Pronunciations only for {character.name} (one per line: written = spoken)
-          <textarea rows={2} value={pron} onChange={(e) => setPron(e.target.value)} onBlur={() => set({ pronunciations: parsePron(pron) })} placeholder="Nguyen = Win" />
+          {tr("Pronunciations only for")}{" "}{character.name}{" "}{tr("(one per line: written = spoken)")}
+          <textarea rows={2} value={pron} onChange={(e) => setPron(e.target.value)} onBlur={() => set({ pronunciations: parsePron(pron) })} placeholder={tr("Nguyen = Win")} />
         </label>
 
-        <span className="eyebrow">Approved voice</span>
+        <span className="eyebrow">{tr("Approved voice")}</span>
         <div className="row wrap">
           {dna.identity ? (
             <span className="small">
-              {dna.identity.voiceName} on {ENGINES[dna.identity.engine].label}
+              {dna.identity.voiceName}{" "}{tr("on")}{" "}{ENGINES[dna.identity.engine].label}
               {dna.identity.modelId ? ` (${dna.identity.modelId})` : ""}
             </span>
           ) : (
-            <span className="muted small">Not approved yet.</span>
+            <span className="muted small">{tr("Not approved yet.")}</span>
           )}
           <button className="sm" disabled={!voice} onClick={() => voice && set(setIdentity(dna, voice, modelId))}>
-            {dna.identity ? "Approve the current voice instead" : "Approve the current voice for this character"}
+            {dna.identity ? tr("Approve the current voice instead") : tr("Approve the current voice for this character")}
           </button>
         </div>
-        {voice?.consent && <p className="muted small">Consent on record: {voice.consent.speaker} ({voice.consent.basis}, {voice.consent.date}).</p>}
-        {voice && <p className="muted small">{engineLabel(voice.provider)}: {CAPS[voice.provider].note} Engines you have that follow written direction: {okWords.join(", ") || "none"}.</p>}
+        {voice?.consent && <p className="muted small">{tr("Consent on record: {speaker} ({basis}, {date}).", { speaker: voice.consent.speaker, basis: voice.consent.basis, date: voice.consent.date })}</p>}
+        {voice && <p className="muted small">{engineLabel(voice.provider)}: {CAPS[voice.provider].note}{" "}{tr("Engines you have that follow written direction:")}{" "}{okWords.join(", ") || tr("none")}.</p>}
 
-        <span className="eyebrow">Acting references</span>
-        {dna.references.length === 0 && <p className="muted small">None yet. On Perform, choose a take you approve and press Use as acting reference.</p>}
+        <span className="eyebrow">{tr("Acting references")}</span>
+        {dna.references.length === 0 && <p className="muted small">{tr("None yet. On Perform, choose a take you approve and press Use as acting reference.")}</p>}
         {dna.references.map((r) => (
           <div key={r.takeId} className="row between wrap small">
             <span>
-              “{r.text.slice(0, 60)}” · {r.stats.wordsPerSecond ? `${r.stats.wordsPerSecond} words/s` : "pace unknown"} · {r.stats.pausesMs.length} pause{r.stats.pausesMs.length === 1 ? "" : "s"} · {r.stats.levelDb.toFixed(0)} dB{r.stats.pitchHz ? ` · pitch about ${r.stats.pitchHz} Hz` : ""}
+              “{r.text.slice(0, 60)}” · {r.stats.wordsPerSecond ? tr("{wordsPerSecond} words/s", { wordsPerSecond: r.stats.wordsPerSecond }) : tr("pace unknown")} · {r.stats.pausesMs.length}{" "}{tr("pause")}{r.stats.pausesMs.length === 1 ? "" : "s"} · {r.stats.levelDb.toFixed(0)}{" "}{tr("dB")}{r.stats.pitchHz ? tr(" · pitch about {pitchHz} Hz", { pitchHz: r.stats.pitchHz }) : ""}
             </span>
             <button className="sm ghost" onClick={() => set(removeReference(dna, r.takeId))}>
-              Remove
+              {tr("Remove")}
             </button>
           </div>
         ))}
