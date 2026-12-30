@@ -1,0 +1,5 @@
+/* Light mode (lightmode.ts): drop the costly effects. Progress spinners keep moving, so work never looks frozen. */
+[data-light="on"] *, [data-light="on"] *::before, [data-light="on"] *::after { backdrop-filter: none !important; transition: none !important; }
+[data-light="on"] .hero-art i, [data-light="on"] .play-round.on, [data-light="on"] .toast, [data-light="on"] .scrim { animation: none !important; }
+[data-light="on"] .rail { background: rgb(5, 9, 7); }
+[data-light="on"][data-theme="light"] .rail { background: var(--panel, #fff); }
