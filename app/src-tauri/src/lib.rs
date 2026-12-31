@@ -643,7 +643,7 @@ fn qwen_speak(root: &std::path::Path, text: &str, voice: &str, language: Option<
 fn qwen_status(root: &std::path::Path) -> LocalRuntimeStatus {
     let mut s = managed_runtime_status(root, "qwen", QWEN_CHECK);
     s.model_ready = s.installed && qwen_weights_marker(root).is_file();
-    s.detail = if s.model_ready { if qwen_warm::running() { "Qwen3-TTS is ready and loaded in memory (later lines are fast; it frees itself after 15 idle minutes).".into() } else { "Qwen3-TTS is ready: runtime installed and model downloaded.".into() } } else if s.installed { "Runtime installed. Download the Qwen3-TTS model to enable speech.".into() } else { "Install the Qwen3-TTS runtime to enable local speech.".into() };
+    s.detail = if s.model_ready { if qwen_warm::running() { format!("Qwen3-TTS is ready and loaded in memory (later lines are fast; it frees itself after {} idle minutes).", qwen_warm::idle_minutes()) } else { "Qwen3-TTS is ready: runtime installed and model downloaded.".into() } } else if s.installed { "Runtime installed. Download the Qwen3-TTS model to enable speech.".into() } else { "Install the Qwen3-TTS runtime to enable local speech.".into() };
     s
 }
 
@@ -2405,6 +2405,11 @@ fn mcp_reply(state: tauri::State<McpState>, id: u64, ok: bool, payload: serde_js
     Ok(())
 }
 
+#[tauri::command]
+fn set_light_mode(on: bool) {
+    qwen_warm::set_light(on);
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
@@ -2426,7 +2431,7 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             key_status, set_key, clear_key, huggingface_check, run_clip, voices_mine, voices_voicekiller, avatar_generate, inworld_check, kie_credits, mcp_status, mcp_set_enabled, mcp_token_reveal, mcp_reset_token, mcp_reply, voices_inworld, inworld_preview, inworld_clone, voices_shared, voice_add_shared, voice_design, voice_design_save, voice_clone,
             voice_delete, preview_fetch, project_list, project_load, project_save, take_write, take_read, export_write, library_load, library_save, avatars_load, avatars_save, casts_load, casts_save, version_save, version_list, version_load, backup_now, backup_auto, backup_list, backup_restore, sheet_load, sheet_save, sheet_audio_write, sheet_audio_read, sheet_export,
-            save_report, audio_import, music_generate, ffmpeg_status, ffmpeg_install, video_mux, video_probe, video_allow, director_complete, llm_models, script_open, setup_check, setup_report, setup_check::machine_info, engines_load, engines_save, piper_status, piper_install, piper_catalog, piper_preview, piper_install_voice, piper_remove_voice, local_voices,
+            save_report, audio_import, music_generate, ffmpeg_status, ffmpeg_install, video_mux, video_probe, video_allow, director_complete, llm_models, script_open, setup_check, setup_report, setup_check::machine_info, set_light_mode, engines_load, engines_save, piper_status, piper_install, piper_catalog, piper_preview, piper_install_voice, piper_remove_voice, local_voices,
             model_hardware, model_states, model_install, chatterbox_import_downloads, wazobia_install_download, wazobia_voices, wazobia_install_automatic, wazobia_import_file, chatterbox_ready, chatterbox_runtime_status, chatterbox_runtime_install, kokoro_runtime_status, kokoro_runtime_install, kokoro_prefetch, qwen_prefetch, qwen_unload, qwen_lock_status, qwen_design_preview, qwen_design_save, qwen_design_ready, qwen_base_download, qwen_lock_voice, qwen_design_preview, qwen_design_save, qwen_unlock_voice, qwen_gpu_install, speaker_status, speaker_install, speaker_embed, qwen_runtime_status, qwen_runtime_install, acestep_status_cmd, acestep_ready, acestep_runtime_install, music_local_generate, sfx_status_cmd, sfx_ready, sfx_runtime_install, sfx_install_models, sfx_local_generate, director_local_status, director_local_install, director_local_complete, voice_convert
         ])
         .build(tauri::generate_context!())

@@ -60,6 +60,14 @@ struct Warm {
 }
 
 static SERVER: Mutex<Option<Warm>> = Mutex::new(None);
+/// Light mode: a worker started from now on leaves memory after 3 idle minutes instead of 15.
+static LIGHT: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+pub fn set_light(on: bool) {
+    LIGHT.store(on, std::sync::atomic::Ordering::Relaxed);
+}
+pub fn idle_minutes() -> u64 {
+    if LIGHT.load(std::sync::atomic::Ordering::Relaxed) { 3 } else { 15 }
+}
 
 fn spawn(python: &Path, script: &str, hf_home: &Path, log: &Path) -> Result<Warm, String> {
     if let Some(dir) = log.parent() {
@@ -67,7 +75,7 @@ fn spawn(python: &Path, script: &str, hf_home: &Path, log: &Path) -> Result<Warm
     }
     let stderr = std::fs::OpenOptions::new().create(true).append(true).open(log).map(Stdio::from).unwrap_or_else(|_| Stdio::null());
     let mut cmd = Command::new(python);
-    cmd.args(["-u", "-c", script]).env("HF_HOME", hf_home).env("HF_HUB_OFFLINE", "1").stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(stderr);
+    cmd.args(["-u", "-c", script]).env("HF_HOME", hf_home).env("HF_HUB_OFFLINE", "1").env("GREENROOM_LIGHT", if idle_minutes() == 3 { "1" } else { "0" }).stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(stderr);
     #[cfg(windows)]
     {
         use std::os::windows::process::CommandExt;
