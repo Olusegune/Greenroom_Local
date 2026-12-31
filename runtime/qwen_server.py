@@ -23,7 +23,7 @@ import threading
 import time
 import wave
 
-IDLE_SECONDS = 900
+IDLE_SECONDS = 180 if os.environ.get("GREENROOM_LIGHT") == "1" else 900   # Light mode frees the memory sooner
 OUT = sys.stdout.buffer
 sys.stdout = sys.stderr  # nothing a library prints may reach the protocol
 

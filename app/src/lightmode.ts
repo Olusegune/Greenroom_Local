@@ -22,7 +22,12 @@ export const lightOn = (): boolean => {
   return !!m && isModest(m);
 };
 
-export const applyLightMode = () => { document.documentElement.dataset.light = lightOn() ? "on" : "off"; };
+export const applyLightMode = () => {
+  const on = lightOn();
+  document.documentElement.dataset.light = on ? "on" : "off";
+  // local voices leave memory sooner in Light mode; outside the app there is nobody to tell
+  try { void Promise.resolve(invoke("set_light_mode", { on })).catch(() => {}); } catch { /* a browser */ }
+};
 
 export function setLightChoice(c: LightChoice): void { put(CHOICE, c); applyLightMode(); }
 
