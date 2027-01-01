@@ -91,6 +91,12 @@ Opening the front end in a plain browser (`npx vite`) uses a free demo backend, 
 - **Agent Studio** (sidebar, with a project open): a production brief, a plan, a board, approval gates, a cloud spending limit and a local-only switch. Manual, Guided (recommended) and Autonomous Draft modes. Delivery is always yours. See `docs/AGENT_STUDIO.md`.
 - Quality and honesty: `docs/FEATURE_AUDIT.md`, `docs/QA_RESULTS.md`, `docs/COMMERCIAL_LICENSING.md`.
 
+## New in 0.22.0
+
+- **Light mode** (**Settings, Light mode**) drops blur and movement so Greenroom runs more smoothly on laptops and older computers. **Automatic** turns it on for computers with little memory or few processor threads.
+- In Light mode, a local Qwen3-TTS voice leaves memory after 3 idle minutes instead of 15.
+- Updated building-block packages with known issues (they are used on Linux only, not in the Windows or Mac app).
+
 ## New in 0.21.1
 
 A new update signing key. Copies older than 0.21.1 cannot verify new updates, so install this version by hand once; after that, updates arrive inside the app. Changing the language no longer replays the opening splash screen.
